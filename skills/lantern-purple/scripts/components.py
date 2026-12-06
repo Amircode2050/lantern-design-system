@@ -580,6 +580,213 @@ def dish(x, y, s=1.0, facing=1):
     return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s * facing)},{f2(s)})">{g}</g>'
 
 
+def board(x, y, w, h, cols=4, rows=3, filled=0.5, p=0.0):
+    """Pin board with top-left (x, y): a grid of cards, the first `filled` share lit warm (results in), the next card
+    pulsing twice per loop as it arrives."""
+    s = rrect(x, y, w, h, 3, T.IN800, f'stroke="{T.L200}" stroke-width="1.4"')
+    cw, ch = (w - 8) / cols, (h - 8) / rows
+    on = round(filled * cols * rows)
+    for i in range(cols * rows):
+        cx, cy = x + 4 + (i % cols) * cw, y + 4 + (i // cols) * ch
+        op = 0.55 + 0.45 * math.sin(TAU * 2 * p) if i == on else 1.0
+        col = T.W200 if i <= on else T.V400
+        s += rrect(
+            cx + 2, cy + 2, cw - 4, ch - 4, 1.5, col, f'opacity="{op:.2f}" stroke="{T.IN900}" stroke-width="0.8"'
+        )
+        s += line((cx + 6, cy + ch / 2), (cx + cw - 8, cy + ch / 2), T.IN800, 1, 'opacity="0.5"')
+    return s
+
+
+def vault_door(cx, cy, r=40):
+    """Round vault door seen face on: rim of bolts, a dished face and a spoked wheel."""
+    s = circ(cx, cy, r, "url(#metalv)", f'stroke="{T.IN900}" stroke-width="2.4"')
+    s += circ(cx, cy, r * 0.78, T.V400, f'stroke="{T.IN900}" stroke-width="1.6"')
+    s += "".join(
+        circ(cx + r * 0.89 * math.cos(TAU * i / 12), cy + r * 0.89 * math.sin(TAU * i / 12), 1.8, T.L300)
+        for i in range(12)
+    )
+    s += "".join(
+        line((cx, cy), (cx + r * 0.5 * math.cos(TAU * i / 3), cy + r * 0.5 * math.sin(TAU * i / 3)), T.L200, 2.4)
+        for i in range(3)
+    )
+    return s + circ(cx, cy, r * 0.5, "none", f'stroke="{T.L200}" stroke-width="1.6"') + circ(cx, cy, 4, T.W300)
+
+
+def train(x, y, cars=3, w=96, facing=1):
+    """Train of `cars` carriages on the rail line y, x the left end; the cab leads on the side it faces."""
+    s = ""
+    for i in range(cars):
+        cx = x + i * (w + 6)
+        lead = (i == cars - 1) if facing == 1 else i == 0
+        r = 14 if lead else 4
+        s += rrect(cx, y - 44, w, 36, r, "url(#metalh)", f'stroke="{T.IN900}" stroke-width="2"')
+        s += rrect(cx + 4, y - 40, w - 8, 2, 1, T.L300, 'opacity="0.6"')
+        for k in range(4):
+            s += rrect(
+                cx + 10 + k * (w - 20) / 4, y - 36, (w - 20) / 4 - 6, 12, 2, "url(#warmwin)", f'stroke="{T.IN900}"'
+            )
+        for wx in (cx + 16, cx + w - 16):
+            s += circ(wx, y - 6, 6, T.INK) + circ(wx, y - 6, 2.2, T.V300)
+        if lead:
+            s += circ(cx + (w - 6 if facing == 1 else 6), y - 16, 2.6, T.W100, 'filter="url(#dotglow)"')
+    return s
+
+
+def rails(x0, x1, y):
+    """Track: a rail on sleepers, its top at y."""
+    s = rrect(x0, y, x1 - x0, 4, 1, T.L200)
+    return s + "".join(rrect(xx, y + 4, 12, 4, 1, T.IN700) for xx in range(int(x0) + 4, int(x1) - 10, 22))
+
+
+def signal(x, y, h=60, p=0.0, ph=0.0):
+    """Rail signal standing on y: a post and a head whose lamp shows go and stop in turn, twice per loop."""
+    go = math.sin(TAU * (2 * p + ph)) > 0
+    s = line((x, y), (x, y - h), T.L200, 2.4) + rrect(x - 7, y - h - 30, 14, 32, 5, T.INK)
+    s += circ(x, y - h - 22, 3.6, T.W100 if go else T.IN700, 'filter="url(#dotglow)"' if go else "")
+    return s + circ(x, y - h - 8, 3.6, T.ROSE3 if not go else T.IN700)
+
+
+def plane(x, y, s=1.0, facing=1):
+    """Airliner parked on the apron; wheels rest on y, x is the middle of the fuselage."""
+    g = path(  # tail fin
+        "M-150,-60 L-176,-128 L-150,-128 L-108,-60 Z",
+        T.V400,
+        f'stroke="{T.IN900}" stroke-width="2" stroke-linejoin="round"',
+    )
+    g += rrect(-170, -76, 330, 38, 19, "url(#metalh)", f'stroke="{T.IN900}" stroke-width="2"')
+    g += path("M150,-74 Q186,-66 188,-56 Q186,-46 150,-38 Z", "url(#metalh)", f'stroke="{T.IN900}" stroke-width="2"')
+    g += path("M160,-66 L176,-64 L176,-58 L160,-58 Z", T.MIST, 'opacity="0.5"')
+    g += "".join(rrect(-120 + i * 22, -66, 9, 9, 3, "url(#warmwin)") for i in range(12))
+    g += path(
+        "M-30,-48 L60,-48 L10,-12 L-40,-12 Z", T.V500, f'stroke="{T.IN900}" stroke-width="2" stroke-linejoin="round"'
+    )
+    g += line((-110, -38), (-110, -8), T.L200, 2.4) + line((110, -38), (110, -8), T.L200, 2.4)
+    for wx in (-110, 110):
+        g += circ(wx, -6, 6, T.INK)
+    return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s * facing)},{f2(s)})">{g}</g>'
+
+
+def robot_arm(x, y, s=1.0, p=0.0, ph=0.0, facing=1):
+    """Two-joint robot arm bolted to y; it dips and rises twice per loop."""
+    a = math.radians(-70 + 12 * math.sin(TAU * (2 * p + ph)))
+    b = a + math.radians(110 - 18 * math.sin(TAU * (2 * p + ph)))
+    j1 = (34 * math.cos(a), -20 + 34 * math.sin(a))
+    j2 = (j1[0] + 30 * math.cos(b), j1[1] + 30 * math.sin(b))
+    g = rrect(-12, -10, 24, 10, 3, T.V400, f'stroke="{T.IN900}" stroke-width="1.4"') + circ(0, -20, 8, T.IN700)
+    for a0, a1, w in (((0, -20), j1, 7), (j1, j2, 5)):
+        g += line(a0, a1, T.IN900, w + 2.4, 'stroke-linecap="round"') + line(
+            a0, a1, T.V300, w, 'stroke-linecap="round"'
+        )
+    g += circ(*j1, 4, T.IN700) + circ(*j2, 3, T.W300, 'filter="url(#dotglow)"')
+    return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s * facing)},{f2(s)})">{g}</g>'
+
+
+def phone(x, y, h=26, lit=1.0):
+    """Phone standing on y, x the left edge; its screen glows by `lit` (0 dark .. 1 lit)."""
+    w = h * 0.52
+    s = rrect(x, y - h, w, h, 3, T.INK, f'stroke="{T.IN900}" stroke-width="1"')
+    if lit > 0:
+        s += glow(x + w / 2, y - h / 2, h * 0.9, h, op=round(0.7 * lit, 2))
+    return s + rrect(
+        x + 1.6, y - h + 3, w - 3.2, h - 6, 1.5, T.W200 if lit > 0 else T.IN700, f'opacity="{max(lit, 0.6):.2f}"'
+    )
+
+
+def gauge(cx, cy, r=40, value=0.5, p=0.0):
+    """Half-round dial on a plate, centred on its pivot (cx, cy). The top fifth glows as the danger zone; the needle
+    points at `value` (0..1) and trembles twice per loop."""
+    arc = lambda a0, a1, rr: (
+        f"M{f2(cx - rr * math.cos(a0))},{f2(cy - rr * math.sin(a0))} "
+        f"A{f2(rr)},{f2(rr)} 0 0 1 {f2(cx - rr * math.cos(a1))},{f2(cy - rr * math.sin(a1))}"
+    )
+    s = rrect(cx - r - 8, cy - r - 8, 2 * r + 16, r + 18, 6, T.IN800, f'stroke="{T.IN900}" stroke-width="1.8"')
+    s += path(arc(0, math.pi, r), "none", f'stroke="{T.L200}" stroke-width="2"')
+    s += path(arc(math.pi * 0.8, math.pi, r - 5), "none", f'stroke="{T.W300}" stroke-width="6" filter="url(#dotglow)"')
+    for i in range(11):
+        a = math.pi * i / 10
+        s += line(
+            (cx - r * math.cos(a), cy - r * math.sin(a)),
+            (cx - (r - 7) * math.cos(a), cy - (r - 7) * math.sin(a)),
+            T.L200,
+            1.2,
+        )
+    a = math.pi * (value + 0.02 * math.sin(TAU * 2 * p))
+    s += line((cx, cy), (cx - (r - 6) * math.cos(a), cy - (r - 6) * math.sin(a)), T.W100, 2.4, 'stroke-linecap="round"')
+    return s + circ(cx, cy, 4, T.W300)
+
+
+def shelf_bot(x, y, seed=1):
+    """Low warehouse robot standing on y with a shelf of stock lifted on its back; x is the left edge."""
+    s = rrect(x, y - 16, 56, 12, 5, T.V400, f'stroke="{T.IN900}" stroke-width="1.6"')
+    s += (
+        circ(x + 12, y - 3, 3.4, T.INK)
+        + circ(x + 44, y - 3, 3.4, T.INK)
+        + circ(x + 50, y - 10, 2, T.W300, 'filter="url(#dotglow)"')
+    )
+    return s + shelf(x - 2, y - 16, 60, 84, 3, seed=seed, lit=0.3)
+
+
+def padlock(x, y, s=1.0, shut=True):
+    """Padlock with its body's bottom centre at (x, y): a lit body, a keyhole and a shackle, raised when open."""
+    lift = 0 if shut else 8
+    g = path(
+        f"M-8,{-16 - lift} L-8,{-24 - lift} A8,8 0 0 1 8,{-24 - lift} L8,{-16 - lift}",
+        "none",
+        f'stroke="{T.L200}" stroke-width="3.4"',
+    )
+    g += rrect(-12, -18, 24, 18, 3, T.W200, f'stroke="{T.IN900}" stroke-width="1.4"')
+    g += circ(0, -11, 2.4, T.IN900) + rrect(-1, -10, 2, 6, 1, T.IN900)
+    return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s)})">{g}</g>'
+
+
+def door_key(x, y, s=1.0):
+    """Lit key lying with its bow at (x, y), pointing right."""
+    g = circ(0, 0, 6, "none", f'stroke="{T.W300}" stroke-width="3"') + line((6, 0), (26, 0), T.W300, 3)
+    g += line((20, 0), (20, 6), T.W300, 2.6) + line((25, 0), (25, 5), T.W300, 2.6)
+    return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s)})" filter="url(#dotglow)">{g}</g>'
+
+
+def cat(x, y, s=1.0, facing=1):
+    """Sitting cat standing on y, lit warm, x the middle: body, head, two ears and a curled tail."""
+    g = glow(0, -40, 70, 60, op=0.8)
+    g += path(
+        "M-26,0 C-30,-30 -18,-54 4,-56 C22,-54 30,-30 26,0 Z", "url(#warmwin)", f'stroke="{T.W400}" stroke-width="1.4"'
+    )
+    g += path("M24,-4 C46,-6 52,-28 40,-40", "none", f'stroke="{T.W200}" stroke-width="6" stroke-linecap="round"')
+    g += circ(2, -68, 17, "url(#warmwin)", f'stroke="{T.W400}" stroke-width="1.4"')
+    g += path(
+        "M-12,-78 L-14,-96 L-2,-84 Z M8,-84 L18,-96 L16,-78 Z",
+        T.W200,
+        f'stroke="{T.W400}" stroke-width="1.2" stroke-linejoin="round"',
+    )
+    g += circ(-4, -70, 2, T.INK) + circ(8, -70, 2, T.INK)
+    return f'<g transform="translate({f2(x)},{f2(y)}) scale({f2(s * facing)},{f2(s)})">{g}</g>'
+
+
+def virus(cx, cy, r=14, p=0.0, tame=False):
+    """Spiked particle centred on (cx, cy), turning one spike-step per loop. tame=True draws the harmless look-alike
+    a vaccine carries: pale, with blunt spikes."""
+    fill, spike = (T.V300, T.L200) if tame else (T.ROSE3, T.ROSE5)
+    a0 = TAU * p / 8
+    s = ""
+    for i in range(8):
+        a = a0 + TAU * i / 8
+        tip = (cx + r * 1.45 * math.cos(a), cy + r * 1.45 * math.sin(a))
+        s += line((cx + r * math.cos(a), cy + r * math.sin(a)), tip, spike, 2)
+        s += circ(*tip, 1.6 if tame else 2.8, spike)
+    return (
+        s
+        + circ(cx, cy, r, fill, f'stroke="{T.IN900}" stroke-width="1.4"')
+        + circ(cx - r * 0.3, cy - r * 0.3, r * 0.25, T.MIST, 'opacity="0.4"')
+    )
+
+
+def antibody(x, y, s=1.0, a=0.0):
+    """Small lit Y, the shape of an antibody, centred on (x, y) and turned by a radians."""
+    g = line((0, 8), (0, 0), T.W300, 2.4) + line((0, 0), (-6, -7), T.W300, 2.4) + line((0, 0), (6, -7), T.W300, 2.4)
+    return f'<g transform="translate({f2(x)},{f2(y)}) rotate({f2(math.degrees(a))}) scale({f2(s)})" filter="url(#dotglow)">{g}</g>'
+
+
 # =====================================================================================================
 # large architecture
 # =====================================================================================================

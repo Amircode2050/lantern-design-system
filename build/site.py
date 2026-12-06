@@ -38,6 +38,8 @@ SHORT = {
     "power_grid": "Power grid",
     "knowledge_base": "Knowledge base",
     "sales_funnel": "Sales funnel",
+    "ai_agent": "AI agent",
+    "tech_debt": "Technical debt",
 }
 
 
