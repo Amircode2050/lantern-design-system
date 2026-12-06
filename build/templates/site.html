@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lantern playground</title>
 <meta name="description" content="Try Lantern in any colour: illustrated scenes, colour ramps, interface pieces, slide templates and tokens.">
-<meta property="og:title" content="Lantern: one light, twelve colours">
+<meta property="og:title" content="Lantern: one lantern, twelve colours">
 <meta property="og:description" content="Illustrations, slides and interface pieces for explaining how things work, in twelve colours.">
 <meta property="og:image" content="https://amircode2050.github.io/lantern-design-system/images/teasers/social-preview.jpg">
 <meta property="og:image:width" content="1280">
@@ -63,14 +63,25 @@
   @keyframes pulse { 0%, 100% { transform: scale(.6); } 50% { transform: scale(1.4); } }
   @keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
   @keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-  :is(.art.moving, .lib > button:hover .art) g[filter*="dotglow"] > * { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  :is(.art.moving, .lib > button:hover .art) circle[filter*="dotglow"] { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
-  :is(.art.moving, .lib > button:hover .art) :is([fill*="warmglow"], [fill*="halo"]) { animation: breathe 4.5s ease-in-out infinite; }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .art.moving:not(.away) g[filter*="dotglow"] > * { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .art.moving:not(.away) circle[filter*="dotglow"] { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .art.moving:not(.away) :is([fill*="warmglow"], [fill*="halo"]) { animation: breathe 4.5s ease-in-out infinite; }
   .checks { width: 100%; border-collapse: collapse; font-size: 14px; }
   .checks td { padding: 7px 0; border-top: 1px solid var(--border); color: var(--text-2); }
   .checks td:nth-child(2) { font: 500 13px/1 var(--font-mono); color: var(--text); text-align: right; padding-right: 12px; white-space: nowrap; }
   .checks td:last-child { text-align: right; width: 4.5em; }
   .checks .ok { color: var(--ok); } .checks .no { color: var(--err); }
+  .lanterns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
+  .lanterns button { all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 3 / 4; border-radius: var(--radius-2); overflow: hidden;
+                     border: 1px solid rgba(127,127,127,.25); transition: transform .2s ease, box-shadow .2s ease; }
+  .lanterns button:hover { transform: translateY(-3px); }
+  .lanterns button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .lanterns button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent-fg); }
+  .lanterns svg { width: 100%; height: 100%; display: block; }
+  .lanterns .pool { opacity: .35; transition: opacity .3s ease; }
+  .lanterns [aria-pressed="true"] .pool { opacity: .95; }
+  @media (max-width: 760px) { .lanterns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .ctl { display: inline-flex; align-items: center; gap: 6px; }
   .reset { background: none; border: 0; padding: 4px 2px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -129,9 +140,10 @@
 
   <div class="hero">
     <span class="eyebrow">Version {{version}} · free and open source</span>
-    <h1>One light.<br>Twelve colours.</h1>
-    <p class="lead">Lantern is a set of illustrations, slides and interface pieces for explaining how things work. Each picture cuts a building open so you can see the people and machines inside, lit by a single warm lamp. Choose a colour below and the whole page follows.</p>
-    <div class="row"><a class="btn btn-primary" href="video/lantern-teaser.mp4">Watch the 26-second tour</a><a class="btn" href="{{repo}}">Star it on GitHub</a></div>
+    <h1>One Lantern.<br>Twelve colours.</h1>
+    <div class="lanterns" id="lanterns" role="group" aria-label="The twelve colours"></div>
+    <p class="lead">For when a diagram is too dry and a photo says too little. Lantern draws cut-away scenes of how things work, ready for your next deck, post or dashboard, in twelve colours.</p>
+    <div class="row"><a class="btn btn-primary" href="video/lantern-teaser.mp4">Watch demo</a><a class="btn" href="{{repo}}">Star Lantern on GitHub</a></div>
   </div>
 
   <section id="pick" aria-labelledby="pick-h">
@@ -249,7 +261,6 @@ const E = LanternEngine;
 // Each control is independent: changing one never resets another. Every control has its own reset to the default.
 const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null };
 let state = { ...DEFAULT };
-try { Object.assign(state, JSON.parse(localStorage.getItem("lantern-play2") || "{}")); } catch (e) {}
 if (!DATA.colors[state.color]) state.color = DEFAULT.color;
 if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
 if (!Number.isInteger(state.shade)) state.shade = 0;
@@ -268,6 +279,7 @@ if (!DATA.types.some(t => t[0] === state.type)) state.type = DEFAULT.type;
 if (!(Number.isInteger(state.shade) && state.shade >= 0)) state.shade = 0;
 if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
 if (state.custom && !/^#[0-9a-f]{6}$/.test(state.custom)) state.custom = null;
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);  // a reload goes back to the defaults
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let motion = !still;
 
@@ -339,8 +351,21 @@ async function paint(el) {
   const doc = await sceneDoc(s);
   if (el.dataset.want !== want || el.dataset.scene !== s) return;  // a newer pick is already on its way
   const pal = palette(doc), ty = TYPE[state.type], pre = el.dataset.prefix;
-  el.innerHTML = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k])
-    + '<i class="gr o"></i><i class="gr s"></i>';
+  const svg = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k]);
+  if (el.id !== "stage") {
+    // library cards are pictures, not live SVG: one element each instead of about 800, drawn once by the browser
+    const fonts = await embedFonts();
+    if (el.dataset.want !== want) return;
+    const url = URL.createObjectURL(new Blob([svg.replace(/^<svg([^>]*)>/, `<svg$1><style>${fonts}</style>`)], { type: "image/svg+xml" }));
+    let img = el.querySelector("img");
+    if (!img) { el.innerHTML = '<img alt="" decoding="async"><i class="gr o"></i><i class="gr s"></i>'; img = el.querySelector("img"); }
+    const old = img.src;
+    img.onload = () => { if (old.startsWith("blob:")) URL.revokeObjectURL(old); };
+    img.src = url;
+    el.dataset.painted = want;
+    return;
+  }
+  el.innerHTML = svg + '<i class="gr o"></i><i class="gr s"></i>';
   el.dataset.painted = want;
   // motion: flow marks pulse in a wave along their line, stars twinkle, lamp pools breathe (all CSS)
   el.querySelectorAll('g[filter*="dotglow"]').forEach(g => {
@@ -365,7 +390,11 @@ function focusPart(i) {
 const seen = new Set();
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { seen.add(e.target); if (e.target.dataset.painted !== look()) paint(e.target); } else seen.delete(e.target);
-}), { rootMargin: "300px" });
+}), { rootMargin: "800px" });
+// the big scene only moves while it is on screen, so its animation never slows the rest of the page
+new IntersectionObserver(([e]) => $("#stage").classList.toggle("away", !e.isIntersecting)).observe($("#stage"));
+// fetch every scene's data once the visitor heads for the library, so scrolling never waits on the network
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); Object.keys(DATA.scenes).forEach(sceneDoc); } }, { rootMargin: "1500px" }).observe($("#library"));
 
 // ---------- state to page ----------
 function render() {
@@ -381,7 +410,7 @@ function render() {
     root.style.colorScheme = state.variant;
   } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
   root.classList.toggle("own-colour", !!state.custom);
-  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", !state.custom && b.dataset.c === state.color));
+  document.querySelectorAll(".sw, #lanterns button").forEach(b => b.setAttribute("aria-pressed", !state.custom && b.dataset.c === state.color));
   document.querySelectorAll("#variant button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.variant));
   document.querySelectorAll("#typeset button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === state.type));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === state.scene));
@@ -446,11 +475,6 @@ function render() {
   $("#tokens").href = `site/tokens/${key}.css`;
   $("#tokens").setAttribute("download", `${key}-tokens.css`);
   checks();
-  const h = new URLSearchParams(state.custom ? { custom: state.custom.slice(1) } : { color: state.color, shade: state.shade });
-  if (!state.custom && state.step !== null) h.set("step", state.step);
-  h.set("variant", state.variant); h.set("type", state.type); h.set("scene", state.scene);
-  history.replaceState(null, "", "#" + h);
-  try { localStorage.setItem("lantern-play2", JSON.stringify(state)); } catch (e) {}
 }
 
 // the WCAG rules every Lantern colour is built to pass, measured on the colours now on screen
@@ -468,6 +492,10 @@ function checks() {
 // ---------- export: the scene on the stage, in the colours on screen ----------
 let fontCache = {};
 async function embedFonts() {
+  const key = "type:" + state.type;
+  return fontCache[key] ||= fontsFor();
+}
+async function fontsFor() {
   const fams = Object.values(TYPE[state.type]).filter(x => x.includes(",")).map(x => x.split(",")[0].replace(/'/g, "").trim());
   const css = await (fontCache.css ||= fetch("site/fonts.css").then(r => r.text()));
   const rules = css.split("\n").filter(r => fams.some(f => r.includes(`'${f}'`)));
@@ -579,7 +607,14 @@ document.querySelectorAll("[data-export]").forEach(b => b.onclick = async () => 
     else save(await picture(...{ png: [1920, 1080], square: [1080, 1080] }[kind]), kind === "png" ? "png" : kind + ".png");
   } catch (e) { toast("Export failed"); } finally { b.disabled = false; }
 });
-$("#share").onclick = () => copy(location.href, "Link copied");
+// a copied link carries the whole view; the page itself always opens on the defaults (Blue) unless a link says otherwise
+function link() {
+  const h = new URLSearchParams(state.custom ? { custom: state.custom.slice(1) } : { color: state.color, shade: state.shade });
+  if (!state.custom && state.step !== null) h.set("step", state.step);
+  h.set("variant", state.variant); h.set("type", state.type); h.set("scene", state.scene);
+  return location.origin + location.pathname + "#" + h;
+}
+$("#share").onclick = () => copy(link(), "Link copied");
 addEventListener("hashchange", () => location.reload());  // a link pasted into an open tab
 $("#motion").onclick = () => { motion = !motion; render(); };
 
@@ -612,6 +647,18 @@ const RESET = {
 document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => { RESET[b.dataset.reset](); render(); });
 
 // ---------- build the static parts once ----------
+// the banner: each colour's lantern on its own ground, glowing in its own light
+Object.entries(DATA.colors).forEach(([k, c]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.c = k; b.setAttribute("aria-label", c.name); b.title = c.name;
+  b.innerHTML = `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="lg-${k}"><stop offset="0" stop-color="${c.light}" stop-opacity=".9"/><stop offset="1" stop-color="${c.light}" stop-opacity="0"/></radialGradient></defs>`
+    + `<rect width="60" height="80" fill="${c.ground}"/><circle class="pool" cx="30" cy="44" r="30" fill="url(#lg-${k})"/>`
+    + `<line x1="30" y1="0" x2="30" y2="20" stroke="${c.metal}" stroke-width="1.2"/><circle cx="30" cy="22" r="3" fill="none" stroke="${c.metal}" stroke-width="1.2"/>`
+    + `<path d="M20 32l4-6h12l4 6z" fill="${c.metal}"/><rect x="21" y="32" width="18" height="20" rx="2" fill="${c.light}"/>`
+    + `<path d="M22 52h16l-3 6h-10z" fill="${c.metal}"/></svg>`;
+  b.onclick = () => { state.custom = null; state.color = k; render(); };
+  $("#lanterns").appendChild(b);
+});
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "sw"; b.dataset.c = k;
