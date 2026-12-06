@@ -277,6 +277,9 @@ def page():
                 "variant": base.get("default_variant", "dark"),
                 "type": base.get("default_type", "classic"),
                 "recipe": base.get("recipe") or {},
+                "ground": base["variants"]["dark"]["colors"]["G900"],
+                "light": base["variants"]["dark"]["colors"]["W300"],
+                "metal": base["variants"]["dark"]["colors"]["IN500"],
                 "shades": [],
             }
         d = t["variants"]["dark"]["colors"]

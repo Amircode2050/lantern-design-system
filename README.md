@@ -5,7 +5,7 @@
 <h1 align="center">Lantern</h1>
 
 <p align="center">
-  <b>One light. Twelve colours.</b><br>
+  <b>One Lantern. Twelve colours.</b><br>
   An illustration and interface design system, packaged as skills for Claude Code and claude.ai.
 </p>
 
