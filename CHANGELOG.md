@@ -7,6 +7,11 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - The playground draws every scene live: all 24 library scenes follow the colour, shade, variant and type set you pick, and any of them opens on the stage.
 - Shade options in the playground (Crimson, Burgundy, Silver, Jade and the rest) rebuild the whole page and every scene, exactly as `new_theme.py --from` builds them.
 - A custom colour, or any step of a shade ramp, rebuilds the whole page and every scene with the same theme maths as the Python tools (`docs/site/engine.js`).
+- The scene on the stage moves: flow marks pulse along their lines, stars twinkle and lamp pools breathe. It stays still for anyone who prefers reduced motion, and a button pauses it.
+- Pointing at a numbered part of a scene, or at its button below, dims the other labels and shows what that part does.
+- Export the scene on screen as PNG, SVG (fonts embedded), a 1080 x 1080 square or a 1080 x 1920 story, in the colours on screen.
+- Links keep the colour, shade, ramp step, variant, type set and scene, so a copied link opens exactly what was on screen.
+- A contrast check shows the WCAG ratios of the colours on screen.
 
 ## 1.3.0
 

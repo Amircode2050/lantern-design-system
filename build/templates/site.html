@@ -50,6 +50,27 @@
   .caption { margin-top: 12px; display: grid; gap: 2px; }
   .caption b { font: 400 22px/1.3 var(--font-display); color: var(--text); }
   .caption span { color: var(--text-2); }
+  .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .toolbar .btn { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .parts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .parts button { background: none; border: 1px solid var(--border); border-radius: var(--radius-2); color: var(--text-2); font: 400 14px/1 var(--font-sans);
+                  min-height: 36px; padding: 0 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .parts button b { font: 500 12px/1 var(--font-mono); color: var(--accent-fg); }
+  .parts button:hover, .parts button:focus-visible, .parts button.on { border-color: var(--accent-fg); color: var(--text); }
+  .art .part { transition: opacity .25s ease; }
+  .art.focus .part:not(.on) { opacity: .15; }
+  .art.focus .part.on > circle:last-child { transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(.6); } 50% { transform: scale(1.4); } }
+  @keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+  :is(.art.moving, .lib > button:hover .art) g[filter*="dotglow"] > * { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  :is(.art.moving, .lib > button:hover .art) circle[filter*="dotglow"] { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  :is(.art.moving, .lib > button:hover .art) :is([fill*="warmglow"], [fill*="halo"]) { animation: breathe 4.5s ease-in-out infinite; }
+  .checks { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .checks td { padding: 7px 0; border-top: 1px solid var(--border); color: var(--text-2); }
+  .checks td:nth-child(2) { font: 500 13px/1 var(--font-mono); color: var(--text); text-align: right; padding-right: 12px; white-space: nowrap; }
+  .checks td:last-child { text-align: right; width: 4.5em; }
+  .checks .ok { color: var(--ok); } .checks .no { color: var(--err); }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .ctl { display: inline-flex; align-items: center; gap: 6px; }
   .reset { background: none; border: 0; padding: 4px 2px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -131,6 +152,17 @@
     <div class="stage"><div class="art" id="stage"></div></div>
     <div class="caption" aria-live="polite"><b id="stage-title"></b><span id="stage-answer"></span></div>
     <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <div class="parts" id="parts" aria-label="The numbered parts of this scene"></div>
+      <div class="row">
+        <button class="btn btn-ghost" type="button" id="motion">Pause motion</button>
+        <button class="btn" type="button" data-export="png">PNG</button>
+        <button class="btn" type="button" data-export="svg">SVG</button>
+        <button class="btn" type="button" data-export="square">Square</button>
+        <button class="btn" type="button" data-export="story">Story</button>
+        <button class="btn" type="button" id="share">Copy link</button>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="ramp-h">
@@ -154,6 +186,12 @@
         <label class="field">Station name<input class="input" placeholder="Paint shop"><span class="hint">As it appears on the floor plan.</span></label>
       </div>
     </div>
+  </section>
+
+  <section aria-labelledby="checks-h">
+    <h2 class="sec" id="checks-h">Contrast check</h2>
+    <p class="sub">Every colour is checked against the WCAG contrast rules before it ships. These are the ratios for what is on screen now.</p>
+    <div class="card"><table class="checks" id="checks" aria-label="Contrast ratios"></table></div>
   </section>
 
   <section aria-labelledby="get-h">
@@ -216,7 +254,22 @@ if (!DATA.colors[state.color]) state.color = DEFAULT.color;
 if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
 if (!Number.isInteger(state.shade)) state.shade = 0;
 if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
+// a shared link wins over what this browser remembers: #color=red&shade=2&step=3&variant=light&type=swiss&scene=bank
+const H = new URLSearchParams(location.hash.slice(1));
+if (H.has("scene") || H.has("color") || H.has("custom")) {
+  const n = (k) => H.has(k) && H.get(k) !== "" ? +H.get(k) : null;
+  Object.assign(state, { ...DEFAULT, color: H.get("color") || DEFAULT.color, shade: n("shade") ?? 0, step: n("step"),
+    variant: H.get("variant") === "light" ? "light" : "dark", type: H.get("type") || DEFAULT.type,
+    scene: H.get("scene") || DEFAULT.scene, custom: H.get("custom") ? "#" + H.get("custom").toLowerCase() : null });
+}
+if (!DATA.colors[state.color]) state.color = DEFAULT.color;
+if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
+if (!DATA.types.some(t => t[0] === state.type)) state.type = DEFAULT.type;
+if (!(Number.isInteger(state.shade) && state.shade >= 0)) state.shade = 0;
+if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
 if (state.custom && !/^#[0-9a-f]{6}$/.test(state.custom)) state.custom = null;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let motion = !still;
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
 function copy(text, msg) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast(msg || "Copied"), () => toast("Copy failed")); }
@@ -289,6 +342,25 @@ async function paint(el) {
   el.innerHTML = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k])
     + '<i class="gr o"></i><i class="gr s"></i>';
   el.dataset.painted = want;
+  // motion: flow marks pulse in a wave along their line, stars twinkle, lamp pools breathe (all CSS)
+  el.querySelectorAll('g[filter*="dotglow"]').forEach(g => {
+    const n = g.children.length;
+    [...g.children].forEach((d, i) => d.style.setProperty("--d", (-(n - i) * 0.16).toFixed(2) + "s"));
+  });
+  el.querySelectorAll('circle[filter*="dotglow"]').forEach((c, i) => c.style.setProperty("--d", (-((i * 1.37) % 3.2)).toFixed(2) + "s"));
+  if (el.id === "stage") el.querySelectorAll("g.part").forEach((g, i) => {
+    g.addEventListener("pointerenter", () => focusPart(i));
+    g.addEventListener("pointerleave", () => focusPart(null));
+  });
+}
+
+// hover or focus a numbered part: the rest of the labels dim and its anchor pulses
+function focusPart(i) {
+  const stage = $("#stage"), parts = DATA.scenes[state.scene].parts;
+  stage.classList.toggle("focus", i !== null);
+  stage.querySelectorAll("g.part").forEach((g, k) => g.classList.toggle("on", k === i));
+  document.querySelectorAll("#parts button").forEach((b, k) => b.classList.toggle("on", k === i));
+  $("#stage-answer").textContent = i === null ? DATA.scenes[state.scene].answer : `${parts[i][0]}: ${parts[i][1]}`;
 }
 const seen = new Set();
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -341,6 +413,21 @@ function render() {
   if (stage.dataset.painted !== look()) paint(stage);
   $("#stage-title").textContent = DATA.scenes[state.scene].title;
   $("#stage-answer").textContent = DATA.scenes[state.scene].answer;
+  stage.classList.toggle("moving", motion);
+  $("#motion").textContent = motion ? "Pause motion" : "Play motion";
+  $("#motion").setAttribute("aria-pressed", !motion);
+  const parts = $("#parts");
+  if (parts.dataset.scene !== state.scene) {
+    parts.dataset.scene = state.scene; parts.innerHTML = "";
+    DATA.scenes[state.scene].parts.forEach(([title], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.innerHTML = `<b>${i + 1}</b>${title}`;
+      b.onpointerenter = b.onfocus = () => focusPart(i);
+      b.onpointerleave = b.onblur = () => focusPart(null);
+      b.onclick = () => focusPart(b.classList.contains("on") ? null : i);
+      parts.appendChild(b);
+    });
+  }
   seen.forEach(el => { if (el.dataset.painted !== look()) paint(el); });
   // ramp of the current shade; the picked step stays marked until it is reset
   if (state.custom) chips($("#ramp"), E.STEPS.map(s => made.t.variants.dark.colors["CORE_" + s]), state.custom, h => copy(h.toUpperCase()), -1);
@@ -358,8 +445,83 @@ function render() {
   $("#deck-light").href = `${REPO}/releases/latest/download/${slug}-light.pptx`;
   $("#tokens").href = `site/tokens/${key}.css`;
   $("#tokens").setAttribute("download", `${key}-tokens.css`);
+  checks();
+  const h = new URLSearchParams(state.custom ? { custom: state.custom.slice(1) } : { color: state.color, shade: state.shade });
+  if (!state.custom && state.step !== null) h.set("step", state.step);
+  h.set("variant", state.variant); h.set("type", state.type); h.set("scene", state.scene);
+  history.replaceState(null, "", "#" + h);
   try { localStorage.setItem("lantern-play2", JSON.stringify(state)); } catch (e) {}
 }
+
+// the WCAG rules every Lantern colour is built to pass, measured on the colours now on screen
+function checks() {
+  const v = (k) => getComputedStyle(root).getPropertyValue("--" + k).trim();
+  const rows = [["Body text on the page", "text", "bg", 7], ["Body text on cards", "text", "surface", 7], ["Secondary text", "text-2", "surface", 4.5],
+    ["Muted text", "text-3", "surface", 4.5], ["Links", "link", "surface", 4.5], ["Accent text", "accent-fg", "surface", 4.5],
+    ["Button label", "on-primary", "primary", 4.5], ["Button against the card", "primary", "surface", 3]];
+  $("#checks").innerHTML = rows.map(([name, a, b, min]) => {
+    const r = E.contrast(v(a), v(b)), ok = r >= min;
+    return `<tr><td>${name} <span style="color:var(--text-3)">(needs ${min}:1)</span></td><td>${r.toFixed(1)}:1</td><td class="${ok ? "ok" : "no"}">${ok ? "Pass" : "Fails"}</td></tr>`;
+  }).join("");
+}
+
+// ---------- export: the scene on the stage, in the colours on screen ----------
+let fontCache = {};
+async function embedFonts() {
+  const fams = Object.values(TYPE[state.type]).filter(x => x.includes(",")).map(x => x.split(",")[0].replace(/'/g, "").trim());
+  const css = await (fontCache.css ||= fetch("site/fonts.css").then(r => r.text()));
+  const rules = css.split("\n").filter(r => fams.some(f => r.includes(`'${f}'`)));
+  const out = await Promise.all(rules.map(async r => {
+    const url = r.match(/url\(([^)]+)\)/)[1];
+    const data = await (fontCache[url] ||= fetch("site/" + url).then(x => x.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })));
+    return r.replace(/url\([^)]+\)/, `url(${data})`);
+  }));
+  return out.join("\n");
+}
+async function svgText() {
+  const svg = $("#stage svg").cloneNode(true);
+  svg.querySelectorAll("[style]").forEach(n => n.removeAttribute("style"));
+  svg.querySelectorAll(".part").forEach(n => n.removeAttribute("class"));
+  const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  st.textContent = await embedFonts();
+  svg.insertBefore(st, svg.firstChild);
+  return new XMLSerializer().serializeToString(svg);
+}
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function picture(w, h) {
+  const art = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(await svgText()));
+  const grain = await load("site/grain.png");
+  const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = cv.getContext("2d");
+  const sw = w, sh = Math.round(w * 9 / 16), y = Math.round((h - sh) / 2);
+  g.drawImage(art, 0, y, sw, sh);
+  if (h !== sh) {  // square and story: extend the scene's own edge colour above and below it
+    const [r, gg, b] = g.getImageData(2, y + 2, 1, 1).data;
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(0, 0, w, y); g.fillRect(0, y + sh, w, h - y - sh);
+  }
+  const pat = g.createPattern(grain, "repeat");
+  pat.setTransform(new DOMMatrix().scale(w * 0.2667 / 512));
+  for (const [mode, a] of [["overlay", DATA.grain[state.variant][0]], ["screen", DATA.grain[state.variant][1]]]) {
+    if (!a) continue;
+    g.globalCompositeOperation = mode; g.globalAlpha = a; g.fillStyle = pat; g.fillRect(0, 0, w, h);
+  }
+  return new Promise(ok => cv.toBlob(ok, "image/png"));
+}
+function save(blob, ext) {
+  const name = `lantern-${state.scene.replace(/_/g, "-")}-${state.custom ? state.custom.slice(1) : state.color + "-" + shade().key}-${state.variant}.${ext}`;
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.querySelectorAll("[data-export]").forEach(b => b.onclick = async () => {
+  const kind = b.dataset.export;
+  b.disabled = true;
+  try {
+    if (kind === "svg") save(new Blob([await svgText()], { type: "image/svg+xml" }), "svg");
+    else save(await picture(...{ png: [1920, 1080], square: [1080, 1080], story: [1080, 1920] }[kind]), kind === "png" ? "png" : kind + ".png");
+  } catch (e) { toast("Export failed"); } finally { b.disabled = false; }
+});
+$("#share").onclick = () => copy(location.href, "Link copied");
+addEventListener("hashchange", () => location.reload());  // a link pasted into an open tab
+$("#motion").onclick = () => { motion = !motion; render(); };
 
 function own(apply) {
   const hex = $("#pickhex").value.toLowerCase(), r = E.ramp(hex);

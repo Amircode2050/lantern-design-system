@@ -187,6 +187,8 @@ def scene_data():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     all_t = themes()
+    plain = scenes.callout  # each numbered part in its own group, so the page can light one up on hover
+    scenes.callout = lambda *a, **k: f'<g class="part">{plain(*a, **k)}</g>'
     for s in scenes.SCENES:
         doc = {"tpl": {}, "pal": {}, "mix": {}}
         for v in ("dark", "light"):
@@ -221,6 +223,7 @@ def scene_data():
             doc["mix"][v] = recipes(slots, all_t, v)
         (out / f"{s}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8", newline="\n")
         print(s, flush=True)
+    scenes.callout = plain
     set_theme("dark", SYS["default_color"])
 
 
@@ -256,6 +259,7 @@ def page():
                 "answer": sc["answer"],
                 "alt": sc["alt"],
                 "short": SHORT.get(n, n.replace("_", " ").capitalize()),
+                "parts": [[title, txt] for _, _, title, txt in scenes.scene_words(n)["labels"]],
             }
             for n, sc in scenes.SCENES.items()
         },
