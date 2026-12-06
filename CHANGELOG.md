@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. Versions follow [semantic versioning](https://semver.org): a new colour or component is a minor release, a change that breaks existing scenes or token names is a major one.
 
+## Unreleased
+
+- The playground draws every scene live: all 24 library scenes follow the colour, shade, variant and type set you pick, and any of them opens on the stage.
+- Shade options in the playground (Crimson, Burgundy, Silver, Jade and the rest) rebuild the whole page and every scene, exactly as `new_theme.py --from` builds them.
+- A custom colour, or any step of a shade ramp, rebuilds the whole page and every scene with the same theme maths as the Python tools (`docs/site/engine.js`).
+
 ## 1.3.0
 
 - Slide templates in an editorial layout: thin rules, small labels and page numbers, and more room. Each illustrated explainer frames its drawing, numbers its three parts and describes them beside it as editable text; the chart slide sets its key number large. Persian templates follow the same layout, right to left.

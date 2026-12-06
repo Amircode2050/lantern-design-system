@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-color="blue" data-type="classic">
+<html lang="en" data-theme="dark" data-color="blue" data-shade="blue" data-type="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lantern playground</title>
-<meta name="description" content="Try every Lantern colour live: illustrated scenes, shade ramps, interface components, slide templates and tokens.">
+<meta name="description" content="Try Lantern in any colour: illustrated scenes, colour ramps, interface pieces, slide templates and tokens.">
 <meta property="og:title" content="Lantern: one light, twelve colours">
-<meta property="og:description" content="An illustration and interface design system. Pick a colour and watch everything change.">
+<meta property="og:description" content="Illustrations, slides and interface pieces for explaining how things work, in twelve colours.">
 <meta property="og:image" content="https://amircode2050.github.io/lantern-design-system/images/teasers/social-preview.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -41,8 +41,24 @@
   .seg button { background: transparent; border: 0; color: var(--text-2); font: 500 14px/1 var(--font-sans); padding: 10px 14px; min-height: 40px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
   .seg-label { font: 400 13px/1 var(--font-mono); color: var(--text-3); margin-right: 8px; }
-  .stage { border-radius: var(--radius-3); overflow: hidden; border: 1px solid var(--border); background: var(--surface); aspect-ratio: 16/9; }
-  .stage img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .25s ease; }
+  .art { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16/9; background: var(--surface); display: block; }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .art .gr { position: absolute; inset: 0; pointer-events: none; background: url(site/grain.png) 0 0 / 26.67% auto repeat; }
+  .art .gr.o { mix-blend-mode: overlay; opacity: var(--grain-o, .3); }
+  .art .gr.s { mix-blend-mode: screen; opacity: var(--grain-s, .06); }
+  .stage { border-radius: var(--radius-3); overflow: hidden; border: 1px solid var(--border); }
+  .caption { margin-top: 12px; display: grid; gap: 2px; }
+  .caption b { font: 400 22px/1.3 var(--font-display); color: var(--text); }
+  .caption span { color: var(--text-2); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ctl { display: inline-flex; align-items: center; gap: 6px; }
+  .reset { background: none; border: 0; padding: 4px 2px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .reset:hover { color: var(--text); }
+  .reset[hidden] { display: none; }
+  .chip.on { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
+  .custom-bar { display: none; margin-top: 14px; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text-2); }
+  [data-color="custom"] .custom-bar { display: flex; }
+  .custom-bar i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .tabs button { font: 400 13px/1 var(--font-mono); min-height: 34px; padding: 0 12px; }
   .tabs button[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--text); }
@@ -59,10 +75,13 @@
   .own { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
   .own input[type="color"] { width: 88px; height: 88px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); padding: 4px; cursor: pointer; }
   .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .lib figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-3); overflow: hidden; }
-  .lib img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
-  .lib figcaption { padding: 10px 12px; font-size: 14px; color: var(--text-2); }
-  .lib figcaption b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
+  .lib > button { all: unset; box-sizing: border-box; cursor: pointer; display: block; background: var(--surface); border: 1px solid var(--border);
+                  border-radius: var(--radius-3); overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+  .lib > button:hover { transform: translateY(-2px); border-color: var(--accent-fg); }
+  .lib > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .lib > button[aria-current="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
+  .lib .cap { display: block; padding: 10px 12px; font-size: 14px; color: var(--text-2); }
+  .lib .cap b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
   footer { padding: 40px 0 60px; color: var(--text-3); font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
            padding: 10px 16px; border-radius: var(--radius-2); font: 400 14px/1 var(--font-sans); opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -88,38 +107,41 @@
   </header>
 
   <div class="hero">
-    <span class="eyebrow">Design system · version 1.3.0 · free and open source</span>
+    <span class="eyebrow">Version 1.3.0 · free and open source</span>
     <h1>One light.<br>Twelve colours.</h1>
-    <p class="lead">Lantern draws explanations: cut-away buildings full of small figures at work, one warm light, and glowing lines where energy and information flow. Pick a colour and this whole page changes with it.</p>
+    <p class="lead">Lantern is a set of illustrations, slides and interface pieces for explaining how things work. Each picture cuts a building open so you can see the people and machines inside, lit by a single warm lamp. Choose a colour below and the whole page follows.</p>
     <div class="row"><a class="btn btn-primary" href="video/lantern-teaser.mp4">Watch the 26-second tour</a><a class="btn" href="https://github.com/Amircode2050/lantern-design-system">Star it on GitHub</a></div>
   </div>
 
   <section id="pick" aria-labelledby="pick-h">
-    <h2 class="sec" id="pick-h">Pick a colour</h2>
+    <div class="head"><h2 class="sec" id="pick-h">Pick a colour</h2><span class="row"><button class="reset" type="button" data-reset="color">Reset colour</button><button class="reset" type="button" data-reset="all">Reset everything</button></span></div>
     <p class="sub" id="pick-sub"></p>
     <div class="swatches" id="swatches"></div>
+    <div class="custom-bar" id="custom-bar"><i id="custom-dot"></i><span id="custom-note"></span><button class="reset" type="button" data-reset="custom">Stop using it</button></div>
     <div class="controls">
-      <span><span class="seg-label">variant</span><span class="seg" id="variant"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span></span>
-      <span><span class="seg-label">type set</span><span class="seg" id="typeset"></span></span>
+      <span id="shade-wrap" class="ctl"><span class="seg-label">shade</span><span class="seg" id="shade"></span><button class="reset" type="button" data-reset="shade" aria-label="Reset shade">Reset</button></span>
+      <span class="ctl"><span class="seg-label">variant</span><span class="seg" id="variant"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span><button class="reset" type="button" data-reset="variant" aria-label="Reset variant">Reset</button></span>
+      <span class="ctl"><span class="seg-label">type set</span><span class="seg" id="typeset"></span><button class="reset" type="button" data-reset="type" aria-label="Reset type set">Reset</button></span>
     </div>
   </section>
 
   <section aria-labelledby="stage-h">
-    <h2 class="sec" id="stage-h">Six scenes, any colour</h2>
-    <p class="sub">Each one is a slide, a social post and a seamless loop. All words on them are editable.</p>
-    <div class="stage"><img id="stage" alt="" width="1280" height="720"></div>
+    <h2 class="sec" id="stage-h">Every scene, any colour</h2>
+    <p class="sub">Each scene works as a slide, a social post or a short loop, and you can change every word on it. Open any of the 24 from the library further down.</p>
+    <div class="stage"><div class="art" id="stage"></div></div>
+    <div class="caption" aria-live="polite"><b id="stage-title"></b><span id="stage-answer"></span></div>
     <div class="tabs" id="tabs"></div>
   </section>
 
   <section aria-labelledby="ramp-h">
-    <h2 class="sec" id="ramp-h">The shade ramp</h2>
-    <p class="sub">Eleven steps from 50 to 950, built around the core colour (outlined). Select a chip to copy its hex value.</p>
+    <div class="head"><h2 class="sec" id="ramp-h">The colour ramp</h2><button class="reset" type="button" data-reset="step">Back to the core</button></div>
+    <p class="sub">Eleven tints and tones of the current shade, from 50 (lightest) to 950 (darkest). The outlined one is the core. Click any step to rebuild the page around it; its hex value is copied as well.</p>
     <div class="ramp" id="ramp"></div>
   </section>
 
   <section aria-labelledby="ui-h">
     <h2 class="sec" id="ui-h">The interface kit</h2>
-    <p class="sub">The same tokens drive buttons, cards, forms and tables, so a dashboard can match the deck.</p>
+    <p class="sub">Buttons, cards, forms and tables use the same colours, so a dashboard can match the slides.</p>
     <div class="two">
       <div class="card stack">
         <h3 class="t-label-title">The assembly hall</h3>
@@ -139,13 +161,13 @@
     <p class="sub" id="get-sub"></p>
     <div class="two">
       <div class="dl">
-        <div class="card"><h3 class="t-label-title">Claude Code</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
+        <div class="card"><h3 class="t-label-title">Coding agent</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
           <pre id="cmd"></pre><div class="row"><button class="btn" type="button" data-copy="cmd">Copy commands</button></div></div>
-        <div class="card"><h3 class="t-label-title">claude.ai</h3><p class="t-body">Download the skill and upload it under Settings, Capabilities, Skills.</p>
+        <div class="card"><h3 class="t-label-title">Skill</h3><p class="t-body">Download the skill as a zip and add it in your assistant's skill settings.</p>
           <div class="row"><a class="btn btn-primary" id="zip">Download the skill</a></div></div>
       </div>
       <div class="dl">
-        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten editable slides for PowerPoint, Keynote and Google Slides: illustrated explainers with numbered parts, a live chart, and every word yours to change.</p>
+        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten slides for PowerPoint, Keynote and Google Slides, with illustrated explainers, numbered parts and a chart you can edit.</p>
           <div class="row"><a class="btn btn-primary" id="deck-dark">Dark template</a><a class="btn" id="deck-light">Light template</a></div></div>
         <div class="card"><h3 class="t-label-title">Design tokens</h3><p class="t-body">CSS variables for both variants; set <code>data-theme</code> on <code>&lt;html&gt;</code> to switch.</p>
           <div class="row"><a class="btn" id="tokens" download>tokens.css</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
@@ -155,7 +177,7 @@
 
   <section id="own" aria-labelledby="own-h">
     <h2 class="sec" id="own-h">Your colour</h2>
-    <p class="sub">Choose any brand colour to see its ramp and the Lantern colour it sits closest to. One command turns it, a logo or a website into a full theme.</p>
+    <p class="sub">Try your own brand colour. The page and every scene are rebuilt around it, using the same rules as the Lantern scripts. When you like it, one command turns the colour, a logo or a website into a theme of your own.</p>
     <div class="own">
       <input type="color" id="pickhex" value="#e4002b" aria-label="Brand colour">
       <div class="stack">
@@ -169,7 +191,7 @@
 
   <section id="library" aria-labelledby="lib-h">
     <h2 class="sec" id="lib-h">The scene library</h2>
-    <p class="sub">24 ready cut-aways for the ideas people explain most often, shown here across the colours. Every one comes in every colour and both variants.</p>
+    <p class="sub">24 cut-aways for things people often need to explain, all in the colour you picked. Click one to open it large.</p>
     <div class="lib" id="lib"></div>
   </section>
 
@@ -179,103 +201,201 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="site/engine.js"></script>
 <script>
-const DATA = {"owner":"Amircode2050","steps":[50,100,200,300,400,500,600,700,800,900,950],"featured":["supply_chain","cloud_computing","data_centre","power_grid","knowledge_base","sales_funnel"],"types":[["classic","Classic"],["modern","Modern"],["editorial","Editorial"],["technical","Technical"],["geometric","Geometric"],["garamond","Garamond"],["swiss","Swiss"]],"library":[["supply_chain","supply_chain.webp"],["data_pipeline","data_pipeline.webp"],["data_centre","data_centre.webp"],["power_grid","power_grid.webp"],["internet","internet.webp"],["org_team","org_team.webp"],["sales_funnel","sales_funnel.webp"],["research_lab","research_lab.webp"],["model_training","model_training.webp"],["water_supply","water_supply.webp"],["hospital","hospital.webp"],["school","school.webp"],["bank","bank.webp"],["support_desk","support_desk.webp"],["newsroom","newsroom.webp"],["retail_store","retail_store.webp"],["farm_to_table","farm_to_table.webp"],["knowledge_base","knowledge_base.webp"],["network_defence","network_defence.webp"],["cloud_computing","cloud_computing.webp"],["remote_team","remote_team.webp"],["recycling","recycling.webp"],["startup_growth","startup_growth.webp"],["mission_control","mission_control.webp"]],"colors":{"black":{"name":"Black","core":"#1c1c1e","ramp":["#f5f5f5","#e8e8e8","#d4d4d5","#bababc","#98989a","#77777a","#5a5a5d","#454546","#303031","#1c1c1e","#0f0f10"],"built":"a jet near-black ground (#1C1C1E) in neutral greys, with one metallic-gold light","best":"keynotes, launches and premium reports","variant":"dark","type":"classic"},"white":{"name":"White","core":"#faf8f2","ramp":["#faf8f2","#e8e8e7","#d5d4d2","#bbbab7","#9a9894","#797772","#5c5b56","#464541","#31302e","#201f1d","#100f0e"],"built":"ivory paper (#FAF8F2) in strict monochrome: ink on paper, the light is plain white","best":"print, documents and bright rooms","variant":"light","type":"editorial"},"blue":{"name":"Blue","core":"#3366ff","ramp":["#f1f5fe","#dde8fe","#c1d4fe","#9ab9fe","#6592ff","#3366ff","#1e47d1","#1535a3","#0d2576","#071850","#020b2f"],"built":"a deep navy ground built from shades of the core colour #3366FF, with one amber light and a teal support family","best":"technology, science and finance","variant":"dark","type":"classic"},"purple":{"name":"Purple","core":"#6a57b8","ramp":["#f5f4fd","#e7e5fa","#d3cff4","#b9b2ec","#978bdd","#6a57b8","#5b49a1","#45377d","#302659","#1f183c","#0f0b22"],"built":"a deep violet ground, with one warm peach light and a blue support family","best":"ideas, research and storytelling","variant":"dark","type":"classic"},"green":{"name":"Green","core":"#1b4d3e","ramp":["#f2f6f4","#e1eae7","#c8d9d2","#a7c2b7","#7ba294","#528372","#396556","#1b4d3e","#1c362e","#11231d","#07120e"],"built":"a deep forest-green ground (#1B4D3E), with one amber light","best":"sustainability, health and growth","variant":"dark","type":"classic"},"red":{"name":"Red","core":"#7a1f2b","ramp":["#fcf3f2","#f7e2e2","#efcaca","#e3a9aa","#cf7e81","#b5555b","#903b42","#7a1f2b","#501e22","#351215","#1e0709"],"built":"a deep maroon ground (#7A1F2B), with one champagne-gold light","best":"strategy, culture and history","variant":"dark","type":"editorial"},"gray":{"name":"Gray","core":"#36454f","ramp":["#f4f5f6","#e5e8eb","#cfd5d9","#b3bcc3","#8d9ba4","#6a7a85","#4f5d67","#36454f","#293237","#1a2024","#0c1013"],"built":"a charcoal ground (#36454F), with one amber light","best":"engineering, operations and data","variant":"dark","type":"modern"},"teal":{"name":"Teal","core":"#0f766e","ramp":["#f0f7f6","#dcece9","#c0dbd7","#99c5bf","#63a79f","#2b887f","#0f766e","#05504b","#053934","#032522","#011311"],"built":"a deep teal ground (#0F766E), with one amber light","best":"healthcare, water and calm explainers","variant":"dark","type":"modern"},"gold":{"name":"Gold","core":"#d4af37","ramp":["#f8f5ed","#eee8d5","#e0d4b2","#d4af37","#b2953c","#917407","#6f5801","#554302","#3c2f00","#281e00","#150f00"],"built":"a warm near-black ground with metallic gold (#D4AF37) as the light","best":"awards, finance and luxury brands","variant":"dark","type":"classic"},"orange":{"name":"Orange","core":"#cc5500","ramp":["#fdf3ee","#fbe2d7","#f6c9b5","#eda888","#dc7a4b","#cc5500","#943c00","#722d01","#521e01","#381200","#1f0700"],"built":"a warm near-black ground with burnt orange (#CC5500) as the brand colour and tangerine as the light","best":"energy, product launches and bold talks","variant":"dark","type":"modern"},"cyan":{"name":"Cyan","core":"#1cabe2","ramp":["#eef7fb","#d8ebf6","#b7daee","#89c4e2","#1cabe2","#0882ae","#016386","#014c67","#02354a","#012331","#00121b"],"built":"a vivid deep-cyan ground built from bright cyan (#1CABE2), with one amber light","best":"digital products, cloud and fresh decks","variant":"dark","type":"modern"},"rose":{"name":"Rose","core":"#c2185b","ramp":["#fef1f4","#ffdee4","#fdc2ce","#f79cb0","#e86789","#c2185b","#a7074b","#820239","#5d0327","#3f0319","#24010b"],"built":"a deep rose ground (#C2185B), with one champagne-gold light","best":"culture, wellbeing and consumer brands","variant":"dark","type":"editorial"}},"scenes":{"supply_chain":{"title":"How does a parcel reach your door?","answer":"Made, stored, then driven: every hand-off is a lit link.","alt":"Cut-away of a factory and a warehouse, with a van carrying a lit parcel along a road to a house.","short":"Supply chain"},"data_pipeline":{"title":"Where does a dashboard's number come from?","answer":"Records flow in, get cleaned, stored and counted, then shown.","alt":"Homes and a shop send glowing records along pipes into a hall of servers, then a store, then a big screen.","short":"Data pipeline"},"data_centre":{"title":"How does a data centre stay cool?","answer":"Cold water carries the servers' heat up and out through the roof.","alt":"Cut-away data centre with rows of server racks, coolant pipes looping to chillers on the roof and a lit control room.","short":"Data centre"},"power_grid":{"title":"How does power reach a home?","answer":"Made far away, stepped down, then shared street by street.","alt":"Wind turbines and solar panels feed glowing power lines over pylons to a substation and a street of lit homes.","short":"Power grid"},"internet":{"title":"What happens when you open a web page?","answer":"Your request crosses the network to a server, and the page comes back.","alt":"A person at a lit desk at home, cables through an exchange building to a server hall, with information flowing both ways.","short":"Internet"},"org_team":{"title":"Who does what on a team?","answer":"Leads set direction, makers build, and support keeps it running.","alt":"A three-storey cut-away office: leads at a board on top, makers at benches in the middle, support staff below.","short":"Org team"},"sales_funnel":{"title":"Why do most visitors never buy?","answer":"Each step asks a little more, and only a few go all the way.","alt":"A building of four floors that narrows downward like a funnel: crowds on top, one buyer carrying a lit parcel at the bottom.","short":"Sales funnel"},"research_lab":{"title":"How does a lab turn questions into results?","answer":"Observe, test and write it down, then check it all again.","alt":"A domed laboratory in cut-away: an orrery under the dome, benches and machines below, and a library on the ground floor.","short":"Research lab"},"model_training":{"title":"How does a model learn from examples?","answer":"It guesses, measures the miss and adjusts, millions of times.","alt":"Shelves of examples ride a conveyor into a hall of servers around a glowing core, with a falling error line on a screen.","short":"Model training"},"water_supply":{"title":"How does clean water reach a tap?","answer":"Rain fills the reservoir; it is cleaned, stored high, then piped home.","alt":"Rain falls on a reservoir; water flows through a treatment plant, up a water tower and down to houses.","short":"Water supply"},"hospital":{"title":"What keeps a hospital running at night?","answer":"Wards rest while the lab, the desk and the ambulance bay stay awake.","alt":"A three-storey hospital in cut-away: a ward of beds on top, a lab in the middle, an ambulance bay and front desk below.","short":"Hospital"},"school":{"title":"What makes a school work?","answer":"Teachers, books and time together, every single day.","alt":"A school in cut-away: a classroom of pupils facing a teacher, a library upstairs, and a yard with trees outside.","short":"School"},"bank":{"title":"Where does your deposit go?","answer":"Most is lent to homes and firms; a little stays in the vault.","alt":"A cut-away bank: money flows in from a saver's house, out to a home and a workshop, and a small reserve in the vault.","short":"Bank"},"support_desk":{"title":"How does a support ticket get solved?","answer":"Logged at the front, answered by an agent, escalated only when needed.","alt":"An office in cut-away: tickets ride a conveyor to agents at desks, and a few climb to engineers at server racks upstairs.","short":"Support desk"},"newsroom":{"title":"How does a story reach print?","answer":"Reported, edited, printed and delivered before breakfast.","alt":"A newspaper building in cut-away: a dish brings stories to editors upstairs, a press prints below, and a van drives off.","short":"Newsroom"},"retail_store":{"title":"What sits behind a shop shelf?","answer":"A stock room, a loading dock and a count at closing time.","alt":"A shop in cut-away: customers at shelves in front, a stock room behind, an office upstairs and a van at the loading dock.","short":"Retail store"},"farm_to_table":{"title":"How does food get from field to plate?","answer":"Grown, packed, driven and cooked, often within a week.","alt":"An orchard, a packing barn, a van on the road and a lit restaurant kitchen with diners at a table.","short":"Farm to table"},"knowledge_base":{"title":"How does a knowledge base answer a question?","answer":"Everything is filed once, so anyone can find it fast.","alt":"A domed reading room in cut-away: shelves on curved galleries, a shaft of light from the oculus onto a reader's desk.","short":"Knowledge base"},"network_defence":{"title":"How is a network defended?","answer":"Watch every gate, check every visitor, and keep the vault apart.","alt":"A walled compound at night: a lit watchtower with sight lines over a server building, a guarded gate and a storm outside.","short":"Network defence"},"cloud_computing":{"title":"What is the cloud, really?","answer":"Someone else's computers, rented by the minute.","alt":"A big soft cloud with a beam of light dropping from it into a cut-away building full of server racks, linked to homes and offices.","short":"The cloud"},"remote_team":{"title":"How does a team stay in step from home?","answer":"Shared tools carry the work, and a short daily call carries the rest.","alt":"Four small lit homes, each with a person at a desk, linked by flowing lines to a central hub on a hill.","short":"Remote team"},"recycling":{"title":"Where does a bottle go after the bin?","answer":"Collected, sorted, melted and made again: a loop, not a line.","alt":"A loop of glowing dots: a house, a van, a sorting plant, a factory and a shop, then back to the house.","short":"Recycling"},"startup_growth":{"title":"How does a small team become a company?","answer":"One room, then one floor, then a building, each lit by the last.","alt":"A garage with two people, a small office and a four-storey building in a row, growing left to right under a bar chart.","short":"Startup growth"},"mission_control":{"title":"How does mission control talk to a ship?","answer":"A dish sends the signal; the ship answers minutes later.","alt":"A mission control room of consoles facing a big screen, a dish outside, and a dotted signal arcing up to a ship.","short":"Mission control"}}};
+const DATA = {"owner":"Amircode2050","steps":[50,100,200,300,400,500,600,700,800,900,950],"featured":["supply_chain","cloud_computing","data_centre","power_grid","knowledge_base","sales_funnel"],"types":[["classic","Classic","'PT Serif', Inter, Vazirmatn, Georgia, serif","Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","italic"],["modern","Modern","'Space Grotesk', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","normal"],["editorial","Editorial","Fraunces, 'PT Serif', Inter, Vazirmatn, Georgia, serif","'Source Sans 3', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","italic"],["technical","Technical","'IBM Plex Serif', 'PT Serif', Inter, Vazirmatn, Georgia, serif","'IBM Plex Sans', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'IBM Plex Mono', 'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","italic"],["geometric","Geometric","'DM Serif Display', 'PT Serif', Inter, Vazirmatn, Georgia, serif","'DM Sans', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","italic"],["garamond","Garamond","'EB Garamond', 'PT Serif', Inter, Vazirmatn, Georgia, serif","Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","italic"],["swiss","Swiss","'Inter Tight', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif","'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace","normal"]],"default_type":"classic","names":{"G600":"ground-600","G700":"ground-700","G800":"ground-800","G900":"ground-900","G950":"ground-950","VIGN":"vignette","IN900":"deep-900","IN800":"deep-800","IN700":"deep-700","IN600":"deep-600","IN500":"deep-500","V500":"mid-500","V400":"mid-400","V300":"mid-300","L300":"pale-300","L200":"pale-200","L100":"pale-100","MIST":"mist","INK":"ink","T1":"text-primary","T2":"text-secondary","T3":"text-muted","W100":"accent-100","W200":"accent-200","W300":"accent-300","W400":"accent-400","ROSE3":"accent-mid","ROSE5":"accent-dark","COFFEE":"accent-deep","B200":"support-200","B400":"support-400","B600":"support-600","WATER":"water","CORE":"core","CORE_50":"core-50","CORE_100":"core-100","CORE_200":"core-200","CORE_300":"core-300","CORE_400":"core-400","CORE_500":"core-500","CORE_600":"core-600","CORE_700":"core-700","CORE_800":"core-800","CORE_900":"core-900","CORE_950":"core-950"},"ref":{"core":"#3366ff","variants":{"dark":{"colors":{"G600":"#2145b0","G700":"#122f90","G800":"#091e67","G900":"#05154f","G950":"#030f3b","VIGN":"#010522","IN900":"#030d3a","IN800":"#05175a","IN700":"#081c63","IN600":"#0b2370","IN500":"#122b7a","V500":"#1f42ac","V400":"#2e52b5","V300":"#3b62c8","L300":"#6088e6","L200":"#8caefa","L100":"#c3d6fe","MIST":"#dce7ff","INK":"#041144","T1":"#edf2fe","T2":"#a7c1fa","T3":"#7ea1f3","W100":"#fff8e1","W200":"#ffe6ad","W300":"#ffd070","W400":"#f7b84a","ROSE3":"#f4b35c","ROSE5":"#d18a2c","COFFEE":"#9a5f1e","B200":"#90e1e6","B400":"#46c6cd","B600":"#009298","WATER":"#90e1e6","CORE":"#3366ff","ROOM":"#091e67","ROOM_COOL":"#123675","ROOM_WARM":"#292f5e","ROOM_DEEP":"#081c63","ROOM_BILGE":"#030d3a","OK":"#5fd0a0","WARN":"#ffd070","ERR":"#ff8f8f","SERIES":["#c3d6fe","#ffd070","#90e1e6","#f4b35c","#a7c1fa"],"ON_CORE":"#ffffff"},"fx":{"LIT":["#ffffff","#dfe9fe","#6f8fda","#3758ab"],"METALV":["#15328c","#365dc5","#4a73d9","#122b7a"],"METALH":["#6d94f0","#3b62c8","#0e287a"],"WARMWIN":["#fffdf3","#ffe6ad","#f7b84a"],"GLOW":["#fff6dc","#ffdc8f","#e8a850","#6088e6"],"COOL":["#8aaeff","#5e89f1","#3d69e0"],"STAR":"#e9f0fe","TWINKLE":"#f5f8fe","HALO":"#4d77e2","CABLE":"#091f69","CABLE_DARK":"#020c36","SIGHT":"#fff3d6","GLOW_BLEND":"screen","GRAIN_OVERLAY":0.3,"GRAIN_SCREEN":0.06,"VIGN_MAX":0.72,"RIM_OP":0.5,"GLASS_OP":0.07,"HALO_OP":0.22,"STAR_OP":1.0}},"light":{"colors":{"G600":"#ffffff","G700":"#f8faff","G800":"#eff4ff","G900":"#e4ecff","G950":"#d8e3ff","VIGN":"#9ab9fe","IN900":"#071850","IN800":"#0d2575","IN700":"#2e52b5","IN600":"#1f42ac","IN500":"#1535a3","V500":"#4f78e6","V400":"#6b8ff0","V300":"#8caefa","L300":"#c3d6fe","L200":"#3b62c8","L100":"#1e48d1","MIST":"#ffffff","INK":"#041144","T1":"#071850","T2":"#1f3a8a","T3":"#4862aa","W100":"#fff3cf","W200":"#ffd98a","W300":"#975402","W400":"#f2a93b","ROSE3":"#915801","ROSE5":"#9a5f1e","COFFEE":"#7a4a17","B200":"#007f85","B400":"#46c6cd","B600":"#006d72","WATER":"#007f85","CORE":"#3366ff","ROOM":"#eff4ff","ROOM_COOL":"#d7eef8","ROOM_WARM":"#f4ecdc","ROOM_DEEP":"#d8e3ff","ROOM_BILGE":"#c3d6fe","OK":"#0f7a55","WARN":"#975402","ERR":"#b3261e","SERIES":["#1e48d1","#975402","#007f85","#915801","#1f3a8a"],"ON_CORE":"#ffffff"},"fx":{"LIT":["#ffffff","#ffffff","#e6edff","#c6d5fb"],"METALV":["#3b62c8","#6b8ff0","#9ab9fe","#2e52b5"],"METALH":["#c3d6fe","#6b8ff0","#2e52b5"],"WARMWIN":["#fffaea","#ffe2a3","#f2a93b"],"GLOW":["#ffcf66","#ffd98a","#ffe9bd","#ffffff"],"COOL":["#9ab9fe","#c3d6fe","#eff4ff"],"STAR":"#6b8ff0","TWINKLE":"#3366ff","HALO":"#c3d6fe","CABLE":"#3b62c8","CABLE_DARK":"#0d2575","SIGHT":"#a85d00","GLOW_BLEND":"multiply","GRAIN_OVERLAY":0.22,"GRAIN_SCREEN":0.0,"VIGN_MAX":0.3,"RIM_OP":0.5,"GLASS_OP":0.35,"HALO_OP":0.4,"STAR_OP":0.55}}}},"grain":{"dark":[0.3,0.06],"light":[0.22,0.0]},"colors":{"black":{"name":"Black","core":"#1c1c1e","built":"a jet near-black ground (#1C1C1E) in neutral greys, with one metallic-gold light","best":"keynotes, launches and premium reports","variant":"dark","type":"classic","recipe":{"harmony":null,"accent":"#d4af37","ground_chroma":1.0,"deep":0.55,"type":"classic","default_variant":"dark","label":"metallic-gold light"},"shades":[{"key":"jet","name":"Jet","core":"#1c1c1e","ramp":["#f5f5f5","#e8e8e8","#d4d4d5","#bababc","#98989a","#77777a","#5a5a5d","#454546","#303031","#1c1c1e","#0f0f10"]},{"key":"onyx","name":"Onyx","core":"#111111","ramp":["#f5f5f5","#e8e8e8","#d4d4d4","#bababa","#989898","#777777","#5b5b5b","#454545","#303030","#1f1f1f","#111111"]},{"key":"rich-black","name":"Rich black","core":"#0b0b0c","ramp":["#f5f5f5","#e8e8e8","#d4d4d4","#bababb","#989899","#777778","#5b5b5c","#454546","#303031","#1f1f20","#0b0b0c"]}]},"white":{"name":"White","core":"#faf8f2","built":"ivory paper (#FAF8F2) in strict monochrome: ink on paper, the light is plain white","best":"print, documents and bright rooms","variant":"light","type":"editorial","recipe":{"harmony":"monochrome","accent":null,"ground_chroma":1.0,"deep":0.7,"type":"editorial","default_variant":"light","label":"white light, ink only"},"shades":[{"key":"ivory","name":"Ivory","core":"#faf8f2","ramp":["#faf8f2","#e8e8e7","#d5d4d2","#bbbab7","#9a9894","#797772","#5c5b56","#464541","#31302e","#201f1d","#100f0e"]},{"key":"porcelain","name":"Porcelain","core":"#f7f7f5","ramp":["#f7f7f5","#e8e8e7","#d4d4d3","#babab9","#989897","#777776","#5b5b59","#454544","#30302f","#1f1f1f","#0f0f0f"]},{"key":"pure-white","name":"Pure white","core":"#ffffff","ramp":["#ffffff","#e8e8e8","#d4d4d4","#bababa","#989898","#777777","#5b5b5b","#454545","#303030","#1f1f1f","#0f0f0f"]}]},"blue":{"name":"Blue","core":"#3366ff","built":"a deep navy ground built from shades of the core colour #3366FF, with one amber light and a teal support family","best":"technology, science and finance","variant":"dark","type":"classic","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.0,"deep":1.0,"type":"classic","default_variant":"dark","label":"amber light"},"shades":[{"key":"blue","name":"Blue","core":"#3366ff","ramp":["#f1f5fe","#dde8fe","#c1d4fe","#9ab9fe","#6592ff","#3366ff","#1e47d1","#1535a3","#0d2576","#071850","#020b2f"]}]},"purple":{"name":"Purple","core":"#6a57b8","built":"a deep violet ground, with one warm peach light and a blue support family","best":"ideas, research and storytelling","variant":"dark","type":"classic","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.0,"deep":1.0,"type":"classic","default_variant":"dark","label":"warm peach light"},"shades":[{"key":"purple","name":"Purple","core":"#6a57b8","ramp":["#f5f4fd","#e7e5fa","#d3cff4","#b9b2ec","#978bdd","#6a57b8","#5b49a1","#45377d","#302659","#1f183c","#0f0b22"]}]},"green":{"name":"Green","core":"#1b4d3e","built":"a deep forest-green ground (#1B4D3E), with one amber light","best":"sustainability, health and growth","variant":"dark","type":"classic","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.0,"deep":1.0,"type":"classic","default_variant":"dark","label":"amber light"},"shades":[{"key":"forest","name":"Forest","core":"#1b4d3e","ramp":["#f2f6f4","#e1eae7","#c8d9d2","#a7c2b7","#7ba294","#528372","#396556","#1b4d3e","#1c362e","#11231d","#07120e"]},{"key":"emerald","name":"Emerald","core":"#046c4e","ramp":["#f1f7f4","#ddece5","#c1dccf","#9bc6b2","#67a88d","#32896a","#046c4e","#0e513b","#093929","#06261a","#02140c"]},{"key":"jade","name":"Jade","core":"#00a86b","ramp":["#eff8f2","#d9eee1","#b9dfc8","#8dcba7","#00a86b","#038e5a","#056c44","#035333","#003b22","#002715","#001409"]}]},"red":{"name":"Red","core":"#7a1f2b","built":"a deep maroon ground (#7A1F2B), with one champagne-gold light","best":"strategy, culture and history","variant":"dark","type":"editorial","recipe":{"harmony":null,"accent":"#d8b47a","ground_chroma":1.0,"deep":1.0,"type":"editorial","default_variant":"dark","label":"champagne light"},"shades":[{"key":"maroon","name":"Maroon","core":"#7a1f2b","ramp":["#fcf3f2","#f7e2e2","#efcaca","#e3a9aa","#cf7e81","#b5555b","#903b42","#7a1f2b","#501e22","#351215","#1e0709"]},{"key":"burgundy","name":"Burgundy","core":"#800020","ramp":["#fdf2f2","#fbe1e0","#f5c7c7","#eca5a6","#da777a","#c04a53","#9a303b","#800020","#55171e","#390e12","#200507"]},{"key":"crimson","name":"Crimson","core":"#a4161a","ramp":["#fff2f0","#fee0dc","#f9c6c0","#f2a39a","#e27268","#ca403b","#a4161a","#7e1a19","#5a1110","#3d0a09","#230403"]}]},"gray":{"name":"Gray","core":"#36454f","built":"a charcoal ground (#36454F), with one amber light","best":"engineering, operations and data","variant":"dark","type":"modern","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.0,"deep":1.0,"type":"modern","default_variant":"dark","label":"amber light"},"shades":[{"key":"charcoal","name":"Charcoal","core":"#36454f","ramp":["#f4f5f6","#e5e8eb","#cfd5d9","#b3bcc3","#8d9ba4","#6a7a85","#4f5d67","#36454f","#293237","#1a2024","#0c1013"]},{"key":"slate","name":"Slate","core":"#475569","ramp":["#f4f5f7","#e5e8ed","#cfd5dd","#b2bbc8","#8d99ab","#6a798e","#475569","#3b4655","#29313c","#1a2027","#0c1015"]},{"key":"silver","name":"Silver","core":"#a8a9ad","ramp":["#f5f5f5","#e7e8e8","#d4d4d5","#a8a9ad","#97989b","#76777b","#5a5b5e","#444547","#303032","#1f1f20","#0f0f10"]}]},"teal":{"name":"Teal","core":"#0f766e","built":"a deep teal ground (#0F766E), with one amber light","best":"healthcare, water and calm explainers","variant":"dark","type":"modern","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.0,"deep":1.0,"type":"modern","default_variant":"dark","label":"amber light"},"shades":[{"key":"deep-teal","name":"Deep teal","core":"#0f766e","ramp":["#f0f7f6","#dcece9","#c0dbd7","#99c5bf","#63a79f","#2b887f","#0f766e","#05504b","#053934","#032522","#011311"]},{"key":"petrol","name":"Petrol","core":"#005f73","ramp":["#f1f6f8","#ddebef","#c1d9e1","#9bc2ce","#68a2b4","#368398","#005f73","#124d5b","#0c3641","#07232b","#021217"]},{"key":"teal","name":"Teal","core":"#008080","ramp":["#f0f7f7","#dbeceb","#bddbda","#95c5c4","#5ca7a6","#008080","#046868","#035050","#023838","#012525","#011313"]}]},"gold":{"name":"Gold","core":"#d4af37","built":"a warm near-black ground with metallic gold (#D4AF37) as the light","best":"awards, finance and luxury brands","variant":"dark","type":"classic","recipe":{"harmony":null,"accent":"core","ground_chroma":0.22,"deep":0.6,"type":"classic","default_variant":"dark","label":"gold light on near-black"},"shades":[{"key":"metallic-gold","name":"Metallic gold","core":"#d4af37","ramp":["#f8f5ed","#eee8d5","#e0d4b2","#d4af37","#b2953c","#917407","#6f5801","#554302","#3c2f00","#281e00","#150f00"]},{"key":"antique-gold","name":"Antique gold","core":"#c9a227","ramp":["#f8f5ed","#efe7d5","#e0d3b2","#ceb982","#c9a227","#927302","#705703","#554203","#3d2e01","#281e01","#150e00"]},{"key":"mustard","name":"Mustard","core":"#e1ad01","ramp":["#f9f5ec","#f1e7d2","#e4d3ad","#e1ad01","#ba9224","#957202","#725602","#574100","#3e2e01","#291d00","#160e00"]}]},"orange":{"name":"Orange","core":"#cc5500","built":"a warm near-black ground with burnt orange (#CC5500) as the brand colour and tangerine as the light","best":"energy, product launches and bold talks","variant":"dark","type":"modern","recipe":{"harmony":null,"accent":"#f28c28","ground_chroma":0.22,"deep":0.6,"type":"modern","default_variant":"dark","label":"orange light on near-black"},"shades":[{"key":"burnt-orange","name":"Burnt orange","core":"#cc5500","ramp":["#fdf3ee","#fbe2d7","#f6c9b5","#eda888","#dc7a4b","#cc5500","#943c00","#722d01","#521e01","#381200","#1f0700"]},{"key":"persimmon","name":"Persimmon","core":"#e4572e","ramp":["#fff2ee","#fee0d8","#fac7b8","#f4a38d","#e4572e","#cc4012","#a02b00","#7c2001","#591400","#3d0b00","#230300"]},{"key":"tangerine","name":"Tangerine","core":"#f28c28","ramp":["#fcf3ed","#f8e3d4","#f0ccb1","#e6ad81","#f28c28","#b06000","#874802","#683601","#4b2501","#321700","#1c0a00"]}]},"cyan":{"name":"Cyan","core":"#1cabe2","built":"a vivid deep-cyan ground built from bright cyan (#1CABE2), with one amber light","best":"digital products, cloud and fresh decks","variant":"dark","type":"modern","recipe":{"harmony":"warm","accent":null,"ground_chroma":1.6,"deep":1.05,"type":"modern","default_variant":"dark","label":"amber light"},"shades":[{"key":"bright-cyan","name":"Bright cyan","core":"#1cabe2","ramp":["#eef7fb","#d8ebf6","#b7daee","#89c4e2","#1cabe2","#0882ae","#016386","#014c67","#02354a","#012331","#00121b"]},{"key":"cyan","name":"Cyan","core":"#0891b2","ramp":["#eff7f9","#d9ebf2","#badae6","#8fc4d7","#51a5c0","#0891b2","#02657d","#014d60","#013645","#00242e","#001219"]},{"key":"aqua","name":"Aqua","core":"#00b4d8","ramp":["#eef7fa","#d7ecf3","#b5dce8","#86c6d9","#00b4d8","#0285a0","#02657b","#044d5e","#013743","#01242d","#001219"]}]},"rose":{"name":"Rose","core":"#c2185b","built":"a deep rose ground (#C2185B), with one champagne-gold light","best":"culture, wellbeing and consumer brands","variant":"dark","type":"editorial","recipe":{"harmony":null,"accent":"#d8b47a","ground_chroma":1.0,"deep":1.0,"type":"editorial","default_variant":"dark","label":"champagne light"},"shades":[{"key":"rose","name":"Rose","core":"#c2185b","ramp":["#fef1f4","#ffdee4","#fdc2ce","#f79cb0","#e86789","#c2185b","#a7074b","#820239","#5d0327","#3f0319","#24010b"]},{"key":"deep-rose","name":"Deep rose","core":"#9e1450","ramp":["#fef1f4","#fcdfe6","#f7c5d1","#efa1b5","#dd7091","#c43f6f","#9e1450","#7a193f","#57112c","#3b0a1c","#21030d"]},{"key":"blush-rose","name":"Blush rose","core":"#d4708f","ramp":["#fcf2f4","#f7e1e7","#eec9d2","#e2a8b7","#d4708f","#b35372","#8e3956","#6e2a41","#4f1d2e","#35121d","#1d070e"]}]}},"scenes":{"supply_chain":{"title":"How does a parcel reach your door?","answer":"Made, stored, then driven: every hand-off is a lit link.","alt":"Cut-away of a factory and a warehouse, with a van carrying a lit parcel along a road to a house.","short":"Supply chain"},"data_pipeline":{"title":"Where does a dashboard's number come from?","answer":"Records flow in, get cleaned, stored and counted, then shown.","alt":"Homes and a shop send glowing records along pipes into a hall of servers, then a store, then a big screen.","short":"Data pipeline"},"data_centre":{"title":"How does a data centre stay cool?","answer":"Cold water carries the servers' heat up and out through the roof.","alt":"Cut-away data centre with rows of server racks, coolant pipes looping to chillers on the roof and a lit control room.","short":"Data centre"},"power_grid":{"title":"How does power reach a home?","answer":"Made far away, stepped down, then shared street by street.","alt":"Wind turbines and solar panels feed glowing power lines over pylons to a substation and a street of lit homes.","short":"Power grid"},"internet":{"title":"What happens when you open a web page?","answer":"Your request crosses the network to a server, and the page comes back.","alt":"A person at a lit desk at home, cables through an exchange building to a server hall, with information flowing both ways.","short":"Internet"},"org_team":{"title":"Who does what on a team?","answer":"Leads set direction, makers build, and support keeps it running.","alt":"A three-storey cut-away office: leads at a board on top, makers at benches in the middle, support staff below.","short":"Org team"},"sales_funnel":{"title":"Why do most visitors never buy?","answer":"Each step asks a little more, and only a few go all the way.","alt":"A building of four floors that narrows downward like a funnel: crowds on top, one buyer carrying a lit parcel at the bottom.","short":"Sales funnel"},"research_lab":{"title":"How does a lab turn questions into results?","answer":"Observe, test and write it down, then check it all again.","alt":"A domed laboratory in cut-away: an orrery under the dome, benches and machines below, and a library on the ground floor.","short":"Research lab"},"model_training":{"title":"How does a model learn from examples?","answer":"It guesses, measures the miss and adjusts, millions of times.","alt":"Shelves of examples ride a conveyor into a hall of servers around a glowing core, with a falling error line on a screen.","short":"Model training"},"water_supply":{"title":"How does clean water reach a tap?","answer":"Rain fills the reservoir; it is cleaned, stored high, then piped home.","alt":"Rain falls on a reservoir; water flows through a treatment plant, up a water tower and down to houses.","short":"Water supply"},"hospital":{"title":"What keeps a hospital running at night?","answer":"Wards rest while the lab, the desk and the ambulance bay stay awake.","alt":"A three-storey hospital in cut-away: a ward of beds on top, a lab in the middle, an ambulance bay and front desk below.","short":"Hospital"},"school":{"title":"What makes a school work?","answer":"Teachers, books and time together, every single day.","alt":"A school in cut-away: a classroom of pupils facing a teacher, a library upstairs, and a yard with trees outside.","short":"School"},"bank":{"title":"Where does your deposit go?","answer":"Most is lent to homes and firms; a little stays in the vault.","alt":"A cut-away bank: money flows in from a saver's house, out to a home and a workshop, and a small reserve in the vault.","short":"Bank"},"support_desk":{"title":"How does a support ticket get solved?","answer":"Logged at the front, answered by an agent, escalated only when needed.","alt":"An office in cut-away: tickets ride a conveyor to agents at desks, and a few climb to engineers at server racks upstairs.","short":"Support desk"},"newsroom":{"title":"How does a story reach print?","answer":"Reported, edited, printed and delivered before breakfast.","alt":"A newspaper building in cut-away: a dish brings stories to editors upstairs, a press prints below, and a van drives off.","short":"Newsroom"},"retail_store":{"title":"What sits behind a shop shelf?","answer":"A stock room, a loading dock and a count at closing time.","alt":"A shop in cut-away: customers at shelves in front, a stock room behind, an office upstairs and a van at the loading dock.","short":"Retail store"},"farm_to_table":{"title":"How does food get from field to plate?","answer":"Grown, packed, driven and cooked, often within a week.","alt":"An orchard, a packing barn, a van on the road and a lit restaurant kitchen with diners at a table.","short":"Farm to table"},"knowledge_base":{"title":"How does a knowledge base answer a question?","answer":"Everything is filed once, so anyone can find it fast.","alt":"A domed reading room in cut-away: shelves on curved galleries, a shaft of light from the oculus onto a reader's desk.","short":"Knowledge base"},"network_defence":{"title":"How is a network defended?","answer":"Watch every gate, check every visitor, and keep the vault apart.","alt":"A walled compound at night: a lit watchtower with sight lines over a server building, a guarded gate and a storm outside.","short":"Network defence"},"cloud_computing":{"title":"What is the cloud, really?","answer":"Someone else's computers, rented by the minute.","alt":"A big soft cloud with a beam of light dropping from it into a cut-away building full of server racks, linked to homes and offices.","short":"The cloud"},"remote_team":{"title":"How does a team stay in step from home?","answer":"Shared tools carry the work, and a short daily call carries the rest.","alt":"Four small lit homes, each with a person at a desk, linked by flowing lines to a central hub on a hill.","short":"Remote team"},"recycling":{"title":"Where does a bottle go after the bin?","answer":"Collected, sorted, melted and made again: a loop, not a line.","alt":"A loop of glowing dots: a house, a van, a sorting plant, a factory and a shop, then back to the house.","short":"Recycling"},"startup_growth":{"title":"How does a small team become a company?","answer":"One room, then one floor, then a building, each lit by the last.","alt":"A garage with two people, a small office and a four-storey building in a row, growing left to right under a bar chart.","short":"Startup growth"},"mission_control":{"title":"How does mission control talk to a ship?","answer":"A dish sends the signal; the ship answers minutes later.","alt":"A mission control room of consoles facing a big screen, a dish outside, and a dotted signal arcing up to a ship.","short":"Mission control"}}};
 const REPO = "https://github.com/Amircode2050/lantern-design-system";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
-let state = { color: "blue", variant: "dark", type: "classic", scene: DATA.featured[0] };
-try { Object.assign(state, JSON.parse(localStorage.getItem("lantern-play") || "{}")); } catch (e) {}
-if (!DATA.colors[state.color]) state.color = "blue";
+const E = LanternEngine;
+// Each control is independent: changing one never resets another. Every control has its own reset to the default.
+const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null };
+let state = { ...DEFAULT };
+try { Object.assign(state, JSON.parse(localStorage.getItem("lantern-play2") || "{}")); } catch (e) {}
+if (!DATA.colors[state.color]) state.color = DEFAULT.color;
+if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
+if (!Number.isInteger(state.shade)) state.shade = 0;
+if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
+if (state.custom && !/^#[0-9a-f]{6}$/.test(state.custom)) state.custom = null;
 
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1400); }
-function copy(text) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"), () => toast("Copy failed")); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
+function copy(text, msg) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast(msg || "Copied"), () => toast("Copy failed")); }
 function ink(hex) { return lum(hex) > 0.36 ? "#111111" : "#ffffff"; }
 function lum(h) { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
 
-function chips(el, ramp, core) {
+const col = () => DATA.colors[state.color];
+const shade = () => col().shades[Math.min(state.shade, col().shades.length - 1)];
+
+// The theme on screen: an installed colour and shade (exact CSS from the build), or one the page builds itself,
+// around a ramp step (with the colour's own recipe, as new_theme.py --from does) or around the visitor's colour
+// (with the recipe of the nearest installed colour, as brand.py does).
+let made = null;
+function current() {
+  if (state.custom) return { hex: state.custom, recipe: (b => b ? DATA.colors[b].recipe : {})(E.recipeFor(state.custom, DATA.colors)) };
+  if (state.step !== null && shade().ramp[state.step] !== shade().core) return { hex: shade().ramp[state.step], recipe: col().recipe };
+  return null;
+}
+function theme() {
+  const want = current();
+  if (!want) return (made = null);
+  if (!made || made.hex !== want.hex) {
+    const t = E.build(DATA.ref, want.hex, want.recipe);
+    made = { hex: want.hex, t, flat: { dark: E.flat(t.variants.dark), light: E.flat(t.variants.light) } };
+  }
+  return made;
+}
+
+function chips(el, ramp, core, onPick, on) {
   el.innerHTML = "";
   DATA.steps.forEach((s, i) => {
     const b = document.createElement("button");
     const hex = ramp[i];
-    b.className = "chip" + (hex === core ? " core" : "");
+    b.type = "button";
+    b.className = "chip" + (hex === core ? " core" : "") + (i === on ? " on" : "");
     b.style.background = hex; b.style.color = ink(hex);
     b.innerHTML = `<span>${s}</span><span>${hex.toUpperCase()}</span>`;
-    b.title = "Copy " + hex.toUpperCase();
-    b.onclick = () => copy(hex.toUpperCase());
+    b.setAttribute("aria-label", `Step ${s}, ${hex.toUpperCase()}`);
+    b.setAttribute("aria-pressed", i === on);
+    b.onclick = () => onPick(hex, i);
     el.appendChild(b);
   });
 }
 
+// ---------- live scenes ----------
+const docs = {}, pals = new WeakMap();
+const sceneDoc = (s) => docs[s] || (docs[s] = fetch(`site/scenes/${s}.json`).then(r => r.json()));
+const look = () => [made ? "made" + made.hex : state.color + "/" + shade().key, state.variant, state.type].join("|");
+function palette(doc) {
+  const key = look();
+  let m = pals.get(doc); if (!m) pals.set(doc, m = {});
+  if (m[key]) return m[key];
+  let out;
+  if (made) {
+    const f = made.flat[state.variant];
+    out = doc.mix[state.variant].map(r => r.length === 1 ? f[r[0]] : E.hexmix(f[r[0]], f[r[1]], r[2]));
+  } else {
+    const p = doc.pal[state.variant][`${state.color}/${shade().key}`];
+    out = []; for (let i = 0; i < p.length; i += 6) out.push("#" + p.slice(i, i + 6));
+  }
+  return (m[key] = out);
+}
+const TYPE = Object.fromEntries(DATA.types.map(([k, , d, s, m, i]) => [k, { D: d, S: s, M: m, I: i }]));
+async function paint(el) {
+  const s = el.dataset.scene, want = look();
+  el.dataset.want = want;
+  const doc = await sceneDoc(s);
+  if (el.dataset.want !== want || el.dataset.scene !== s) return;  // a newer pick is already on its way
+  const pal = palette(doc), ty = TYPE[state.type], pre = el.dataset.prefix;
+  el.innerHTML = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k])
+    + '<i class="gr o"></i><i class="gr s"></i>';
+  el.dataset.painted = want;
+}
+const seen = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { seen.add(e.target); if (e.target.dataset.painted !== look()) paint(e.target); } else seen.delete(e.target);
+}), { rootMargin: "300px" });
+
+// ---------- state to page ----------
 function render() {
-  const c = DATA.colors[state.color];
-  root.dataset.color = state.color; root.dataset.theme = state.variant; root.dataset.type = state.type;
-  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === state.color));
+  const c = col(), sh = shade(), t = theme();
+  root.dataset.type = state.type; root.dataset.theme = state.variant;
+  root.style.cssText = "";
+  root.style.setProperty("--grain-o", DATA.grain[state.variant][0]);
+  root.style.setProperty("--grain-s", DATA.grain[state.variant][1]);
+  if (t) {
+    root.dataset.color = "custom"; root.dataset.shade = "custom";
+    const v = E.variantCss(t.t.variants[state.variant].colors, state.variant === "light", DATA.names);
+    for (const [k, val] of Object.entries(v)) root.style.setProperty("--" + k, val);
+    root.style.colorScheme = state.variant;
+  } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
+  root.classList.toggle("own-colour", !!state.custom);
+  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", !state.custom && b.dataset.c === state.color));
   document.querySelectorAll("#variant button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.variant));
   document.querySelectorAll("#typeset button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === state.type));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === state.scene));
-  $("#pick-sub").textContent = `${c.name}: ${c.built}. Best for ${c.best}.`;
-  const img = $("#stage");
-  img.src = `site/img/${state.color}_${state.scene}_${state.variant}.webp`;
-  img.alt = DATA.scenes[state.scene].alt;
-  chips($("#ramp"), c.ramp, c.core);
-  const slug = "lantern-" + state.color;
-  $("#get-sub").textContent = `Everything below is the ${c.name} colour. Pick another above and the links follow.`;
+  document.querySelectorAll("#lib > button").forEach(b => b.setAttribute("aria-current", b.dataset.s === state.scene));
+  const shades = $("#shade"); shades.innerHTML = "";
+  $("#shade-wrap").hidden = c.shades.length < 2;
+  c.shades.forEach((x, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = x.name; b.title = x.core.toUpperCase();
+    b.setAttribute("aria-pressed", !state.custom && x === sh);
+    b.onclick = () => { state.custom = null; state.shade = i; render(); };
+    shades.appendChild(b);
+  });
+  // a reset shows only when its control is away from the default
+  const def = { color: state.color === DEFAULT.color, shade: state.shade === 0, step: state.step === null, variant: state.variant === c.variant,
+    type: state.type === c.type, custom: !state.custom };
+  def.all = Object.values(def).every(Boolean);
+  document.querySelectorAll("[data-reset]").forEach(b => { b.hidden = def[b.dataset.reset]; });
+  const stepName = state.step !== null && made && !state.custom ? `, rebuilt around step ${DATA.steps[state.step]} ${made.hex.toUpperCase()}` : "";
+  const base = state.custom ? E.recipeFor(state.custom, DATA.colors) : null;
+  $("#pick-sub").textContent = state.custom
+    ? `Your colour ${state.custom.toUpperCase()}, made with the ${base ? DATA.colors[base].name + " recipe" : "default recipe, since no installed colour is close"}.`
+    : `${c.name}${c.shades.length > 1 ? ", " + sh.name + " " + sh.core.toUpperCase() : ""}${stepName}: ${c.built}. Best for ${c.best}.`;
+  $("#custom-dot").style.background = state.custom || "transparent";
+  $("#custom-note").textContent = state.custom ? `You are trying ${state.custom.toUpperCase()}. To keep it, run the command under Your colour.` : "";
+  // stage
+  const stage = $("#stage");
+  if (stage.dataset.scene !== state.scene) { stage.dataset.scene = state.scene; stage.dataset.painted = ""; }
+  if (stage.dataset.painted !== look()) paint(stage);
+  $("#stage-title").textContent = DATA.scenes[state.scene].title;
+  $("#stage-answer").textContent = DATA.scenes[state.scene].answer;
+  seen.forEach(el => { if (el.dataset.painted !== look()) paint(el); });
+  // ramp of the current shade; the picked step stays marked until it is reset
+  if (state.custom) chips($("#ramp"), E.STEPS.map(s => made.t.variants.dark.colors["CORE_" + s]), state.custom, h => copy(h.toUpperCase()), -1);
+  else chips($("#ramp"), sh.ramp, sh.core, (hex, i) => {
+    state.step = hex === sh.core ? null : i; render(); copy(hex.toUpperCase(), `${hex.toUpperCase()} copied`);
+  }, state.step);
+  // downloads: the installed colour, or the nearest one while trying your own
+  const key = state.custom ? (base || "blue") : state.color, kc = DATA.colors[key], slug = "lantern-" + key;
+  $("#get-sub").textContent = state.custom
+    ? `You are trying your own colour, so these files are for the nearest installed one, ${kc.name}.`
+    : `Everything below is for ${c.name}. Pick another colour above and the links change with it.`;
   $("#cmd").textContent = `/plugin marketplace add ${DATA.owner}/lantern-design-system\n/plugin install ${slug}@lantern-design-system`;
   $("#zip").href = `${REPO}/releases/latest/download/${slug}.zip`;
   $("#deck-dark").href = `${REPO}/releases/latest/download/${slug}-dark.pptx`;
   $("#deck-light").href = `${REPO}/releases/latest/download/${slug}-light.pptx`;
-  $("#tokens").href = `site/tokens/${state.color}.css`;
-  $("#tokens").setAttribute("download", `${state.color}-tokens.css`);
-  try { localStorage.setItem("lantern-play", JSON.stringify(state)); } catch (e) {}
+  $("#tokens").href = `site/tokens/${key}.css`;
+  $("#tokens").setAttribute("download", `${key}-tokens.css`);
+  try { localStorage.setItem("lantern-play2", JSON.stringify(state)); } catch (e) {}
 }
 
-// OKLCH, the same maths as scripts/kit.py, for the "your colour" ramp
-function toOklch(h) {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
-}
-function fromOklch(L, C, H) {
-  const lin = (c) => { const a = c * Math.cos(H * Math.PI / 180), b = c * Math.sin(H * Math.PI / 180);
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
-    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s]; };
-  L = Math.max(0, Math.min(1, L));
-  while (C > 0 && lin(C).some(v => v < -1e-4 || v > 1 + 1e-4)) C -= 0.002;
-  const enc = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
-  return "#" + lin(Math.max(C, 0)).map(v => enc(Math.max(0, Math.min(1, v))).toString(16).padStart(2, "0")).join("");
-}
-function ownRamp(core) {
-  const Ls = [0.97, 0.93, 0.87, 0.79, 0.68, 0.57, 0.47, 0.39, 0.31, 0.24, 0.17], Cp = [0.08, 0.19, 0.34, 0.55, 0.81, 1, 0.92, 0.77, 0.6, 0.45, 0.32];
-  const [L, C, H] = toOklch(core);
-  const out = Ls.map((l, i) => fromOklch(l, C * Cp[i], H));
-  let k = 0; Ls.forEach((l, i) => { if (Math.abs(l - L) < Math.abs(Ls[k] - L)) k = i; });
-  out[k] = core.toLowerCase();
-  return out;
-}
-function own() {
-  const hex = $("#pickhex").value.toLowerCase();
-  chips($("#ownramp"), ownRamp(hex), hex);
-  const [L, C, H] = toOklch(hex);
-  let near, gap = 0;
-  if (C < 0.045) near = L < 0.6 ? "black" : "white";
+function own(apply) {
+  const hex = $("#pickhex").value.toLowerCase(), r = E.ramp(hex);
+  chips($("#ownramp"), E.STEPS.map(s => r["CORE_" + s]), hex, h => { $("#pickhex").value = h; own(true); copy(h.toUpperCase()); }, -1);
+  const base = E.recipeFor(hex, DATA.colors);
+  let note;
+  if (base) note = `Closest Lantern colour: <b>${DATA.colors[base].name}</b>. Your theme would use its recipe.`;
   else {
-    const cands = Object.entries(DATA.colors).filter(([, c]) => toOklch(c.core)[1] >= 0.045);
-    [near, gap] = cands.map(([k, c]) => { const d = Math.abs(toOklch(c.core)[2] - H); return [k, Math.min(d, 360 - d)]; }).sort((a, b) => a[1] - b[1])[0];
+    const H = E.toOklch(hex)[2];
+    const near = Object.entries(DATA.colors).filter(([, c]) => E.toOklch(c.core)[1] >= 0.045)
+      .map(([k, c]) => { const d = Math.abs(E.toOklch(c.core)[2] - H); return [k, Math.min(d, 360 - d)]; }).sort((a, b) => a[1] - b[1])[0];
+    note = `No installed colour is close (the nearest is ${DATA.colors[near[0]].name}, ${Math.round(near[1])}° of hue away), so this would be a new colour on the default recipe.`;
   }
-  const n = DATA.colors[near].name;
-  $("#ownnear").innerHTML = gap > 30 ? `Nothing installed is close (nearest is ${n}, ${Math.round(gap)}° of hue away), so this would be a new colour.`
-    : `Closest Lantern colour: <b>${n}</b>. The new theme borrows its recipe.`;
+  $("#ownnear").innerHTML = note;
   $("#owncmd").textContent = `python scripts/brand.py mybrand "${hex.toUpperCase()}"\n# or from a logo:    python scripts/brand.py mybrand logo.png\n# or from a website: python scripts/brand.py mybrand https://example.com`;
+  if (apply) { state.custom = hex; render(); }
 }
 
-// build the static parts once
+const RESET = {
+  color: () => { state.color = DEFAULT.color; state.shade = 0; state.step = null; state.custom = null; },
+  shade: () => { state.shade = 0; },
+  step: () => { state.step = null; },
+  variant: () => { state.variant = col().variant; },
+  type: () => { state.type = col().type; },
+  custom: () => { state.custom = null; },
+  all: () => { Object.assign(state, DEFAULT, { scene: state.scene }); },
+};
+document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => { RESET[b.dataset.reset](); render(); });
+
+// ---------- build the static parts once ----------
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "sw"; b.dataset.c = k;
   b.innerHTML = `<i style="background:${c.core}"></i>${c.name}`;
-  b.onclick = () => { state.color = k; state.variant = c.variant; state.type = c.type; render(); };
+  // a new colour keeps the variant, type set, shade position and ramp step already chosen
+  b.onclick = () => { state.custom = null; state.color = k; render(); };
   $("#swatches").appendChild(b);
 });
 DATA.featured.forEach(s => {
@@ -284,10 +404,15 @@ DATA.featured.forEach(s => {
   b.onclick = () => { state.scene = s; render(); };
   $("#tabs").appendChild(b);
 });
-DATA.library.forEach(([s, file]) => {
-  const f = document.createElement("figure");
-  f.innerHTML = `<img loading="lazy" src="site/lib/${file}" alt="${DATA.scenes[s].alt}"><figcaption><b>${DATA.scenes[s].title}</b>${DATA.scenes[s].answer}<br><code>${s}</code></figcaption>`;
-  $("#lib").appendChild(f);
+$("#stage").dataset.prefix = "st-";
+Object.keys(DATA.scenes).forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = s;
+  b.setAttribute("aria-label", `${DATA.scenes[s].title} Open it large.`);
+  b.innerHTML = `<span class="art" data-scene="${s}" data-prefix="l${i}-"></span><span class="cap"><b>${DATA.scenes[s].title}</b>${DATA.scenes[s].answer}<br><code>${s}</code></span>`;
+  b.onclick = () => { state.scene = s; render(); $("#stage-h").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  $("#lib").appendChild(b);
+  io.observe(b.querySelector(".art"));
 });
 document.querySelectorAll("#variant button").forEach(b => b.onclick = () => { state.variant = b.dataset.v; render(); });
 DATA.types.forEach(([k, label]) => {
@@ -297,8 +422,10 @@ DATA.types.forEach(([k, label]) => {
   $("#typeset").appendChild(b);
 });
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($("#" + b.dataset.copy).textContent));
-$("#pickhex").addEventListener("input", own);
-render(); own();
+let frame = 0;
+$("#pickhex").addEventListener("input", () => { clearTimeout(frame); frame = setTimeout(() => own(true), 30); });
+if (state.custom) $("#pickhex").value = state.custom;
+render(); own(false);
 </script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-color="blue" data-type="classic">
+<html lang="en" data-theme="dark" data-color="blue" data-shade="blue" data-type="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lantern playground</title>
-<meta name="description" content="Try every Lantern colour live: illustrated scenes, shade ramps, interface components, slide templates and tokens.">
+<meta name="description" content="Try Lantern in any colour: illustrated scenes, colour ramps, interface pieces, slide templates and tokens.">
 <meta property="og:title" content="Lantern: one light, twelve colours">
-<meta property="og:description" content="An illustration and interface design system. Pick a colour and watch everything change.">
+<meta property="og:description" content="Illustrations, slides and interface pieces for explaining how things work, in twelve colours.">
 <meta property="og:image" content="https://amircode2050.github.io/lantern-design-system/images/teasers/social-preview.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
@@ -41,8 +41,24 @@
   .seg button { background: transparent; border: 0; color: var(--text-2); font: 500 14px/1 var(--font-sans); padding: 10px 14px; min-height: 40px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
   .seg-label { font: 400 13px/1 var(--font-mono); color: var(--text-3); margin-right: 8px; }
-  .stage { border-radius: var(--radius-3); overflow: hidden; border: 1px solid var(--border); background: var(--surface); aspect-ratio: 16/9; }
-  .stage img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .25s ease; }
+  .art { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16/9; background: var(--surface); display: block; }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .art .gr { position: absolute; inset: 0; pointer-events: none; background: url(site/grain.png) 0 0 / 26.67% auto repeat; }
+  .art .gr.o { mix-blend-mode: overlay; opacity: var(--grain-o, .3); }
+  .art .gr.s { mix-blend-mode: screen; opacity: var(--grain-s, .06); }
+  .stage { border-radius: var(--radius-3); overflow: hidden; border: 1px solid var(--border); }
+  .caption { margin-top: 12px; display: grid; gap: 2px; }
+  .caption b { font: 400 22px/1.3 var(--font-display); color: var(--text); }
+  .caption span { color: var(--text-2); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ctl { display: inline-flex; align-items: center; gap: 6px; }
+  .reset { background: none; border: 0; padding: 4px 2px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .reset:hover { color: var(--text); }
+  .reset[hidden] { display: none; }
+  .chip.on { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
+  .custom-bar { display: none; margin-top: 14px; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text-2); }
+  [data-color="custom"] .custom-bar { display: flex; }
+  .custom-bar i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
   .tabs button { font: 400 13px/1 var(--font-mono); min-height: 34px; padding: 0 12px; }
   .tabs button[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--text); }
@@ -59,10 +75,13 @@
   .own { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
   .own input[type="color"] { width: 88px; height: 88px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); padding: 4px; cursor: pointer; }
   .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .lib figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-3); overflow: hidden; }
-  .lib img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
-  .lib figcaption { padding: 10px 12px; font-size: 14px; color: var(--text-2); }
-  .lib figcaption b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
+  .lib > button { all: unset; box-sizing: border-box; cursor: pointer; display: block; background: var(--surface); border: 1px solid var(--border);
+                  border-radius: var(--radius-3); overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+  .lib > button:hover { transform: translateY(-2px); border-color: var(--accent-fg); }
+  .lib > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .lib > button[aria-current="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
+  .lib .cap { display: block; padding: 10px 12px; font-size: 14px; color: var(--text-2); }
+  .lib .cap b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
   footer { padding: 40px 0 60px; color: var(--text-3); font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
            padding: 10px 16px; border-radius: var(--radius-2); font: 400 14px/1 var(--font-sans); opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -88,38 +107,41 @@
   </header>
 
   <div class="hero">
-    <span class="eyebrow">Design system · version {{version}} · free and open source</span>
+    <span class="eyebrow">Version {{version}} · free and open source</span>
     <h1>One light.<br>Twelve colours.</h1>
-    <p class="lead">Lantern draws explanations: cut-away buildings full of small figures at work, one warm light, and glowing lines where energy and information flow. Pick a colour and this whole page changes with it.</p>
+    <p class="lead">Lantern is a set of illustrations, slides and interface pieces for explaining how things work. Each picture cuts a building open so you can see the people and machines inside, lit by a single warm lamp. Choose a colour below and the whole page follows.</p>
     <div class="row"><a class="btn btn-primary" href="video/lantern-teaser.mp4">Watch the 26-second tour</a><a class="btn" href="{{repo}}">Star it on GitHub</a></div>
   </div>
 
   <section id="pick" aria-labelledby="pick-h">
-    <h2 class="sec" id="pick-h">Pick a colour</h2>
+    <div class="head"><h2 class="sec" id="pick-h">Pick a colour</h2><span class="row"><button class="reset" type="button" data-reset="color">Reset colour</button><button class="reset" type="button" data-reset="all">Reset everything</button></span></div>
     <p class="sub" id="pick-sub"></p>
     <div class="swatches" id="swatches"></div>
+    <div class="custom-bar" id="custom-bar"><i id="custom-dot"></i><span id="custom-note"></span><button class="reset" type="button" data-reset="custom">Stop using it</button></div>
     <div class="controls">
-      <span><span class="seg-label">variant</span><span class="seg" id="variant"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span></span>
-      <span><span class="seg-label">type set</span><span class="seg" id="typeset"></span></span>
+      <span id="shade-wrap" class="ctl"><span class="seg-label">shade</span><span class="seg" id="shade"></span><button class="reset" type="button" data-reset="shade" aria-label="Reset shade">Reset</button></span>
+      <span class="ctl"><span class="seg-label">variant</span><span class="seg" id="variant"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span><button class="reset" type="button" data-reset="variant" aria-label="Reset variant">Reset</button></span>
+      <span class="ctl"><span class="seg-label">type set</span><span class="seg" id="typeset"></span><button class="reset" type="button" data-reset="type" aria-label="Reset type set">Reset</button></span>
     </div>
   </section>
 
   <section aria-labelledby="stage-h">
-    <h2 class="sec" id="stage-h">Six scenes, any colour</h2>
-    <p class="sub">Each one is a slide, a social post and a seamless loop. All words on them are editable.</p>
-    <div class="stage"><img id="stage" alt="" width="1280" height="720"></div>
+    <h2 class="sec" id="stage-h">Every scene, any colour</h2>
+    <p class="sub">Each scene works as a slide, a social post or a short loop, and you can change every word on it. Open any of the {{scene_count}} from the library further down.</p>
+    <div class="stage"><div class="art" id="stage"></div></div>
+    <div class="caption" aria-live="polite"><b id="stage-title"></b><span id="stage-answer"></span></div>
     <div class="tabs" id="tabs"></div>
   </section>
 
   <section aria-labelledby="ramp-h">
-    <h2 class="sec" id="ramp-h">The shade ramp</h2>
-    <p class="sub">Eleven steps from 50 to 950, built around the core colour (outlined). Select a chip to copy its hex value.</p>
+    <div class="head"><h2 class="sec" id="ramp-h">The colour ramp</h2><button class="reset" type="button" data-reset="step">Back to the core</button></div>
+    <p class="sub">Eleven tints and tones of the current shade, from 50 (lightest) to 950 (darkest). The outlined one is the core. Click any step to rebuild the page around it; its hex value is copied as well.</p>
     <div class="ramp" id="ramp"></div>
   </section>
 
   <section aria-labelledby="ui-h">
     <h2 class="sec" id="ui-h">The interface kit</h2>
-    <p class="sub">The same tokens drive buttons, cards, forms and tables, so a dashboard can match the deck.</p>
+    <p class="sub">Buttons, cards, forms and tables use the same colours, so a dashboard can match the slides.</p>
     <div class="two">
       <div class="card stack">
         <h3 class="t-label-title">The assembly hall</h3>
@@ -139,13 +161,13 @@
     <p class="sub" id="get-sub"></p>
     <div class="two">
       <div class="dl">
-        <div class="card"><h3 class="t-label-title">Claude Code</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
+        <div class="card"><h3 class="t-label-title">Coding agent</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
           <pre id="cmd"></pre><div class="row"><button class="btn" type="button" data-copy="cmd">Copy commands</button></div></div>
-        <div class="card"><h3 class="t-label-title">claude.ai</h3><p class="t-body">Download the skill and upload it under Settings, Capabilities, Skills.</p>
+        <div class="card"><h3 class="t-label-title">Skill</h3><p class="t-body">Download the skill as a zip and add it in your assistant's skill settings.</p>
           <div class="row"><a class="btn btn-primary" id="zip">Download the skill</a></div></div>
       </div>
       <div class="dl">
-        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten editable slides for PowerPoint, Keynote and Google Slides: illustrated explainers with numbered parts, a live chart, and every word yours to change.</p>
+        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten slides for PowerPoint, Keynote and Google Slides, with illustrated explainers, numbered parts and a chart you can edit.</p>
           <div class="row"><a class="btn btn-primary" id="deck-dark">Dark template</a><a class="btn" id="deck-light">Light template</a></div></div>
         <div class="card"><h3 class="t-label-title">Design tokens</h3><p class="t-body">CSS variables for both variants; set <code>data-theme</code> on <code>&lt;html&gt;</code> to switch.</p>
           <div class="row"><a class="btn" id="tokens" download>tokens.css</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
@@ -155,7 +177,7 @@
 
   <section id="own" aria-labelledby="own-h">
     <h2 class="sec" id="own-h">Your colour</h2>
-    <p class="sub">Choose any brand colour to see its ramp and the Lantern colour it sits closest to. One command turns it, a logo or a website into a full theme.</p>
+    <p class="sub">Try your own brand colour. The page and every scene are rebuilt around it, using the same rules as the Lantern scripts. When you like it, one command turns the colour, a logo or a website into a theme of your own.</p>
     <div class="own">
       <input type="color" id="pickhex" value="#e4002b" aria-label="Brand colour">
       <div class="stack">
@@ -169,7 +191,7 @@
 
   <section id="library" aria-labelledby="lib-h">
     <h2 class="sec" id="lib-h">The scene library</h2>
-    <p class="sub">{{scene_count}} ready cut-aways for the ideas people explain most often, shown here across the colours. Every one comes in every colour and both variants.</p>
+    <p class="sub">{{scene_count}} cut-aways for things people often need to explain, all in the colour you picked. Click one to open it large.</p>
     <div class="lib" id="lib"></div>
   </section>
 
@@ -179,103 +201,201 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="site/engine.js"></script>
 <script>
 const DATA = {{data}};
 const REPO = "{{repo}}";
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
-let state = { color: "blue", variant: "dark", type: "classic", scene: DATA.featured[0] };
-try { Object.assign(state, JSON.parse(localStorage.getItem("lantern-play") || "{}")); } catch (e) {}
-if (!DATA.colors[state.color]) state.color = "blue";
+const E = LanternEngine;
+// Each control is independent: changing one never resets another. Every control has its own reset to the default.
+const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null };
+let state = { ...DEFAULT };
+try { Object.assign(state, JSON.parse(localStorage.getItem("lantern-play2") || "{}")); } catch (e) {}
+if (!DATA.colors[state.color]) state.color = DEFAULT.color;
+if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
+if (!Number.isInteger(state.shade)) state.shade = 0;
+if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
+if (state.custom && !/^#[0-9a-f]{6}$/.test(state.custom)) state.custom = null;
 
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1400); }
-function copy(text) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast("Copied"), () => toast("Copy failed")); }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
+function copy(text, msg) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast(msg || "Copied"), () => toast("Copy failed")); }
 function ink(hex) { return lum(hex) > 0.36 ? "#111111" : "#ffffff"; }
 function lum(h) { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
 
-function chips(el, ramp, core) {
+const col = () => DATA.colors[state.color];
+const shade = () => col().shades[Math.min(state.shade, col().shades.length - 1)];
+
+// The theme on screen: an installed colour and shade (exact CSS from the build), or one the page builds itself,
+// around a ramp step (with the colour's own recipe, as new_theme.py --from does) or around the visitor's colour
+// (with the recipe of the nearest installed colour, as brand.py does).
+let made = null;
+function current() {
+  if (state.custom) return { hex: state.custom, recipe: (b => b ? DATA.colors[b].recipe : {})(E.recipeFor(state.custom, DATA.colors)) };
+  if (state.step !== null && shade().ramp[state.step] !== shade().core) return { hex: shade().ramp[state.step], recipe: col().recipe };
+  return null;
+}
+function theme() {
+  const want = current();
+  if (!want) return (made = null);
+  if (!made || made.hex !== want.hex) {
+    const t = E.build(DATA.ref, want.hex, want.recipe);
+    made = { hex: want.hex, t, flat: { dark: E.flat(t.variants.dark), light: E.flat(t.variants.light) } };
+  }
+  return made;
+}
+
+function chips(el, ramp, core, onPick, on) {
   el.innerHTML = "";
   DATA.steps.forEach((s, i) => {
     const b = document.createElement("button");
     const hex = ramp[i];
-    b.className = "chip" + (hex === core ? " core" : "");
+    b.type = "button";
+    b.className = "chip" + (hex === core ? " core" : "") + (i === on ? " on" : "");
     b.style.background = hex; b.style.color = ink(hex);
     b.innerHTML = `<span>${s}</span><span>${hex.toUpperCase()}</span>`;
-    b.title = "Copy " + hex.toUpperCase();
-    b.onclick = () => copy(hex.toUpperCase());
+    b.setAttribute("aria-label", `Step ${s}, ${hex.toUpperCase()}`);
+    b.setAttribute("aria-pressed", i === on);
+    b.onclick = () => onPick(hex, i);
     el.appendChild(b);
   });
 }
 
+// ---------- live scenes ----------
+const docs = {}, pals = new WeakMap();
+const sceneDoc = (s) => docs[s] || (docs[s] = fetch(`site/scenes/${s}.json`).then(r => r.json()));
+const look = () => [made ? "made" + made.hex : state.color + "/" + shade().key, state.variant, state.type].join("|");
+function palette(doc) {
+  const key = look();
+  let m = pals.get(doc); if (!m) pals.set(doc, m = {});
+  if (m[key]) return m[key];
+  let out;
+  if (made) {
+    const f = made.flat[state.variant];
+    out = doc.mix[state.variant].map(r => r.length === 1 ? f[r[0]] : E.hexmix(f[r[0]], f[r[1]], r[2]));
+  } else {
+    const p = doc.pal[state.variant][`${state.color}/${shade().key}`];
+    out = []; for (let i = 0; i < p.length; i += 6) out.push("#" + p.slice(i, i + 6));
+  }
+  return (m[key] = out);
+}
+const TYPE = Object.fromEntries(DATA.types.map(([k, , d, s, m, i]) => [k, { D: d, S: s, M: m, I: i }]));
+async function paint(el) {
+  const s = el.dataset.scene, want = look();
+  el.dataset.want = want;
+  const doc = await sceneDoc(s);
+  if (el.dataset.want !== want || el.dataset.scene !== s) return;  // a newer pick is already on its way
+  const pal = palette(doc), ty = TYPE[state.type], pre = el.dataset.prefix;
+  el.innerHTML = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k])
+    + '<i class="gr o"></i><i class="gr s"></i>';
+  el.dataset.painted = want;
+}
+const seen = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { seen.add(e.target); if (e.target.dataset.painted !== look()) paint(e.target); } else seen.delete(e.target);
+}), { rootMargin: "300px" });
+
+// ---------- state to page ----------
 function render() {
-  const c = DATA.colors[state.color];
-  root.dataset.color = state.color; root.dataset.theme = state.variant; root.dataset.type = state.type;
-  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === state.color));
+  const c = col(), sh = shade(), t = theme();
+  root.dataset.type = state.type; root.dataset.theme = state.variant;
+  root.style.cssText = "";
+  root.style.setProperty("--grain-o", DATA.grain[state.variant][0]);
+  root.style.setProperty("--grain-s", DATA.grain[state.variant][1]);
+  if (t) {
+    root.dataset.color = "custom"; root.dataset.shade = "custom";
+    const v = E.variantCss(t.t.variants[state.variant].colors, state.variant === "light", DATA.names);
+    for (const [k, val] of Object.entries(v)) root.style.setProperty("--" + k, val);
+    root.style.colorScheme = state.variant;
+  } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
+  root.classList.toggle("own-colour", !!state.custom);
+  document.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", !state.custom && b.dataset.c === state.color));
   document.querySelectorAll("#variant button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.variant));
   document.querySelectorAll("#typeset button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === state.type));
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === state.scene));
-  $("#pick-sub").textContent = `${c.name}: ${c.built}. Best for ${c.best}.`;
-  const img = $("#stage");
-  img.src = `site/img/${state.color}_${state.scene}_${state.variant}.webp`;
-  img.alt = DATA.scenes[state.scene].alt;
-  chips($("#ramp"), c.ramp, c.core);
-  const slug = "lantern-" + state.color;
-  $("#get-sub").textContent = `Everything below is the ${c.name} colour. Pick another above and the links follow.`;
+  document.querySelectorAll("#lib > button").forEach(b => b.setAttribute("aria-current", b.dataset.s === state.scene));
+  const shades = $("#shade"); shades.innerHTML = "";
+  $("#shade-wrap").hidden = c.shades.length < 2;
+  c.shades.forEach((x, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = x.name; b.title = x.core.toUpperCase();
+    b.setAttribute("aria-pressed", !state.custom && x === sh);
+    b.onclick = () => { state.custom = null; state.shade = i; render(); };
+    shades.appendChild(b);
+  });
+  // a reset shows only when its control is away from the default
+  const def = { color: state.color === DEFAULT.color, shade: state.shade === 0, step: state.step === null, variant: state.variant === c.variant,
+    type: state.type === c.type, custom: !state.custom };
+  def.all = Object.values(def).every(Boolean);
+  document.querySelectorAll("[data-reset]").forEach(b => { b.hidden = def[b.dataset.reset]; });
+  const stepName = state.step !== null && made && !state.custom ? `, rebuilt around step ${DATA.steps[state.step]} ${made.hex.toUpperCase()}` : "";
+  const base = state.custom ? E.recipeFor(state.custom, DATA.colors) : null;
+  $("#pick-sub").textContent = state.custom
+    ? `Your colour ${state.custom.toUpperCase()}, made with the ${base ? DATA.colors[base].name + " recipe" : "default recipe, since no installed colour is close"}.`
+    : `${c.name}${c.shades.length > 1 ? ", " + sh.name + " " + sh.core.toUpperCase() : ""}${stepName}: ${c.built}. Best for ${c.best}.`;
+  $("#custom-dot").style.background = state.custom || "transparent";
+  $("#custom-note").textContent = state.custom ? `You are trying ${state.custom.toUpperCase()}. To keep it, run the command under Your colour.` : "";
+  // stage
+  const stage = $("#stage");
+  if (stage.dataset.scene !== state.scene) { stage.dataset.scene = state.scene; stage.dataset.painted = ""; }
+  if (stage.dataset.painted !== look()) paint(stage);
+  $("#stage-title").textContent = DATA.scenes[state.scene].title;
+  $("#stage-answer").textContent = DATA.scenes[state.scene].answer;
+  seen.forEach(el => { if (el.dataset.painted !== look()) paint(el); });
+  // ramp of the current shade; the picked step stays marked until it is reset
+  if (state.custom) chips($("#ramp"), E.STEPS.map(s => made.t.variants.dark.colors["CORE_" + s]), state.custom, h => copy(h.toUpperCase()), -1);
+  else chips($("#ramp"), sh.ramp, sh.core, (hex, i) => {
+    state.step = hex === sh.core ? null : i; render(); copy(hex.toUpperCase(), `${hex.toUpperCase()} copied`);
+  }, state.step);
+  // downloads: the installed colour, or the nearest one while trying your own
+  const key = state.custom ? (base || "blue") : state.color, kc = DATA.colors[key], slug = "lantern-" + key;
+  $("#get-sub").textContent = state.custom
+    ? `You are trying your own colour, so these files are for the nearest installed one, ${kc.name}.`
+    : `Everything below is for ${c.name}. Pick another colour above and the links change with it.`;
   $("#cmd").textContent = `/plugin marketplace add ${DATA.owner}/lantern-design-system\n/plugin install ${slug}@lantern-design-system`;
   $("#zip").href = `${REPO}/releases/latest/download/${slug}.zip`;
   $("#deck-dark").href = `${REPO}/releases/latest/download/${slug}-dark.pptx`;
   $("#deck-light").href = `${REPO}/releases/latest/download/${slug}-light.pptx`;
-  $("#tokens").href = `site/tokens/${state.color}.css`;
-  $("#tokens").setAttribute("download", `${state.color}-tokens.css`);
-  try { localStorage.setItem("lantern-play", JSON.stringify(state)); } catch (e) {}
+  $("#tokens").href = `site/tokens/${key}.css`;
+  $("#tokens").setAttribute("download", `${key}-tokens.css`);
+  try { localStorage.setItem("lantern-play2", JSON.stringify(state)); } catch (e) {}
 }
 
-// OKLCH, the same maths as scripts/kit.py, for the "your colour" ramp
-function toOklch(h) {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
-}
-function fromOklch(L, C, H) {
-  const lin = (c) => { const a = c * Math.cos(H * Math.PI / 180), b = c * Math.sin(H * Math.PI / 180);
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
-    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s]; };
-  L = Math.max(0, Math.min(1, L));
-  while (C > 0 && lin(C).some(v => v < -1e-4 || v > 1 + 1e-4)) C -= 0.002;
-  const enc = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
-  return "#" + lin(Math.max(C, 0)).map(v => enc(Math.max(0, Math.min(1, v))).toString(16).padStart(2, "0")).join("");
-}
-function ownRamp(core) {
-  const Ls = [0.97, 0.93, 0.87, 0.79, 0.68, 0.57, 0.47, 0.39, 0.31, 0.24, 0.17], Cp = [0.08, 0.19, 0.34, 0.55, 0.81, 1, 0.92, 0.77, 0.6, 0.45, 0.32];
-  const [L, C, H] = toOklch(core);
-  const out = Ls.map((l, i) => fromOklch(l, C * Cp[i], H));
-  let k = 0; Ls.forEach((l, i) => { if (Math.abs(l - L) < Math.abs(Ls[k] - L)) k = i; });
-  out[k] = core.toLowerCase();
-  return out;
-}
-function own() {
-  const hex = $("#pickhex").value.toLowerCase();
-  chips($("#ownramp"), ownRamp(hex), hex);
-  const [L, C, H] = toOklch(hex);
-  let near, gap = 0;
-  if (C < 0.045) near = L < 0.6 ? "black" : "white";
+function own(apply) {
+  const hex = $("#pickhex").value.toLowerCase(), r = E.ramp(hex);
+  chips($("#ownramp"), E.STEPS.map(s => r["CORE_" + s]), hex, h => { $("#pickhex").value = h; own(true); copy(h.toUpperCase()); }, -1);
+  const base = E.recipeFor(hex, DATA.colors);
+  let note;
+  if (base) note = `Closest Lantern colour: <b>${DATA.colors[base].name}</b>. Your theme would use its recipe.`;
   else {
-    const cands = Object.entries(DATA.colors).filter(([, c]) => toOklch(c.core)[1] >= 0.045);
-    [near, gap] = cands.map(([k, c]) => { const d = Math.abs(toOklch(c.core)[2] - H); return [k, Math.min(d, 360 - d)]; }).sort((a, b) => a[1] - b[1])[0];
+    const H = E.toOklch(hex)[2];
+    const near = Object.entries(DATA.colors).filter(([, c]) => E.toOklch(c.core)[1] >= 0.045)
+      .map(([k, c]) => { const d = Math.abs(E.toOklch(c.core)[2] - H); return [k, Math.min(d, 360 - d)]; }).sort((a, b) => a[1] - b[1])[0];
+    note = `No installed colour is close (the nearest is ${DATA.colors[near[0]].name}, ${Math.round(near[1])}° of hue away), so this would be a new colour on the default recipe.`;
   }
-  const n = DATA.colors[near].name;
-  $("#ownnear").innerHTML = gap > 30 ? `Nothing installed is close (nearest is ${n}, ${Math.round(gap)}° of hue away), so this would be a new colour.`
-    : `Closest Lantern colour: <b>${n}</b>. The new theme borrows its recipe.`;
+  $("#ownnear").innerHTML = note;
   $("#owncmd").textContent = `python scripts/brand.py mybrand "${hex.toUpperCase()}"\n# or from a logo:    python scripts/brand.py mybrand logo.png\n# or from a website: python scripts/brand.py mybrand https://example.com`;
+  if (apply) { state.custom = hex; render(); }
 }
 
-// build the static parts once
+const RESET = {
+  color: () => { state.color = DEFAULT.color; state.shade = 0; state.step = null; state.custom = null; },
+  shade: () => { state.shade = 0; },
+  step: () => { state.step = null; },
+  variant: () => { state.variant = col().variant; },
+  type: () => { state.type = col().type; },
+  custom: () => { state.custom = null; },
+  all: () => { Object.assign(state, DEFAULT, { scene: state.scene }); },
+};
+document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => { RESET[b.dataset.reset](); render(); });
+
+// ---------- build the static parts once ----------
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "sw"; b.dataset.c = k;
   b.innerHTML = `<i style="background:${c.core}"></i>${c.name}`;
-  b.onclick = () => { state.color = k; state.variant = c.variant; state.type = c.type; render(); };
+  // a new colour keeps the variant, type set, shade position and ramp step already chosen
+  b.onclick = () => { state.custom = null; state.color = k; render(); };
   $("#swatches").appendChild(b);
 });
 DATA.featured.forEach(s => {
@@ -284,10 +404,15 @@ DATA.featured.forEach(s => {
   b.onclick = () => { state.scene = s; render(); };
   $("#tabs").appendChild(b);
 });
-DATA.library.forEach(([s, file]) => {
-  const f = document.createElement("figure");
-  f.innerHTML = `<img loading="lazy" src="site/lib/${file}" alt="${DATA.scenes[s].alt}"><figcaption><b>${DATA.scenes[s].title}</b>${DATA.scenes[s].answer}<br><code>${s}</code></figcaption>`;
-  $("#lib").appendChild(f);
+$("#stage").dataset.prefix = "st-";
+Object.keys(DATA.scenes).forEach((s, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.s = s;
+  b.setAttribute("aria-label", `${DATA.scenes[s].title} Open it large.`);
+  b.innerHTML = `<span class="art" data-scene="${s}" data-prefix="l${i}-"></span><span class="cap"><b>${DATA.scenes[s].title}</b>${DATA.scenes[s].answer}<br><code>${s}</code></span>`;
+  b.onclick = () => { state.scene = s; render(); $("#stage-h").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  $("#lib").appendChild(b);
+  io.observe(b.querySelector(".art"));
 });
 document.querySelectorAll("#variant button").forEach(b => b.onclick = () => { state.variant = b.dataset.v; render(); });
 DATA.types.forEach(([k, label]) => {
@@ -297,8 +422,10 @@ DATA.types.forEach(([k, label]) => {
   $("#typeset").appendChild(b);
 });
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($("#" + b.dataset.copy).textContent));
-$("#pickhex").addEventListener("input", own);
-render(); own();
+let frame = 0;
+$("#pickhex").addEventListener("input", () => { clearTimeout(frame); frame = setTimeout(() => own(true), 30); });
+if (state.custom) $("#pickhex").value = state.custom;
+render(); own(false);
 </script>
 </body>
 </html>
