@@ -1,14 +1,16 @@
 """Build the playground: a static page for GitHub Pages (Settings, Pages, deploy from the docs/ folder).
 
-    python build/site.py                 render the scene images and write the page
-    python build/site.py --skip-render   rewrite the page, styles and tokens only
+    python build/site.py                 render the README's library thumbnails and write the page
+    python build/site.py --skip-render   rewrite the page, styles, tokens and live scene data only
 
-Writes docs/index.html and docs/site/ (styles, fonts, per-colour tokens, scene images). The page needs no build
-step or server code; it links to release downloads for the skill zips and slide templates.
+Writes docs/index.html and docs/site/ (styles, fonts, per-colour tokens, scene templates). The page draws every scene
+live in any colour, shade or custom colour; it needs no build step or server code and links to release downloads for
+the skill zips and slide templates.
 """
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -20,8 +22,9 @@ sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
 from export import tokens_css, variant_css  # noqa: E402
-from kit import FONT_MANIFEST, ROOT, SYS, load_theme, render, set_theme  # noqa: E402
-from new_theme import STEPS  # noqa: E402
+import new_theme  # noqa: E402
+from kit import FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
+from new_theme import NAMES, STEPS  # noqa: E402
 from readme import BEST_FOR, ORDER  # noqa: E402
 
 OWNER = "Amircode2050"
@@ -48,11 +51,10 @@ def styles():
     for key, d in SYS["type_sets"].items():
         fonts = " ".join(f"--font-{r}: {SYS['fonts'][d[r]]['stack']};" for r in ("display", "sans", "mono"))
         out.append(f'[data-type="{key}"] {{ {fonts} --subtitle-style: {d["subtitle_style"]}; }}')
-    for c in ORDER:
-        tok = load_theme(c)
+    for c, k, _, tok in themes():
         for v in ("dark", "light"):
             body = variant_css(tok["variants"][v]["colors"], v == "light")
-            out.append(f'[data-color="{c}"][data-theme="{v}"] {{\n  color-scheme: {v};\n  {body}\n}}')
+            out.append(f'[data-color="{c}"][data-shade="{k}"][data-theme="{v}"] {{\n  color-scheme: {v};\n  {body}\n}}')
     (SITE / "lantern.css").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -76,11 +78,10 @@ def fonts():
 
 
 def images():
-    """Six featured scenes in every colour and variant, and the whole library spread across the colours."""
+    """The library thumbnails for the README, spread across the colours (the page draws its scenes live)."""
     from PIL import Image
 
     tmp = Path(tempfile.mkdtemp(prefix="lantern-site-"))
-    (SITE / "img").mkdir(parents=True, exist_ok=True)
     (SITE / "lib").mkdir(parents=True, exist_ok=True)
 
     def save(svg, out, width):
@@ -89,29 +90,165 @@ def images():
         im.thumbnail((width, width))
         im.save(out, "WEBP", quality=80, method=6)
 
-    for c in ORDER:
-        for v in ("dark", "light"):
-            set_theme(v, c)
-            for s in FEATURED:
-                save(scenes.build(s, 3.0), SITE / "img" / f"{c}_{s}_{v}.webp", 1280)
-        print(c, flush=True)
     for i, s in enumerate(scenes.SCENES):
         c = ORDER[i % len(ORDER)]
         set_theme(load_theme(c).get("default_variant", "dark"), c)
         save(scenes.build(s, 3.0), SITE / "lib" / f"{s}.webp", 800)
 
 
-def library():
-    return [[s, f"{s}.webp"] for s in scenes.SCENES]
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def themes():
+    """Every colour and each of its shade options as (colour, shade key, shade name, theme). A shade is the colour's
+    recipe rebuilt around another core, exactly as `new_theme.py <name> <hex> --from <colour>` would build it."""
+    out = []
+    for c in ORDER:
+        tok = load_theme(c)
+        r = dict(
+            harmony="warm", accent=None, ground_chroma=1.0, deep=1.0, type=None, default_variant="dark", label=None
+        )
+        r.update({k: v for k, v in (tok.get("recipe") or {}).items() if v is not None})
+        for sh in tok.get("shades") or [{"name": tok["name"], "core": tok["core"]}]:
+            t = tok
+            if sh["core"].lower() != tok["core"].lower():
+                t = new_theme.build(
+                    c,
+                    sh["core"],
+                    r["harmony"],
+                    r["accent"],
+                    r["ground_chroma"],
+                    r["deep"],
+                    r["type"],
+                    r["default_variant"],
+                    tok.get("shades"),
+                    r["label"],
+                )
+                t["name"] = tok["name"]
+            out.append((c, slug(sh["name"]), sh["name"], t))
+    return out
+
+
+def use(c, t, v):
+    """Point kit's T at a theme dict (shades are not files, so set_theme cannot load them)."""
+    x = t["variants"][v]
+    T.__dict__.clear()
+    T.__dict__.update(x["colors"])
+    T.__dict__.update(x["fx"])
+    T.variant, T.light, T.color, T.name, T.tok = v, v == "light", c, t["name"], t
+
+
+def flat(t, v):
+    """Every hex token of a variant by name; list entries are NAME.i."""
+    out = {}
+    for d in (t["variants"][v]["colors"], t["variants"][v]["fx"]):
+        for k, x in d.items():
+            for i, y in enumerate(x) if isinstance(x, list) else [(None, x)]:
+                if isinstance(y, str) and HEX.fullmatch(y):
+                    out[k if i is None else f"{k}.{i}"] = y.lower()
+    return out
+
+
+HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
+FONT = re.compile(r'font-family="([^"]*)"')
+ITALIC = re.compile(r'font-style="(italic|normal)"')
+
+
+def recipes(slots, all_t, v):
+    """How to rebuild each colour slot of a scene for a colour the page makes up: a token, a mix of two tokens, or
+    (rare) nothing, when the page falls back to re-hueing the nearest installed colour's value."""
+    import numpy as np
+
+    names = sorted(set.intersection(*(set(flat(t, v)) for *_, t in all_t)))
+    rgb = lambda h: [int(h[i : i + 2], 16) for i in (1, 3, 5)]
+    tok = np.array([[rgb(flat(t, v)[n]) for *_, t in all_t] for n in names], float)  # (n, themes, 3)
+    A, D = tok[:, None], tok[None, :] - tok[:, None]
+    dd = (D * D).sum((2, 3))
+    out = []
+    for slot in slots:
+        S = np.array([rgb(h) for h in slot], float)
+        exact = np.where((np.abs(tok - S).max((1, 2))) == 0)[0]
+        if len(exact):
+            out.append([names[exact[0]]])
+            continue
+        t = np.where(dd > 0, ((S - A) * D).sum((2, 3)) / np.maximum(dd, 1e-9), 0).clip(0, 1)
+        err = np.abs(np.round(A + t[..., None, None] * D) - S).max((2, 3))
+        i, j = np.unravel_index(err.argmin(), err.shape)
+        out.append([names[i], names[j], round(float(t[i, j]), 4)] if err[i, j] <= 1 else [])
+    return out
+
+
+def scene_data():
+    """docs/site/scenes/<scene>.json: the scene as an SVG template per variant, with each colour a numbered slot, the
+    fonts as type-set placeholders, and the slot values for every colour and shade; the page fills them in live."""
+    out = SITE / "scenes"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    all_t = themes()
+    for s in scenes.SCENES:
+        doc = {"tpl": {}, "pal": {}, "mix": {}}
+        for v in ("dark", "light"):
+            runs = []
+            for c, _, _, t in all_t:
+                use(c, t, v)
+                F.use(SYS["default_type_set"])
+                runs.append(scenes.build(s, 3.0))
+            shape = {HEX.sub("#", r) for r in runs}
+            assert len(shape) == 1, f"{s} {v}: the drawing changes with the colour, not only its hex values"
+            F.use("modern")  # its subtitles are upright, the default's italic: the difference marks the subtitle slots
+            upright = [m.group(1) for m in ITALIC.finditer(scenes.build(s, 3.0))]
+            stacks = {
+                SYS["fonts"][SYS["type_sets"][SYS["default_type_set"]][r]]["stack"]: r[0].upper()
+                for r in ("display", "sans", "mono")
+            }
+            assert "@" not in runs[0], f"{s}: '@' marks the template slots, so a scene may not contain it"
+            seqs = [[h.lower() for h in HEX.findall(r)] for r in runs]
+            slots, index = [], {}
+            for col in zip(*seqs):
+                index.setdefault(col, len(index))
+                if index[col] == len(slots):
+                    slots.append(col)
+            it = iter(zip(*seqs))
+            tpl = HEX.sub(lambda m: "@" + str(index[next(it)]) + "@", runs[0])
+            tpl = FONT.sub(lambda m: f'font-family="@{stacks[m.group(1)]}@"', tpl)
+            up = iter(upright)
+            tpl = ITALIC.sub(lambda m: 'font-style="@I@"' if next(up) != m.group(1) else m.group(0), tpl)
+            tpl = re.sub(r'(id="|url\(#|href="#)', r"\1@P@", tpl)
+            doc["tpl"][v] = tpl
+            doc["pal"][v] = {f"{c}/{k}": "".join(sl[i][1:] for sl in slots) for i, (c, k, *_) in enumerate(all_t)}
+            doc["mix"][v] = recipes(slots, all_t, v)
+        (out / f"{s}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8", newline="\n")
+        print(s, flush=True)
+    set_theme("dark", SYS["default_color"])
+
+
+def grain():
+    """One tile of the static grain the renderer lays over every frame; the page blends it over the live scenes."""
+    from PIL import Image
+
+    n = grain_field(512, 512, grain_amp(1920))[..., 0]
+    Image.fromarray((n * 255).round().astype("uint8"), "L").save(SITE / "grain.png", optimize=True)
 
 
 def page():
+    ref = new_theme.REF
     data = {
         "owner": OWNER,
         "steps": STEPS,
         "featured": FEATURED,
-        "types": [[k, v["label"]] for k, v in SYS["type_sets"].items()],
-        "library": library(),
+        "types": [
+            [k, v["label"]] + [SYS["fonts"][v[r]]["stack"] for r in ("display", "sans", "mono")] + [v["subtitle_style"]]
+            for k, v in SYS["type_sets"].items()
+        ],
+        "default_type": SYS["default_type_set"],
+        "names": NAMES,
+        "ref": {"core": ref["core"], "variants": ref["variants"]},
+        "grain": {
+            v: [ref["variants"][v]["fx"]["GRAIN_OVERLAY"], ref["variants"][v]["fx"]["GRAIN_SCREEN"]]
+            for v in ("dark", "light")
+        },
         "colors": {},
         "scenes": {
             n: {
@@ -123,18 +260,23 @@ def page():
             for n, sc in scenes.SCENES.items()
         },
     }
-    for c in ORDER:
-        t = load_theme(c)
+    for c, k, name, t in themes():
+        if c not in data["colors"]:
+            base = load_theme(c)
+            data["colors"][c] = {
+                "name": base["name"],
+                "core": base["core"].lower(),
+                "built": COLORS[c]["built"],
+                "best": BEST_FOR[c],
+                "variant": base.get("default_variant", "dark"),
+                "type": base.get("default_type", "classic"),
+                "recipe": base.get("recipe") or {},
+                "shades": [],
+            }
         d = t["variants"]["dark"]["colors"]
-        data["colors"][c] = {
-            "name": t["name"],
-            "core": t["core"].lower(),
-            "ramp": [d[f"CORE_{s}"] for s in STEPS],
-            "built": COLORS[c]["built"],
-            "best": BEST_FOR[c],
-            "variant": t.get("default_variant", "dark"),
-            "type": t.get("default_type", "classic"),
-        }
+        data["colors"][c]["shades"].append(
+            {"key": k, "name": name, "core": t["core"].lower(), "ramp": [d[f"CORE_{s}"] for s in STEPS]}
+        )
     html = (REPO / "build" / "templates" / "site.html").read_text(encoding="utf-8")
     for k, v in (
         ("data", json.dumps(data, separators=(",", ":"))),
@@ -156,6 +298,7 @@ def main():
     styles()
     fonts()
     shutil.copy(ROOT / "ui" / "ui.css", SITE / "ui.css")
+    shutil.copy(REPO / "build" / "templates" / "engine.js", SITE / "engine.js")
     for c in ORDER:
         t = load_theme(c)
         css = tokens_css(c, t.get("default_type", "classic"), t.get("default_variant", "dark"))
@@ -169,6 +312,8 @@ def main():
     )
     if not a.skip_render:
         images()
+    scene_data()
+    grain()
     page()
     print(f"wrote {DOCS / 'index.html'} and {SITE}")
 
