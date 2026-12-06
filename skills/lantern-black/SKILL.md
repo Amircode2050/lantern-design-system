@@ -4,7 +4,7 @@ description: "Lantern Black: illustrated slides, cut-away machines and buildings
 license: Apache-2.0 (code) and SIL OFL 1.1 (fonts); see LICENSE, NOTICE and assets/fonts/LICENSES.txt
 compatibility: Needs Python 3.11+ with Pillow, NumPy and Playwright (Chromium) to render; ffmpeg for GIF and MP4; python-pptx for slide templates. Works offline, except brand.py reading a website and fonts.py adding a font pack.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
   homepage: https://amircode2050.github.io/lantern-design-system/
   repository: https://github.com/Amircode2050/lantern-design-system
 ---
@@ -24,7 +24,7 @@ themes/<colour>.json     every colour value for one theme, both variants
 scripts/kit.py           drawing, text, rendering, animation, checks
 scripts/components.py    element library
 scripts/examples.py      reference scenes, also the self-check
-scripts/scenes.py        library of 24 ready cut-aways with their words
+scripts/scenes.py        library of 48 ready cut-aways with their words
 scripts/social.py        scenes as square, 4:5 and 9:16 posts and loops
 scripts/deck.py          editable PowerPoint template in any colour
 scripts/brand.py         a new colour from a website, a logo or a hex value
