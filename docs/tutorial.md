@@ -44,7 +44,7 @@ The skill draws a cut-away and sets the words around it:
 - **One line of answer** under it: *Cold water carries the servers' heat up and out through the roof.*
 - **Three labelled parts**, each with a leader line into the drawing: the server halls, the chillers, the control room.
 
-Data centres are one of 24 ready scenes, so this one comes straight from the library. For a topic outside it, the skill draws a new scene in the same style, which takes a few passes longer.
+Data centres are one of 48 ready scenes, so this one comes straight from the library. For a topic outside it, the skill draws a new scene in the same style, which takes a few passes longer.
 
 Without an agent, the same slide is one command inside the skill folder:
 

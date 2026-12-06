@@ -29,7 +29,7 @@ themes/<colour>.json     every colour value for one theme, both variants
 scripts/kit.py           drawing, text, rendering, animation, checks
 scripts/components.py    element library
 scripts/examples.py      reference scenes, also the self-check
-scripts/scenes.py        library of 24 ready cut-aways with their words
+scripts/scenes.py        library of 48 ready cut-aways with their words
 scripts/social.py        scenes as square, 4:5 and 9:16 posts and loops
 scripts/deck.py          editable PowerPoint template in any colour
 scripts/brand.py         a new colour from a website, a logo or a hex value
