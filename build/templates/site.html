@@ -487,12 +487,71 @@ async function svgText() {
   svg.insertBefore(st, svg.firstChild);
   return new XMLSerializer().serializeToString(svg);
 }
+// the story (1080 x 1920): the question on top, the drawing large in the middle with numbered markers on its parts,
+// and the parts written out below, in the type set's fonts and the scene's own colours
+const measure = (t, font) => { const c = measure.c ||= document.createElement("canvas").getContext("2d"); c.font = font; return c.measureText(t).width; };
+function wrapText(t, font, max) {
+  const lines = []; let cur = "";
+  for (const w of t.split(" ")) { const next = cur ? cur + " " + w : w; if (cur && measure(next, font) > max) { lines.push(cur); cur = w; } else cur = next; }
+  return cur ? [...lines, cur] : lines;
+}
+const xml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+async function storySvg(W = 1080, H = 1920) {
+  const live = $("#stage svg"), box = live.getBoundingClientRect(), k0 = 1920 / box.width, ser = (n) => new XMLSerializer().serializeToString(n);
+  const kids = [...live.children], artI = kids.findIndex(n => n.tagName === "g" && /scale\(/.test(n.getAttribute("transform") || ""));
+  const r = kids[artI].getBoundingClientRect();
+  const x0 = Math.max(0, (r.left - box.left) * k0), x1 = Math.min(1920, (r.right - box.left) * k0);
+  const y0 = Math.max(0, (r.top - box.top) * k0), y1 = Math.min(1080, (r.bottom - box.top) * k0);
+  const texts = kids.filter(n => n.tagName === "text"), parts = [...live.querySelectorAll("g.part")];
+  const fill = (n) => n.getAttribute("fill"), sc = DATA.scenes[state.scene], ty = TYPE[state.type];
+  const titleFill = fill(texts[0]), answerFill = fill(texts.find(t => t.getAttribute("font-weight") === "500") || texts[0]);
+  const partFill = parts.length ? fill(parts[0].querySelector("text")) : titleFill, bodyFill = parts.length ? fill(parts[0].querySelectorAll("text")[1]) : titleFill;
+  const credit = texts[texts.length - 1];
+  const M = 84, maxW = W - 2 * M, out = [];
+  const T = (x, y, t, size, f, family, extra = "") => `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${f}" ${extra}>${xml(t)}</text>`;
+  let y = 210;
+  for (const ln of wrapText(sc.title, `400 70px ${ty.D}`, maxW)) { out.push(T(M, y, ln, 70, titleFill, ty.D)); y += 82; }
+  y += 6;
+  for (const ln of wrapText(sc.answer, `500 32px ${ty.S}`, maxW)) { out.push(T(M + 2, y, ln, 32, answerFill, ty.S, 'font-weight="500"')); y += 44; }
+  const top = y + 40;
+  // the parts list, measured first so the drawing gets whatever room is left
+  const blocks = sc.parts.map(([t, body]) => [t, wrapText(body, `400 27px ${ty.S}`, maxW - 72)]);
+  const listH = blocks.reduce((h, [, b]) => h + 50 + b.length * 38 + 34, 0);
+  const s = Math.min((W - 24) / (x1 - x0), (H - 110 - listH - top - 80) / (y1 - y0)), artH = (y1 - y0) * s;
+  const free = H - 110 - listH - top - artH;  // a wide drawing leaves room: share it out above, between and below
+  const ax = (W - (x1 - x0) * s) / 2 - x0 * s, ay = top + free / 3 - y0 * s, bottom = top + free / 3 + artH + free / 3;
+  const ink = E.contrast(titleFill, answerFill) > E.contrast("#111111", answerFill) ? titleFill : "#111111";
+  const badge = (cx, cy, i, rr) => `<circle cx="${cx}" cy="${cy}" r="${rr + 5}" fill="none" stroke="${answerFill}" stroke-opacity="0.45" stroke-width="2"/>`
+    + `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${answerFill}"/>`
+    + T(cx, cy + rr * 0.36, String(i + 1), Math.round(rr * 1.05), ink, ty.M, 'text-anchor="middle" font-weight="500"');
+  parts.forEach((g, i) => {
+    const c = [...g.querySelectorAll("circle")].pop();
+    out.push(badge(+c.getAttribute("cx") * s + ax, +c.getAttribute("cy") * s + ay, i, 21));
+  });
+  let py = bottom + 30;
+  blocks.forEach(([t, lines], i) => {
+    out.push(badge(M + 22, py - 12, i, 22), T(M + 72, py, t, 38, partFill, ty.D));
+    py += 50;
+    for (const ln of lines) { out.push(T(M + 72, py, ln, 27, bodyFill, ty.S)); py += 38; }
+    py += 34;
+  });
+  if (credit) out.push(T(W / 2, H - 56, credit.textContent, 18, fill(credit), ty.S, 'text-anchor="middle"'));
+  const kb = H / 1080, tx = (W - 1920 * kb) / 2, ground = kids.slice(0, artI).filter(n => !["defs", "title", "style"].includes(n.tagName));
+  const vign = kids[artI + 1] && kids[artI + 1].tagName === "rect" ? kids[artI + 1] : null;
+  const strip = (t) => t.replace(/ style="[^"]*"/g, "").replace(/ class="part"/g, "");
+  return strip(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><style>${await embedFonts()}</style>`
+    + ser(live.querySelector("defs"))
+    + `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${ground.map(ser).join("")}</g>`
+    + `<g transform="translate(${ax.toFixed(2)},${ay.toFixed(2)}) scale(${s.toFixed(4)})">${ser(kids[artI])}</g>`
+    + (vign ? `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${ser(vign)}</g>` : "")
+    + out.join("") + "</svg>");
+}
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-async function picture(w, h) {
-  const art = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(await svgText()));
+async function picture(w, h, svg) {
+  const art = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg || await svgText()));
   const grain = await load("site/grain.png");
   const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = cv.getContext("2d");
-  const sw = w, sh = Math.round(w * 9 / 16), y = Math.round((h - sh) / 2);
+  const sw = w, sh = svg ? h : Math.round(w * 9 / 16), y = Math.round((h - sh) / 2);
   g.drawImage(art, 0, y, sw, sh);
   if (h !== sh) {  // square and story: extend the scene's own edge colour above and below it
     const [r, gg, b] = g.getImageData(2, y + 2, 1, 1).data;
@@ -516,7 +575,8 @@ document.querySelectorAll("[data-export]").forEach(b => b.onclick = async () => 
   b.disabled = true;
   try {
     if (kind === "svg") save(new Blob([await svgText()], { type: "image/svg+xml" }), "svg");
-    else save(await picture(...{ png: [1920, 1080], square: [1080, 1080], story: [1080, 1920] }[kind]), kind === "png" ? "png" : kind + ".png");
+    else if (kind === "story") save(await picture(1080, 1920, await storySvg()), "story.png");
+    else save(await picture(...{ png: [1920, 1080], square: [1080, 1080] }[kind]), kind === "png" ? "png" : kind + ".png");
   } catch (e) { toast("Export failed"); } finally { b.disabled = false; }
 });
 $("#share").onclick = () => copy(location.href, "Link copied");
