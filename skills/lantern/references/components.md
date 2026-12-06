@@ -44,6 +44,21 @@ Drawing functions return SVG strings in local coordinates and read colours from 
 | `shelf(x, y, w=80, h=96, rows=4, kind='boxes', seed=1, lit=0.15)` | Open shelving standing on y, x the left edge. kind 'boxes' (stock, archives) or 'books'; a share `lit` glows. |
 | `bed(x, y, w=74, occupied=True)` | Bed standing on y, x the left edge; a resting figure when occupied. |
 | `dish(x, y, s=1.0, facing=1)` | Radio dish on a stand standing on y, aimed up and forward. Its feed sits at (x + 44*s*facing, y - 108*s). |
+| `board(x, y, w, h, cols=4, rows=3, filled=0.5, p=0.0)` | Pin board with top-left (x, y): a grid of cards, the first `filled` share lit warm (results in), the next card pulsing twice per loop as it arrives. |
+| `vault_door(cx, cy, r=40)` | Round vault door seen face on: rim of bolts, a dished face and a spoked wheel. |
+| `train(x, y, cars=3, w=96, facing=1)` | Train of `cars` carriages on the rail line y, x the left end; the cab leads on the side it faces. |
+| `rails(x0, x1, y)` | Track: a rail on sleepers, its top at y. |
+| `signal(x, y, h=60, p=0.0, ph=0.0)` | Rail signal standing on y: a post and a head whose lamp shows go and stop in turn, twice per loop. |
+| `plane(x, y, s=1.0, facing=1)` | Airliner parked on the apron; wheels rest on y, x is the middle of the fuselage. |
+| `robot_arm(x, y, s=1.0, p=0.0, ph=0.0, facing=1)` | Two-joint robot arm bolted to y; it dips and rises twice per loop. |
+| `phone(x, y, h=26, lit=1.0)` | Phone standing on y, x the left edge; its screen glows by `lit` (0 dark .. 1 lit). |
+| `gauge(cx, cy, r=40, value=0.5, p=0.0)` | Half-round dial on a plate, centred on its pivot (cx, cy). The top fifth glows as the danger zone; the needle points at `value` (0..1) and trembles twice per loop. |
+| `shelf_bot(x, y, seed=1)` | Low warehouse robot standing on y with a shelf of stock lifted on its back; x is the left edge. |
+| `padlock(x, y, s=1.0, shut=True)` | Padlock with its body's bottom centre at (x, y): a lit body, a keyhole and a shackle, raised when open. |
+| `door_key(x, y, s=1.0)` | Lit key lying with its bow at (x, y), pointing right. |
+| `cat(x, y, s=1.0, facing=1)` | Sitting cat standing on y, lit warm, x the middle: body, head, two ears and a curled tail. |
+| `virus(cx, cy, r=14, p=0.0, tame=False)` | Spiked particle centred on (cx, cy), turning one spike-step per loop. tame=True draws the harmless look-alike a vaccine carries: pale, with blunt spikes. |
+| `antibody(x, y, s=1.0, a=0.0)` | Small lit Y, the shape of an antibody, centred on (x, y) and turned by a radians. |
 | `dome(cx, cy, rx, ry, rows=5, cols=16, oculus=True, shaft=0)` | Coffered dome seen from inside, springing from the line cy. shaft>0 drops a light shaft that far below the oculus. |
 | `gallery_ring(cx, cy, rx, ry, t=12, posts=26)` | Front half of a circular balcony: slab, lit edge and a railing. Stack several for tiers. |
 | `lantern_tower(cx, base, w=170, tiers=4, tier_h=118, seed=2)` | Central lit tower of stacked glazed drums (the single light of a watchtower scene). Stands on `base`. |
@@ -149,3 +164,27 @@ Drawing functions return SVG strings in local coordinates and read colours from 
 | `recycling` | Where does a bottle go after the bin? | Collected, sorted, melted and made again: a loop, not a line. |
 | `startup_growth` | How does a small team become a company? | One room, then one floor, then a building, each lit by the last. |
 | `mission_control` | How does mission control talk to a ship? | A dish sends the signal; the ship answers minutes later. |
+| `ai_agent` | How does an AI agent get a task done? | It plans the steps, sends helpers to its tools and gathers what comes back. |
+| `chatbot` | What happens when you ask a chatbot a question? | Your question is read, looked up, drafted into an answer and checked. |
+| `card_payment` | How does a payment cross the world? | The café asks your bank through a network, and the yes comes back in seconds. |
+| `vaccine` | How does a vaccine get made? | Grown in steel tanks, filled into vials and kept cold all the way to your arm. |
+| `election` | How does an election get counted? | Votes are sealed at the station, driven under watch and counted in the open. |
+| `trains` | How does a city run its trains? | A control room watches the whole line, and signals keep every train apart. |
+| `airport` | How does an airport move a bag? | Tagged at the desk, scanned below and sorted to the right plane. |
+| `app_release` | How does software reach your phone? | Written, tested by machines, then released to a few phones before all of them. |
+| `warehouse` | How does a warehouse pick an order? | Robots bring the shelves to the picker, and the order leaves in minutes. |
+| `email` | Where does your email go? | From your desk to a sorting office of servers, past the spam wall, to an inbox. |
+| `heatwave` | How does a city keep the lights on in a heatwave? | Batteries and a spare plant cover the afternoon peak while the dial is watched. |
+| `insurance` | How does an insurer decide on a claim? | An assessor sees the damage, the office checks the policy, and the vault pays. |
+| `encryption` | How does encryption keep a message private? | The message travels in a locked box that only the receiver's key can open. |
+| `blockchain` | What is a blockchain, really? | A row of glass vaults, each sealed to the last, copied in many houses. |
+| `neural_network` | How does a neural network see a cat? | Each floor finds bigger patterns, from dots to edges to shapes to a cat. |
+| `search_engine` | How does a search engine rank pages? | Vans collect the pages, a library indexes them, and a hall ranks the best first. |
+| `inflation` | How does inflation happen? | When money grows faster than the things it buys, every price tag climbs. |
+| `immune_system` | How does the immune system fight a virus? | Guards spot the invader, the barracks trains a reply, and a factory makes antibodies. |
+| `vaccine_memory` | How does a vaccine teach the body? | A harmless look-alike arrives, the barracks learns its face, and remembers it for years. |
+| `climate` | How does climate change warm the planet? | Sunlight gets in, but a thicker blanket of gases keeps more of the heat from leaving. |
+| `feedback_loop` | How do feedback loops work? | The sensor reads the room, the heater answers, and the room changes what the sensor reads. |
+| `tech_debt` | What is technical debt? | A shiny front held up by props, buckets and tape, paid back a little each week. |
+| `company_decisions` | How does a company make decisions? | Numbers climb from the floors to the boardroom, and the decision comes back down. |
+| `roadmap` | What is a product roadmap? | Now is fixed, next is likely, later is a guess, and vans carry the work between. |
