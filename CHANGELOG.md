@@ -5,6 +5,8 @@ All notable changes to this project are recorded here. Versions follow [semantic
 ## 1.4.0
 
 - 24 new library scenes, 48 in all: an AI agent, a chatbot, a card payment, vaccines and vaccine memory, an election, trains, an airport, an app release, a warehouse, email, a heatwave, insurance, encryption, a blockchain, a neural network, a search engine, inflation, the immune system, climate, a feedback loop, technical debt, company decisions and a roadmap. Each comes in Persian and Spanish too.
+- A new 26-second teaser: the 48 scenes at light speed, four of their questions on the beat, the twelve lanterns, and the playground in use.
+- The playground opens with "One Lantern. Twelve colours." and a banner of the twelve lanterns, and asks anyone who uses a scene or template to credit Lantern with a link.
 - The playground draws every scene live: all library scenes follow the colour, shade, variant and type set you pick, and any of them opens on the stage.
 - Shade options in the playground (Crimson, Burgundy, Silver, Jade and the rest) rebuild the whole page and every scene, exactly as `new_theme.py --from` builds them.
 - A custom colour, or any step of a shade ramp, rebuilds the whole page and every scene with the same theme maths as the Python tools (`docs/site/engine.js`).

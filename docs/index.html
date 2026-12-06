@@ -114,6 +114,7 @@
   .lib > button[aria-current="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
   .lib .cap { display: block; padding: 10px 12px; font-size: 14px; color: var(--text-2); }
   .lib .cap b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
+  .credit { margin-top: 14px; color: var(--text-2); font-size: 14px; }
   footer { padding: 40px 0 60px; color: var(--text-3); font-size: 14px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
            padding: 10px 16px; border-radius: var(--radius-2); font: 400 14px/1 var(--font-sans); opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -175,6 +176,7 @@
         <button class="btn" type="button" id="share">Copy link</button>
       </div>
     </div>
+    <p class="credit">Using a Lantern scene or template in your work? Please credit it with a link to <a href="https://github.com/Amircode2050/lantern-design-system">Lantern on GitHub</a>, so others can find it too.</p>
   </section>
 
   <section aria-labelledby="ramp-h">
@@ -246,7 +248,8 @@
   </section>
 
   <footer>
-    Lantern is free and open source: code under Apache 2.0, fonts under the SIL Open Font Licence. <a href="https://github.com/Amircode2050/lantern-design-system">Source, issues and releases on GitHub</a>.
+    Lantern is free and open source: code under Apache 2.0, fonts under the SIL Open Font Licence. <a href="https://github.com/Amircode2050/lantern-design-system">Source, issues and releases on GitHub</a>.<br>
+    If Lantern helps you make something, a credit such as "Illustrations: Lantern (github.com/Amircode2050/lantern-design-system)" is much appreciated.
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
