@@ -48,8 +48,9 @@ jobs:
           git diff --exit-code -- README.md
       - name: Playground page matches the source
         run: |
+          pip install "numpy>=1.24" "pillow>=12.3.0"
           python build/site.py --skip-render
-          git diff --exit-code -- docs/index.html docs/site/lantern.css docs/site/tokens
+          git diff --exit-code -- docs/index.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/engine.js
 
   render:
     runs-on: ubuntu-latest
