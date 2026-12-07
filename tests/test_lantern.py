@@ -81,6 +81,21 @@ class Themes(unittest.TestCase):
                         self.assertEqual(t["$value"]["hex"], css[k][:7], (c, v, k))
                         self.assertEqual("alpha" in t["$value"], len(css[k]) == 9, (c, v, k))
 
+    def test_icons_keep_the_grid_and_the_stroke(self):
+        import export
+
+        sprite = (REPO / "src" / "ui" / "icons.svg").read_text(encoding="utf-8")
+        names = [n for n, _ in export.icon_names()]
+        self.assertGreaterEqual(len(names), 40)
+        self.assertEqual(len(names), len(set(names)))
+        for sym in re.findall(r"<symbol .*?</symbol>", sprite, re.S):
+            self.assertIn('viewBox="0 0 24 24"', sym)
+            self.assertIn('stroke="currentColor" stroke-width="1.5"', sym)
+            self.assertNotRegex(sym, r"#[0-9a-fA-F]{3,6}\b")  # colour comes from the text, never the icon
+            # every absolute coordinate stays inside the 24 px box
+            for x in re.findall(r'(?:cx|cy|x|y)="([\d.]+)"', sym):
+                self.assertTrue(0 <= float(x) <= 24, sym[:40])
+
     def test_theme_names_cannot_escape_the_themes_folder(self):
         for bad in ("../evil", "Red", "a/b", "1abc", ""):
             self.assertIsNone(new_theme.NAME.match(bad), bad)

@@ -73,7 +73,7 @@ Lantern is free and open source. If it saves you a deck or two, a star on GitHub
 - **About forty drawing components**: factory roofs, storm clouds, batteries, conveyors, server racks, domes, a watchtower, a saucer with a tractor beam, profile busts, robots, light cones and the lantern itself.
 - **Seven type sets** and **many languages** (accented Latin, Vietnamese, Cyrillic, Greek, and right-to-left Persian and Arabic), every font bundled or one command away, so nothing falls back to Arial on someone else's machine.
 - **Seamless looping animation** as GIF and MP4, with an automatic seam check.
-- **An interface kit**: CSS variables, a Tailwind theme and 24 components, in any colour.
+- **An interface kit**: CSS variables, a Tailwind theme, 24 components and 48 icons, in any colour.
 - **A theme generator** that turns one brand colour into a complete theme and checks every text colour for contrast.
 - **A voice guide**, so the words on a slide are as considered as the picture.
 - **A library of 48 ready scenes** for the ideas people explain most often, from supply chains to the cloud, each with its question, answer and labels.
@@ -99,7 +99,7 @@ The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/
 | The shade ramp | Rebuild the page around any of the eleven steps, 50 to 950. |
 | Tokens | See every CSS variable with its value, and copy any of them. |
 | Type, space and words | See the type scale, spacing and radius at real size, and the limits and words to avoid for text on a slide. |
-| The interface kit | See every `ui.css` component in that colour. |
+| The interface kit | See every `ui.css` component and the 48 icons in that colour; click an icon to copy it as SVG. |
 | Contrast check | See the WCAG ratios of the colours on screen, for the interface and for the scenes. |
 | Your colour | Try any brand colour, choose how its light is made, and copy the command that builds a theme from it. |
 | The scene library | Search all 48 scenes in the colour and language you picked. |
@@ -785,6 +785,7 @@ python scripts/export.py teal out/teal --type modern --default dark
 | `tailwind.theme.js` | A Tailwind `theme.extend` block pointing at those variables, with shadows, durations, easings, layers and breakpoints. |
 | `ui.css` | Type classes, layout helpers and 24 components: button, card, field, select, text area, checkbox, radio, switch, tabs, nav bar, breadcrumbs, pagination, alert, toast, tooltip, dialog, progress, empty state, skeleton, table, tag, callout, stat and a 16:9 slide frame. Two sizes, right to left, reduced motion and Windows contrast themes. |
 | `ui.js` | Tab keys, dialogs and tooltips, with no dependencies. |
+| `icons.svg` | 48 interface icons drawn in Lantern's line style (24 px grid, 1.5 px rounded strokes, `currentColor`), in one sprite. Icons that point a way turn round on right-to-left pages. |
 | `demo.html` | Every component on one page, with a variant switch. |
 
 The accent keeps its meaning in an interface: it marks the one thing to look at. Actions use the core colour, and a core too pale to carry white text falls back to ink.
