@@ -738,7 +738,7 @@ function render() {
   const base = state.custom ? nearest(state.custom) : null;
   $("#pick-sub").textContent = state.custom
     ? `Your colour ${state.custom.toUpperCase()}, made with ${state.recipe ? "the light you chose" : base ? "the " + DATA.colors[base].name + " recipe" : "the default recipe, since no installed colour is close"}.`
-    : `${c.name}${c.shades.length > 1 ? ", " + sh.name + " " + sh.core.toUpperCase() : ""}${stepName}: ${c.built}. Best for ${c.best}.`;
+    : `${c.name}${c.shades.length > 1 && sh.name !== c.name ? ", " + sh.name + " " + sh.core.toUpperCase() : ""}${stepName}: ${c.built}. Best for ${c.best}.`;
   $("#custom-bar").hidden = !state.custom;
   $("#custom-dot").style.background = state.custom || "transparent";
   $("#custom-note").textContent = state.custom ? `You are trying ${state.custom.toUpperCase()}. To keep it, run the command under Your colour.` : "";
@@ -787,7 +787,7 @@ function render() {
   $("#get-sub").textContent = state.custom
     ? `You are trying your own colour, so the skill and templates below are for the nearest installed one, ${kc.name}. tokens.css is made for your colour.`
     : `Everything below is for ${c.name}. Pick another colour above and the links change with it.`;
-  $("#tokens-note").textContent = `CSS variables for ${state.custom ? "your colour" : c.name + (c.shades.length > 1 ? " " + sh.name : "")}${made && !state.custom ? " at step " + DATA.steps[state.step] : ""} in both variants, ${state.variant} first, with the ${TY().label} type set. Set data-theme on the html element to switch. tokens.json holds ${kc.name}'s own tokens in the W3C design tokens format, for Figma plugins and Style Dictionary.`;
+  $("#tokens-note").textContent = `CSS variables for ${state.custom ? "your colour" : c.name + (c.shades.length > 1 && sh.name !== c.name ? " " + sh.name : "")}${made && !state.custom ? " at step " + DATA.steps[state.step] : ""} in both variants, ${state.variant} first, with the ${TY().label} type set. Set data-theme on the html element to switch. tokens.json holds ${kc.name}'s own tokens in the W3C design tokens format, for Figma plugins and Style Dictionary.`;
   $("#cmd").textContent = `/plugin marketplace add ${DATA.owner}/lantern-design-system\n/plugin install ${slug}@lantern-design-system`;
   const rel = (f) => `${REPO}/releases/latest/download/${f}`;
   $("#tokens-json").href = `site/tokens/${key}.json`;
