@@ -13,6 +13,7 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - `ui.js`: keyboard tabs, dialogs opened with `data-open`, and tooltips that Escape dismisses, with no dependencies. `export.py` ships it beside `ui.css`.
 - Inputs, selects and switches have edges in `--text-3`, at 3:1 or more against the surface in every colour, so they can be found without colour (WCAG 1.4.11).
 - The demo page (`demo.html`) and the playground show every component, with a right-to-left switch on the demo.
+- 48 interface icons of Lantern's own (`icons.svg`): navigation, actions, status, media, files and the lantern itself, on a 24 px grid with 1.5 px rounded strokes in `currentColor`. Icons that point a way turn round on right-to-left pages, status icons differ in shape as well as colour, and the playground copies any icon as an SVG file.
 
 ## 1.4.0
 

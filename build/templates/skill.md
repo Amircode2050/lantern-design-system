@@ -38,7 +38,7 @@ scripts/new_theme.py     build a theme from one brand colour
 scripts/picker.py        render the two-step chooser
 scripts/export.py        CSS variables, fonts, Tailwind theme, UI demo
 scripts/intake.py        read reference images, suggest a theme
-ui/                      ui.css, ui.js and demo.html (the UI layer)
+ui/                      ui.css, ui.js, icons.svg and demo.html (the UI layer)
 assets/fonts/            fonts as woff2 (OFL), manifest.json lists every file and pack
 [[master]]
 assets/picker.jpg        step 1 of the chooser: every colour with its 50-950 ramp

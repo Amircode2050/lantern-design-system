@@ -1,6 +1,6 @@
 """export: hand a colour theme to a codebase or a web page.
 
-    python export.py blue out/blue                    tokens.css, fonts.css, tailwind.theme.js, ui.css, ui.js, demo.html
+    python export.py blue out/blue                    tokens.css, fonts.css, tailwind.theme.js, ui.css, ui.js, icons.svg, demo.html
     python export.py purple out/p --type editorial    choose the type set
     python export.py blue out/b --default light       light on :root, dark under [data-theme="dark"]
 
@@ -243,6 +243,36 @@ def tokens_json(color, type_set, default):
     }
 
 
+def icon_names():
+    """The icons in ui/icons.svg, in order, and which of them point a way (mirrored right to left)."""
+    return re.findall(
+        r'<symbol id="i-([a-z-]+)"( data-mirror)?', (ROOT / "ui" / "icons.svg").read_text(encoding="utf-8")
+    )
+
+
+def icon_sprite():
+    """ui/icons.svg to paste into a page, so <use href="#i-name"> works even from a file opened on disk."""
+    svg = re.sub(r"<!--.*?-->\s*", "", (ROOT / "ui" / "icons.svg").read_text(encoding="utf-8"), flags=re.S)
+    return svg.replace(
+        "<svg ", '<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" ', 1
+    ).strip()
+
+
+def icon_grid():
+    """Every icon with its name, for the demo page."""
+    cells = "".join(
+        f'<button class="btn icon-cell" type="button" data-icon="{n}"><svg class="icon{" icon-dir" if m else ""}" aria-hidden="true">'
+        f'<use href="#i-{n}"/></svg><span>{n}</span></button>'
+        for n, m in icon_names()
+    )
+    return (
+        "<style>.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }"
+        " .icon-cell { flex-direction: column; min-height: 84px; padding: 12px 4px; font: 400 12px/1.2 var(--font-mono); color: var(--text-2); }"
+        " .icon-cell .icon { width: 24px; height: 24px; color: var(--text); }</style>"
+        f'<div class="icon-grid">{cells}</div>'
+    )
+
+
 def export(color, out, type_set=None, default="dark"):
     tok = load_theme(color)
     type_set = type_set or tok.get("default_type") or SYS["default_type_set"]
@@ -257,7 +287,7 @@ def export(color, out, type_set=None, default="dark"):
     fams = [f for r in ("display", "sans", "mono") for f in stack_families(SYS["fonts"][d[r]]["stack"])]
     w("fonts.css", font_css(list(dict.fromkeys(fams))))  # the set's fonts and their fallbacks for other scripts
     w("tailwind.theme.js", tailwind_js())
-    for f in ("ui.css", "ui.js"):
+    for f in ("ui.css", "ui.js", "icons.svg"):
         shutil.copy(ROOT / "ui" / f, os.path.join(out, f))
     w(
         "demo.html",
@@ -265,7 +295,9 @@ def export(color, out, type_set=None, default="dark"):
         .read_text(encoding="utf-8")
         .replace("{NAME}", tok["name"])
         .replace("{DEFAULT}", default)
-        .replace("{TYPE}", d["label"]),
+        .replace("{TYPE}", d["label"])
+        .replace("{ICONS}", icon_sprite())
+        .replace("{ICON_GRID}", icon_grid()),
     )
     return out
 

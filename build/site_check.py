@@ -128,6 +128,10 @@ def main():
         page.keyboard.press("Escape")
         if not opened or page.evaluate("document.getElementById('ui-modal').open"):
             bad.append("the kit's dialog does not open and close")
+        if not page.evaluate(
+            "[...document.querySelectorAll('#ui-demo .icon use')].every((u) => u.getBBox().width > 0)"
+        ):
+            bad.append("an icon in the kit does not draw")
         before = page.evaluate("location.hash")
         page.click('#ui-demo .crumbs a[href="#"]')
         if page.evaluate("location.hash") != before:

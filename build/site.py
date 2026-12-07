@@ -22,7 +22,16 @@ sys.path.insert(0, str(REPO / "src" / "scripts"))
 sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
-from export import reduced_motion_css, shared_tokens, tailwind_js, tokens_css, tokens_json, variant_css  # noqa: E402
+from export import (
+    icon_grid,
+    icon_sprite,
+    reduced_motion_css,
+    shared_tokens,
+    tailwind_js,
+    tokens_css,
+    tokens_json,
+    variant_css,
+)  # noqa: E402
 import new_theme  # noqa: E402
 from kit import _ADV, FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
 from kit import wrap as kit_wrap  # noqa: E402
@@ -286,7 +295,7 @@ def ui_demo():
     """The interface kit's own demo page (src/ui/demo.html) without its header, so the page shows what export.py ships."""
     html = (ROOT / "ui" / "demo.html").read_text(encoding="utf-8")
     body = re.search(r"<main[^>]*>(.*)</main>", html, re.S).group(1)
-    return re.sub(r"\s*<header.*?</header>", "", body, count=1, flags=re.S).strip()
+    return re.sub(r"\s*<header.*?</header>", "", body, count=1, flags=re.S).strip().replace("{ICON_GRID}", icon_grid())
 
 
 # the effects a social card's ground needs (kit.std_defs and background); its colours come from the theme's CSS
@@ -382,6 +391,7 @@ def page(langs):
         ("v", h.hexdigest()[:10]),
         ("data", payload),
         ("repo", REPO_URL),
+        ("icons", icon_sprite()),
         ("version", VERSION),
         ("scene_count", str(len(scenes.SCENES))),
         ("ui_demo", ui_demo()),
@@ -399,7 +409,7 @@ def main():
     (SITE / "tokens").mkdir(exist_ok=True)
     styles()
     fonts()
-    for f in ("ui.css", "ui.js"):
+    for f in ("ui.css", "ui.js", "icons.svg"):
         shutil.copy(ROOT / "ui" / f, SITE / f)
     shutil.copy(REPO / "build" / "templates" / "engine.js", SITE / "engine.js")
     for c in ORDER:

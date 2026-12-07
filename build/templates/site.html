@@ -315,7 +315,7 @@
 
   <section id="ui" aria-labelledby="ui-h">
     <h2 class="sec" id="ui-h">The interface kit</h2>
-    <p class="sub">Every component in <code>ui.css</code>, in the colour on screen: a slide frame, a nav bar and breadcrumbs, stats, tabs, buttons in two sizes, a tooltip, fields with a hint and an error, a select, a text area, radios, checkboxes and switches, alerts, progress, a toast, a dialog, an empty state, a loading skeleton, a callout, a table and pagination. Try the tabs with the arrow keys and open the dialog. One primary button per view; the accent marks the one thing to look at; status always carries a word.</p>
+    <p class="sub">Every component in <code>ui.css</code>, in the colour on screen: a slide frame, a nav bar and breadcrumbs, stats, tabs, buttons in two sizes, a tooltip, fields with a hint and an error, a select, a text area, radios, checkboxes and switches, alerts, progress, a toast, a dialog, an empty state, a loading skeleton, a callout, a table and pagination. Try the tabs with the arrow keys and open the dialog. Below them are the 48 icons; click one to copy it as an SVG file. One primary button per view; the accent marks the one thing to look at; status always carries a word.</p>
     <div class="ui-demo" id="ui-demo">
 {{ui_demo}}
     </div>
@@ -403,6 +403,7 @@
   <div class="row"><span><b id="teaser-h">The Lantern teaser</b> <span class="t-body" id="teaser-d">26 seconds: the scenes in twelve colours, and the page in use.</span></span><button class="btn" type="button" id="teaser-close">Close</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+{{icons}}
 <div class="sr-only" id="announce" aria-live="polite"></div>
 
 <script src="site/engine.js?v={{v}}"></script>
@@ -1053,7 +1054,11 @@ $("#export").onclick = async () => {
 $("#copy-alt").onclick = () => copy(wordsFor(state.scene).alt, "Alt text copied");
 $("#share").onclick = () => copy(link(), "Link copied");
 $("#tokens-dl").onclick = () => { const n = save(new Blob([tokensCss()], { type: "text/css" }), "tokens.css"); toast(`Saved ${n}`); };
-$("#ui-demo").addEventListener("click", (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });  // the kit's sample links keep the view
+$("#ui-demo").addEventListener("click", (e) => {
+  if (e.target.closest('a[href="#"]')) e.preventDefault();  // the kit's sample links keep the view
+  const cell = e.target.closest("[data-icon]");  // an icon copies as a standalone SVG file
+  if (cell) copy(document.getElementById("i-" + cell.dataset.icon).outerHTML.replace(/^<symbol id="[^"]+"( data-mirror="")?/, '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"').replace(/<\/symbol>$/, "</svg>"), `Copied the ${cell.dataset.icon} icon as SVG`);
+});
 addEventListener("hashchange", async () => { if (fromHash()) { await loadWords(state.lang); if (pendingWords) applyWords(); recipeUI(); render(); own(); announceScene(); } });
 $("#motion").onclick = () => { motion = !motion; render(); };
 reduced.addEventListener("change", () => { motion = !reduced.matches; render(); });

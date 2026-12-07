@@ -84,6 +84,7 @@ Writes five files:
 | `tailwind.theme.js` | A Tailwind `theme.extend` block that points at those variables. |
 | `ui.css` | The UI layer. |
 | `ui.js` | Behaviour for tabs, dialogs and tooltips, with no dependencies. |
+| `icons.svg` | 48 interface icons in one sprite. |
 | `demo.html` | One page showing every UI component, with a variant switch. Open it to check a theme. |
 
 ## UI layer
@@ -113,6 +114,22 @@ Writes five files:
 | Progress | `<progress class="progress">` | With a value it shows how far; without one, work of unknown length. Label it. |
 | Empty state | `.empty` | What is missing, why, and one thing to do. |
 | Skeleton | `.skeleton` | Blocks in the shape of what is loading, on a container with `aria-busy="true"`. |
+
+## Icons
+`ui/icons.svg` holds 48 icons drawn for Lantern: a 24 px grid, 1.5 px strokes with round ends and joins, drawn inside 3 to 21, in `currentColor`, so they take the colour of the text around them and change with the theme.
+
+```html
+<svg class="icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg>
+```
+
+menu, close, chevron-left, chevron-right, chevron-up, chevron-down, arrow-left, arrow-right, external, search, plus, minus, check, more, filter, sliders, refresh, download, upload, copy, edit, trash, link, share, home, user, bell, mail, calendar, clock, lock, eye, eye-off, info, warning, error, success, help, play, pause, sun, moon, globe, file, folder, chart, image, lantern.
+
+- `.icon` sizes an icon to the text (1.25em); inside a `.btn` it follows the button's size.
+- Icons that point a way (the chevrons left and right, both arrows, external) carry `data-mirror` in the sprite; give them `class="icon icon-dir"` and they turn round on right-to-left pages.
+- An icon beside words is decoration: `aria-hidden="true"`. An icon-only button (`.btn .btn-icon`) needs an `aria-label`.
+- Status icons (info, warning, error, success) differ in shape, not only colour, so they work with the status colours and without them.
+- A page opened from disk cannot read another file's symbols: paste the sprite into the page (the demo does) and use `href="#i-search"`. The playground copies any icon as a standalone SVG file.
+- New icons keep the grid, the stroke and the 3 to 21 live area; draw with lines and simple arcs, as the scenes are drawn.
 
 The accent keeps its meaning in UI: it marks the one thing to look at (the answer line, one callout, one unit in a stat). The core colour carries actions. Everything else is ground, surface and text.
 

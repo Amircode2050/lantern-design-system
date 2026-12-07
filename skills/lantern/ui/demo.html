@@ -11,6 +11,7 @@
 <style>main { max-width: 1120px; margin: 0 auto; padding: var(--space-5) var(--space-3); }</style>
 </head>
 <body>
+{ICONS}
 <main class="stack" style="gap: var(--space-5)">
   <header class="row" style="justify-content: space-between">
     <div>
@@ -57,9 +58,9 @@
       <h3 class="t-label-title">The assembly hall</h3>
       <p class="t-body">Cars move down the line and are checked at every station.</p>
       <div class="row"><span class="tag">line 2</span><span class="tag tag-accent">running</span></div>
-      <div class="row"><button class="btn btn-primary" type="button">Open the hall</button><button class="btn" type="button">Compare</button><button class="btn btn-ghost" type="button">Read the note</button></div>
+      <div class="row"><button class="btn btn-primary" type="button">Open the hall<svg class="icon icon-dir" aria-hidden="true"><use href="#i-arrow-right"/></svg></button><button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Compare</button><button class="btn btn-ghost" type="button">Read the note</button></div>
       <div class="row size-sm"><button class="btn" type="button">Small</button><button class="btn" type="button" disabled>Not now</button>
-        <span class="tip"><button class="btn" type="button" aria-describedby="ui-tip">Share</button><span class="tooltip" role="tooltip" id="ui-tip">This week's share of all parts made</span></span></div>
+        <span class="tip"><button class="btn btn-icon" type="button" aria-label="Share" aria-describedby="ui-tip"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></button><span class="tooltip" role="tooltip" id="ui-tip">This week's share of all parts made</span></span></div>
     </div>
     <div class="card stack">
       <h3 class="t-label-title">Add a station</h3>
@@ -92,7 +93,7 @@
     <div class="card stack">
       <label class="field">Cars finished today<progress class="progress" max="100" value="64">64 of 100</progress><span class="hint">64 of 100</span></label>
       <label class="field">Loading the night report<progress class="progress">Loading</progress></label>
-      <div class="toast">Report sent to the night shift.<button class="btn btn-ghost size-sm" type="button">Undo</button></div>
+      <div class="toast"><span class="row" style="gap: 10px"><svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>Report sent to the night shift.</span><button class="btn btn-ghost size-sm" type="button">Undo</button></div>
       <div class="row"><button class="btn" type="button" data-open="ui-modal">End the shift</button></div>
       <dialog class="modal" id="ui-modal" aria-labelledby="ui-modal-h">
         <h3 class="t-label-title" id="ui-modal-h">End the day shift?</h3>
@@ -120,7 +121,12 @@
     </table>
   </section>
 
-  <nav class="pager" aria-label="Pages"><ul><li><a href="#">Previous</a></li><li><a href="#">1</a></li><li><a href="#" aria-current="page">2</a></li><li><a href="#">3</a></li><li><span>…</span></li><li><a href="#">9</a></li><li><a href="#">Next</a></li></ul></nav>
+  <nav class="pager" aria-label="Pages"><ul><li><a href="#"><svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-left"/></svg>Previous</a></li><li><a href="#">1</a></li><li><a href="#" aria-current="page">2</a></li><li><a href="#">3</a></li><li><span>…</span></li><li><a href="#">9</a></li><li><a href="#">Next<svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></nav>
+
+  <section class="stack" style="gap: var(--space-2)">
+    <h3 class="t-label-title">Icons</h3>
+    {ICON_GRID}
+  </section>
 
   <p class="t-credit">Figures are illustrative.</p>
 </main>
