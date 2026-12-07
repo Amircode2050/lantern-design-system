@@ -144,7 +144,12 @@ def wraps():
             "it's", "(braces)", "  ", "data", "flows", "here", "and", "there"]  # fmt: skip
     for _ in range(600):
         texts.append(" ".join(rng.choice(bits) for _ in range(rng.randint(1, 14))))
-    return [[t, w, textwrap.wrap(t, w)] for t in texts for w in (rng.choice([3, 5, 8, 12]), 30, 34)]
+    cases = [[t, w, textwrap.wrap(t, w)] for t in texts for w in (rng.choice([3, 5, 8, 12]), 30, 34)]
+    # before 3.13, textwrap kept a trailing space when it cut a word longer than the line into a full line; the
+    # page follows the newer behaviour, so older Pythons skip those cases (labels never have such long words)
+    if sys.version_info < (3, 13):
+        cases = [c for c in cases if all(len(x) <= c[1] for x in c[0].split())]
+    return cases
 
 
 def main():
