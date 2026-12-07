@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO / "src" / "scripts"))
 sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
-from export import (
+from export import (  # noqa: E402
     icon_grid,
     icon_sprite,
     reduced_motion_css,
@@ -31,7 +31,7 @@ from export import (
     tokens_css,
     tokens_json,
     variant_css,
-)  # noqa: E402
+)
 import new_theme  # noqa: E402
 from kit import _ADV, FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
 from kit import wrap as kit_wrap  # noqa: E402
