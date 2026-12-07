@@ -2,10 +2,11 @@
 
     python build/site_check.py
 
-Serves docs/ locally, then checks: no console errors; the section links scroll without reloading; every colour,
-variant and language draws the stage with no missing colour; a shared link opens its view; the words editor redraws
-the scene; every export format downloads at its size; tokens.css matches docs/site/tokens for each colour; the
-library search; reduced motion stops the stage moving; no sideways scrolling on a phone.
+Serves docs/ locally, then checks: no console errors; every colour, variant and language draws the stage with no
+missing colour; a shared link opens its view; the words editor redraws the scene; every export format downloads at its
+size; tokens.css matches docs/site/tokens for each colour; reduced motion stops the stage moving; the links between the
+three pages keep the colour; the library search, and a library scene opening on the playground; the interface kit's
+tabs, dialog, icons and sample links; no sideways scrolling on a phone, on any page.
 """
 
 import functools
@@ -43,13 +44,6 @@ def main():
         page.on("pageerror", lambda e: bad.append(f"page error: {e}"))
         page.goto(url)
         page.wait_for_selector("#stage g.part")
-
-        page.click('.sw[data-c="red"]')
-        page.evaluate("window.__still = 1")
-        page.click('nav a[href="#library"]')
-        page.wait_for_timeout(1200)
-        if page.evaluate("window.__still !== 1 || state.color !== 'red'"):
-            bad.append("a section link reloaded the page or lost the colour")
 
         missing = page.evaluate("""async () => {
           const out = [];
@@ -113,11 +107,33 @@ def main():
             if got.strip() != (DOCS / "site" / "tokens" / f"{c}.css").read_text(encoding="utf-8").strip():
                 bad.append(f"tokens.css for {c} differs from docs/site/tokens/{c}.css")
 
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_timeout(300)
+        if page.evaluate("document.querySelector('#stage').classList.contains('moving')"):
+            bad.append("the stage still moves with reduced motion on")
+        page.emulate_media(reduced_motion="no-preference")
+
+        # the other two pages: links between pages keep the view on screen
+        page.evaluate("RESET.all(); render()")
+        page.click('.sw[data-c="red"]')
+        page.click('nav.sections a[data-to="library"]')
+        page.wait_for_selector("#lib button")
+        if page.evaluate("PAGE !== 'library' || state.color !== 'red'") or page.is_visible("#stage"):
+            bad.append("the library page did not open in the colour picked")
         page.fill("#find", "bank")
         if " of " not in page.inner_text("#found"):
             bad.append("library search shows no count")
-        page.fill("#find", "")
+        page.click('#lib button[data-s="bank"]')
+        page.wait_for_selector("#stage g.part")
+        page.wait_for_timeout(500)
+        if page.evaluate("PAGE !== 'play' || state.scene !== 'bank' || state.color !== 'red'"):
+            bad.append("a library scene did not open on the playground")
 
+        page.click('nav.sections a[data-to="system"]')
+        page.wait_for_selector("#ui-demo")
+        page.wait_for_timeout(500)
+        if page.evaluate("PAGE !== 'system' || state.color !== 'red'") or not page.is_visible("#sem-tokens"):
+            bad.append("the design system page did not open in the colour picked")
         # the interface kit's behaviour (ui.js): keyboard tabs, a dialog, and sample links that keep the view
         page.click("#ui-tab-day")
         page.keyboard.press("ArrowRight")
@@ -132,20 +148,16 @@ def main():
             "[...document.querySelectorAll('#ui-demo .icon use')].every((u) => u.getBBox().width > 0)"
         ):
             bad.append("an icon in the kit does not draw")
-        before = page.evaluate("location.hash")
         page.click('#ui-demo .crumbs a[href="#"]')
-        if page.evaluate("location.hash") != before:
+        if page.evaluate("location.hash") not in ("", "#"):
             bad.append("a sample link in the kit changed the page address")
 
-        page.emulate_media(reduced_motion="reduce")
-        page.wait_for_timeout(300)
-        if page.evaluate("document.querySelector('#stage').classList.contains('moving')"):
-            bad.append("the stage still moves with reduced motion on")
-
         page.set_viewport_size({"width": 375, "height": 812})
-        page.wait_for_timeout(500)
-        if page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):
-            bad.append("the page scrolls sideways on a phone")
+        for f in ("index.html", "system.html", "library.html"):
+            page.goto(url + f)
+            page.wait_for_timeout(800)
+            if page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"):
+                bad.append(f"{f} scrolls sideways on a phone")
         browser.close()
     srv.shutdown()
     print("\n".join(bad) or "playground: all checks passed")

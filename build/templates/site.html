@@ -33,6 +33,13 @@
   nav.sections a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: var(--radius-2); color: var(--text-2); text-decoration: none; font-size: 14px; }
   nav.sections a:hover { color: var(--text); background: var(--surface-2); }
   .hero { padding: 40px 0 24px; display: grid; gap: 14px; }
+  [data-page="play"] [data-on]:not([data-on~="play"]), [data-page="system"] [data-on]:not([data-on~="system"]),
+  [data-page="library"] [data-on]:not([data-on~="library"]) { display: none; }
+  .page-head { padding: 36px 0 8px; display: grid; gap: 12px; }
+  .page-head h1 { font: 400 clamp(36px, 5vw, 60px)/1.05 var(--font-display); margin: 0; }
+  .page-head .lead { font-size: 18px; line-height: 1.55; color: var(--text-2); max-width: 720px; margin: 0; }
+  .page-head nav a { font-size: 14px; }
+  nav.sections a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px var(--primary); }
   .hero h1 { font: 400 clamp(40px, 7vw, 84px)/1.02 var(--font-display); margin: 0; }
   .hero p.lead { font-size: 19px; line-height: 1.55; color: var(--text-2); max-width: 720px; margin: 0; }
   .eyebrow { font: 500 13px/1.4 var(--font-mono); color: var(--accent-fg); letter-spacing: .02em; }
@@ -97,15 +104,7 @@
   .checks td.num { font: 500 13px/1 var(--font-mono); color: var(--text); text-align: right; padding-right: 12px; white-space: nowrap; }
   .checks td:last-child { text-align: right; width: 4.5em; }
   .checks .ok { color: var(--ok); } .checks .no { color: var(--err); }
-  .lanterns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
-  .lanterns button { all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 3 / 4; border-radius: var(--radius-2); overflow: hidden;
                      border: 1px solid rgba(127,127,127,.25); transition: transform .2s ease, box-shadow .2s ease; }
-  .lanterns button:hover { transform: translateY(-3px); }
-  .lanterns button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-  .lanterns button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent-fg); }
-  .lanterns svg { width: 100%; height: 100%; display: block; }
-  .lanterns .pool { opacity: .35; transition: opacity .3s ease; }
-  .lanterns [aria-pressed="true"] .pool { opacity: .95; }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .ctl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .ctl[hidden] { display: none; }
@@ -182,31 +181,26 @@
     .ramp { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .chip { min-height: 64px; padding: 6px; }
     .chip .hex { display: none; }
-    .lanterns { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .specimen > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
     h2.sec { font-size: 28px; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; scroll-behavior: auto !important; }
-    .sw:hover, .lib > button:hover, .lanterns button:hover { transform: none; }
+    .sw:hover, .lib > button:hover { transform: none; }
   }
 </style>
 </head>
-<body>
-<a class="skip" href="#main">Skip to the playground</a>
+<body data-page="{{page}}">
+<a class="skip" href="#main">Skip to the content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Lantern, back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 9l2-3h6l2 3z" fill="currentColor"/><rect x="7.5" y="9" width="9" height="9" rx="1" fill="var(--accent-fg)"/><path d="M8 18h8l-1.5 3h-5z" fill="currentColor"/></svg>Lantern</a>
+    <a class="brand" href="./" data-to="play" aria-label="Lantern, the playground"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 9l2-3h6l2 3z" fill="currentColor"/><rect x="7.5" y="9" width="9" height="9" rx="1" fill="var(--accent-fg)"/><path d="M8 18h8l-1.5 3h-5z" fill="currentColor"/></svg>Lantern</a>
     <nav class="sections" aria-label="Sections">
       <ul>
-        <li><a href="#pick">Colours</a></li>
-        <li><a href="#scenes">Scenes</a></li>
-        <li><a href="#tokens">Tokens</a></li>
-        <li><a href="#foundations">Type and words</a></li>
-        <li><a href="#ui">Interface</a></li>
-        <li><a href="#own">Your colour</a></li>
-        <li><a href="#library">Library</a></li>
-        <li><a href="#get">Downloads</a></li>
+        <li><a href="./" data-to="play">Playground</a></li>
+        <li><a href="system.html" data-to="system">Design system</a></li>
+        <li><a href="library.html" data-to="library">Library</a></li>
+        <li><a href="./#get" data-to="play" data-at="get">Downloads</a></li>
       </ul>
     </nav>
     <a class="btn" href="{{repo}}">GitHub</a>
@@ -214,15 +208,25 @@
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
-  <div class="hero" id="top">
+  <div class="hero" id="top" data-on="play">
     <span class="eyebrow">Version {{version}} · free and open source</span>
     <h1>One Lantern.<br>Twelve colours.</h1>
-    <div class="lanterns" id="lanterns" role="group" aria-label="The twelve colours"></div>
     <p class="lead">For when a diagram is too dry and a photo says too little. Lantern draws cut-away scenes of how things work, ready for your next deck, post or dashboard, in twelve colours.</p>
     <div class="row"><button class="btn btn-primary" type="button" id="watch">Watch the teaser</button><a class="btn" href="{{repo}}">Star Lantern on GitHub</a></div>
   </div>
 
-  <section id="pick" aria-labelledby="pick-h">
+  <div class="page-head" data-on="system">
+    <h1>Design system</h1>
+    <p class="lead">What every Lantern colour is made of, in the colour you pick: its ramp, its tokens, type, space and words, the interface kit with its icons, and the contrast it keeps.</p>
+    <nav class="row" aria-label="On this page"><a href="#ramp-s">Ramp</a><a href="#tokens">Tokens</a><a href="#foundations">Type, space and words</a><a href="#ui">Interface kit</a><a href="#checks-s">Contrast</a></nav>
+  </div>
+  <div class="page-head" data-on="library">
+    <h1>Library</h1>
+    <p class="lead">Every scene Lantern draws, in the colour and language you pick, what else the scripts make, and the commands that make it.</p>
+    <nav class="row" aria-label="On this page"><a href="#library">Scenes</a><a href="#more">More</a><a href="#make">Scripts</a></nav>
+  </div>
+
+  <section id="pick" data-on="play system library" aria-labelledby="pick-h">
     <div class="head"><h2 class="sec" id="pick-h">Pick a colour</h2><span class="row"><button class="reset" type="button" data-reset="color">Reset colour</button><button class="reset" type="button" data-reset="all">Reset everything</button></span></div>
     <p class="sub" id="pick-sub"></p>
     <div class="swatches" id="swatches" role="group" aria-label="Colours"></div>
@@ -235,9 +239,9 @@
     </div>
   </section>
 
-  <section id="scenes" aria-labelledby="scenes-h">
+  <section id="scenes" data-on="play" aria-labelledby="scenes-h">
     <h2 class="sec" id="scenes-h" tabindex="-1">Every scene, any colour</h2>
-    <p class="sub">Each scene works as a slide, a social post or a short loop. Change its words below, hide them for the drawing alone, or open any of the {{scene_count}} from the library further down.</p>
+    <p class="sub">Each scene works as a slide, a social post or a short loop. Change its words below, hide them for the drawing alone, or open any of the {{scene_count}} from the <a href="library.html" data-to="library">library</a>.</p>
     <div class="stage"><div class="art" id="stage"></div></div>
     <div class="caption" id="caption"><b id="stage-title"></b><span id="stage-answer"></span></div>
     <div class="picks" id="tabs" role="group" aria-label="Featured scenes"></div>
@@ -278,26 +282,20 @@
     <p class="credit">Using a Lantern scene or template in your work? Please credit it with a link to <a href="{{repo}}">Lantern on GitHub</a>, so others can find it too.</p>
   </section>
 
-  <section id="make" aria-labelledby="make-h">
-    <h2 class="sec" id="make-h">Make it with the scripts</h2>
-    <p class="sub">The page draws with the same maths as the Python tools, so these commands make what you see at full size, along with the animated loop the page cannot record. Run them in the skill folder.</p>
-    <div class="cmds" id="cmds"></div>
-  </section>
-
-  <section id="ramp-s" aria-labelledby="ramp-h">
+  <section id="ramp-s" data-on="system" aria-labelledby="ramp-h">
     <div class="head"><h2 class="sec" id="ramp-h">The colour ramp</h2><button class="reset" type="button" data-reset="step">Back to the core</button></div>
     <p class="sub">Eleven tints and tones of the current colour, from 50 (lightest) to 950 (darkest). The outlined one is the core. Click any step to rebuild the page around it; its hex value is copied as well.</p>
     <div class="ramp" id="ramp" role="group" aria-label="Shade ramp"></div>
   </section>
 
-  <section id="tokens" aria-labelledby="tokens-h">
+  <section id="tokens" data-on="system" aria-labelledby="tokens-h">
     <h2 class="sec" id="tokens-h">Tokens</h2>
     <p class="sub">The CSS variables behind this page, with their values in the colour and variant on screen. The names are the same in every colour, so switching colour means swapping one file. Click a token to copy it.</p>
     <div class="tokens" id="sem-tokens"></div>
     <details class="panel"><summary>Every colour token</summary><div class="inner"><div class="tokens" id="raw-tokens"></div></div></details>
   </section>
 
-  <section id="foundations" aria-labelledby="found-h">
+  <section id="foundations" data-on="system" aria-labelledby="found-h">
     <h2 class="sec" id="found-h">Type, space and words</h2>
     <p class="sub">The type scale at its real sizes in the type set you picked, the spacing and radius steps, and the limits every word on a slide keeps to.</p>
     <h3 class="sub-h">Type scale</h3>
@@ -313,7 +311,7 @@
     <div class="card tablewrap"><table class="table" id="voice-avoid"><caption class="sr-only">Words to avoid and what to use instead</caption></table></div>
   </section>
 
-  <section id="ui" aria-labelledby="ui-h">
+  <section id="ui" data-on="system" aria-labelledby="ui-h">
     <h2 class="sec" id="ui-h">The interface kit</h2>
     <p class="sub">Every component in <code>ui.css</code>, in the colour on screen: a slide frame, a nav bar and breadcrumbs, stats, tabs, buttons in two sizes, a tooltip, fields with a hint and an error, a select, a text area, radios, checkboxes and switches, alerts, progress, a toast, a dialog, an empty state, a loading skeleton, a callout, a table and pagination. Try the tabs with the arrow keys and open the dialog. Below them are the 48 icons; click one to copy it as an SVG file. One primary button per view; the accent marks the one thing to look at; status always carries a word.</p>
     <div class="ui-demo" id="ui-demo">
@@ -321,7 +319,7 @@
     </div>
   </section>
 
-  <section id="checks-s" aria-labelledby="checks-h">
+  <section id="checks-s" data-on="system" aria-labelledby="checks-h">
     <h2 class="sec" id="checks-h">Contrast check</h2>
     <p class="sub">Every colour is checked against the WCAG contrast rules before it ships. These are the ratios for what is on screen now, worked out in your browser, so a colour of your own is checked too.</p>
     <div class="two">
@@ -330,13 +328,7 @@
     </div>
   </section>
 
-  <section id="more" aria-labelledby="more-h">
-    <h2 class="sec" id="more-h">What else Lantern makes</h2>
-    <p class="sub">The page draws the library scenes live. These come from the scripts, so they are pictures here, each with the command that makes it in any colour.</p>
-    <div class="gallery" id="gallery"></div>
-  </section>
-
-  <section id="own" aria-labelledby="own-h">
+  <section id="own" data-on="play" aria-labelledby="own-h">
     <h2 class="sec" id="own-h">Your colour</h2>
     <p class="sub">Try your own brand colour. The page and every scene are rebuilt around it with the same rules as the Lantern scripts. Choose how its light is made, or let Lantern borrow the recipe of the nearest colour. When you like it, the command below turns it into a theme of your own.</p>
     <div class="own">
@@ -363,7 +355,7 @@
     </div>
   </section>
 
-  <section id="library" aria-labelledby="lib-h">
+  <section id="library" data-on="library" aria-labelledby="lib-h">
     <h2 class="sec" id="lib-h">The scene library</h2>
     <p class="sub">{{scene_count}} cut-aways for things people often need to explain, all in the colour and language you picked. Click one to open it on the stage.</p>
     <div class="lib-tools">
@@ -373,7 +365,19 @@
     <div class="lib" id="lib"></div>
   </section>
 
-  <section id="get" aria-labelledby="get-h">
+  <section id="more" data-on="library" aria-labelledby="more-h">
+    <h2 class="sec" id="more-h">What else Lantern makes</h2>
+    <p class="sub">The page draws the library scenes live. These come from the scripts, so they are pictures here, each with the command that makes it in any colour.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="make" data-on="library" aria-labelledby="make-h">
+    <h2 class="sec" id="make-h">Make it with the scripts</h2>
+    <p class="sub">The page draws with the same maths as the Python tools, so these commands make the scene and colour you picked at full size, along with the animated loop the page cannot record. Run them in the skill folder.</p>
+    <div class="cmds" id="cmds"></div>
+  </section>
+
+  <section id="get" data-on="play" aria-labelledby="get-h">
     <h2 class="sec" id="get-h">Take it with you</h2>
     <p class="sub" id="get-sub"></p>
     <div class="two">
@@ -416,6 +420,16 @@ const LANGS = Object.fromEntries(DATA.langs);
 // Each control is independent: changing one never resets another, and each has its own reset to the default.
 const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null, recipe: null, lang: "en", clean: false };
 let state = { ...DEFAULT };
+// three pages share this script and the view on screen: links between them carry the colour, scene and words
+const PAGE = document.body.dataset.page;
+let jumpTo = null;  // a section to show once a page opened from another page has drawn
+function pageLinks() {
+  const h = new URL(link()).hash.slice(1);
+  $$("a[data-to]").forEach((a) => {
+    a.href = { play: "./", system: "system.html", library: "library.html" }[a.dataset.to] + "#" + h + (a.dataset.at ? "&at=" + a.dataset.at : "");
+    if (a.closest("nav.sections") && a.dataset.to === PAGE && !a.dataset.at) a.setAttribute("aria-current", "page");
+  });
+}
 const edits = {}, rev = {};  // words typed on the page, per scene and language, and a count of changes for repainting
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let motion = !reduced.matches;
@@ -448,6 +462,7 @@ function fromHash() {
   }
   try { pendingWords = H.has("words") ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(H.get("words").replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0)))) : null; }
   catch (e) { pendingWords = null; }  // a damaged link still opens its view, with the original words
+  jumpTo = /^[a-z-]+$/.test(H.get("at") || "") ? H.get("at") : null;
   history.replaceState(null, "", location.pathname + location.search);
   return true;
 }
@@ -662,6 +677,7 @@ function checks() {
 // ---------- state to page ----------
 function render() {
   valid();
+  queueMicrotask(pageLinks);
   const c = col(), sh = shade(), t = theme(), w = wordsFor(state.scene);
   root.dataset.type = state.type; root.dataset.theme = state.variant;
   root.style.cssText = "";
@@ -674,8 +690,7 @@ function render() {
     root.style.colorScheme = state.variant;
   } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
   readInk();
-  lanterns();
-  $$(".sw, #lanterns button").forEach((b) => b.setAttribute("aria-pressed", String(!state.custom && b.dataset.c === state.color)));
+  $$(".sw").forEach((b) => b.setAttribute("aria-pressed", String(!state.custom && b.dataset.c === state.color)));
   $$("#variant button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.variant)));
   $$("#typeset button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === state.type)));
   $$("#langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === state.lang)));
@@ -1059,7 +1074,11 @@ $("#ui-demo").addEventListener("click", (e) => {
   const cell = e.target.closest("[data-icon]");  // an icon copies as a standalone SVG file
   if (cell) copy(document.getElementById("i-" + cell.dataset.icon).outerHTML.replace(/^<symbol id="[^"]+"( data-mirror="")?/, '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"').replace(/<\/symbol>$/, "</svg>"), `Copied the ${cell.dataset.icon} icon as SVG`);
 });
-addEventListener("hashchange", async () => { if (fromHash()) { await loadWords(state.lang); if (pendingWords) applyWords(); recipeUI(); render(); own(); announceScene(); } });
+addEventListener("hashchange", async () => {
+  if (!fromHash()) return;
+  await loadWords(state.lang); if (pendingWords) applyWords(); recipeUI(); render(); own(); announceScene();
+  if (jumpTo && document.getElementById(jumpTo)) document.getElementById(jumpTo).scrollIntoView();
+});
 $("#motion").onclick = () => { motion = !motion; render(); };
 reduced.addEventListener("change", () => { motion = !reduced.matches; render(); });
 $("#words-toggle").onclick = () => { state.clean = !state.clean; render(); };
@@ -1136,26 +1155,6 @@ document.addEventListener("click", (e) => {
 });
 
 // ---------- build the static parts once ----------
-// the banner: each colour's lantern on its own ground, glowing in its own light, redrawn when the variant changes so
-// the banner matches the page in dark and light
-function lanterns() {
-  if ($("#lanterns").dataset.v === state.variant) return;
-  $("#lanterns").dataset.v = state.variant;
-  $("#lanterns").querySelectorAll("button").forEach((b) => {
-    const k = b.dataset.c, [ground, light, metal] = DATA.colors[k].lamp[state.variant];
-    b.innerHTML = `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="lg-${k}"><stop offset="0" stop-color="${light}" stop-opacity=".9"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs>`
-      + `<rect width="60" height="80" fill="${ground}"/><circle class="pool" cx="30" cy="44" r="30" fill="url(#lg-${k})"/>`
-      + `<line x1="30" y1="0" x2="30" y2="20" stroke="${metal}" stroke-width="1.2"/><circle cx="30" cy="22" r="3" fill="none" stroke="${metal}" stroke-width="1.2"/>`
-      + `<path d="M20 32l4-6h12l4 6z" fill="${metal}"/><rect x="21" y="32" width="18" height="20" rx="2" fill="${light}"/>`
-      + `<path d="M22 52h16l-3 6h-10z" fill="${metal}"/></svg>`;
-  });
-}
-Object.entries(DATA.colors).forEach(([k, c]) => {
-  const b = document.createElement("button");
-  b.type = "button"; b.dataset.c = k; b.setAttribute("aria-label", c.name); b.title = c.name;
-  b.onclick = () => { state.custom = null; state.color = k; state.step = null; render(); own(); };
-  $("#lanterns").appendChild(b);
-});
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "sw"; b.dataset.c = k;
@@ -1176,7 +1175,9 @@ Object.keys(DATA.scenes).forEach((s, i) => {
   b.type = "button"; b.dataset.s = s;
   b.innerHTML = `<span class="art" data-scene="${s}" data-prefix="l${i}-"></span><span class="cap"></span>`;
   b.onclick = () => {
-    state.scene = s; render(); announceScene();
+    state.scene = s;
+    if (PAGE !== "play") { location.href = "./#" + new URL(link()).hash.slice(1) + "&at=scenes"; return; }  // the stage lives on the playground
+    render(); announceScene();
     $("#scenes-h").scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
     $("#scenes-h").focus({ preventScroll: true });
   };
@@ -1207,7 +1208,11 @@ gallery();
 fromHash();
 if (state.custom) setOwn(state.custom, false);
 recipeUI();
-loadWords(state.lang).then(() => { if (pendingWords) applyWords(); render(); own(); });
+loadWords(state.lang).then(() => {
+  if (pendingWords) applyWords();
+  render(); own();
+  if (jumpTo && document.getElementById(jumpTo)) document.getElementById(jumpTo).scrollIntoView();
+});
 </script>
 </body>
 </html>
