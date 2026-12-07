@@ -13,6 +13,10 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - `ui.js`: keyboard tabs, dialogs opened with `data-open`, and tooltips that Escape dismisses, with no dependencies. `export.py` ships it beside `ui.css`.
 - Inputs, selects and switches have edges in `--text-3`, at 3:1 or more against the surface in every colour, so they can be found without colour (WCAG 1.4.11).
 - The demo page (`demo.html`) and the playground show every component, with a right-to-left switch on the demo.
+- The playground is three pages. The first keeps what most people come for: pick a colour, see a scene, export it, try your own colour and download. The design system (ramp, tokens, type, space and words, the interface kit, contrast) and the library (scenes, more, scripts) have pages of their own, and the colour, scene and words go with you between them. The banner of twelve lanterns is gone.
+- A reference for every component on the design system page and in `references/themes.md`: its classes, the rule for using it and its markup, live and ready to copy, from one source (`ui/components.html`).
+- `build/ui_check.py` runs axe-core on the three pages and the demo in four colours, dark and light; checks that selection, switches, progress and focus stay visible in Windows contrast themes; and compares every component with a screenshot. CI runs it. It found and fixed: ramp labels under 4.5:1 on the middle steps of Gold and White, token and library buttons whose spoken names did not start with their words, the loading skeleton's label, repeated landmark names in the demo, and a command box the keyboard could not scroll.
+- `ui.css` adds `.sr-only` for words meant only for screen readers.
 - 48 interface icons of Lantern's own (`icons.svg`): navigation, actions, status, media, files and the lantern itself, on a 24 px grid with 1.5 px rounded strokes in `currentColor`. Icons that point a way turn round on right-to-left pages, status icons differ in shape as well as colour, and the playground copies any icon as an SVG file.
 
 ## 1.4.0

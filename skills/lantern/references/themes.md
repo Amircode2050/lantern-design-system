@@ -90,30 +90,234 @@ Writes five files:
 ## UI layer
 `ui/ui.css` holds type classes (`.t-title-lg`, `.t-subtitle`, `.t-answer`, `.t-lead`, `.t-body`, `.t-credit`, `.t-data`), layout helpers (`.stack`, `.row`, `.grid`) and the components below. Every value is a token, so the file is the same in every colour. Controls come in two sizes: the default, and `.size-sm` on the control or any element around it. Directions are logical, so every component works right to left (`dir="rtl"`). Under reduced motion every transition is cut to 1 ms and loops stop; in forced colours (Windows contrast themes) selection, switches and progress stay visible. `ui/ui.js` adds the behaviour that CSS cannot: tab keys, opening dialogs and dismissing tooltips.
 
-| Component | Classes | Rule |
-|---|---|---|
-| Button | `.btn`, `.btn-primary`, `.btn-ghost` | One primary per view. Primary uses the core colour. The accent is never a button colour. |
-| Card | `.card` | Surface, hairline border, radius 12. |
-| Field | `.field`, `.input`, `.hint`, `.error` | Label above, hint or error below. Errors say what to do. |
-| Table | `.table`, `.num` | Numbers in mono, right-aligned. |
-| Tag | `.tag`, `.tag-accent`, `.tag-ok`, `.tag-err` | Status always carries a word; the error dot is square so it does not rest on colour. |
-| Callout | `.callout` | The one block the accent may mark. One per view. |
-| Stat | `.stat` | Label, mono value, optional accent unit, delta in words. |
-| Slide | `.slide`, `.slide-foot` | A 16:9 frame with the system's radial ground, for decks built in HTML. |
-| Select, text area | `select.input`, `textarea.input` | The field rules apply. Control edges use `--text-3`, which keeps 3:1 against the surface. |
-| Checkbox, radio | `.check` on the label, `.choices` on the group (a `fieldset` with a `legend` for radios) | The browser's own controls in the action colour. |
-| Switch | `.switch` on the label, `<input type="checkbox" role="switch">` | For settings that take effect at once; a checkbox for anything submitted with a form. |
-| Tabs | `.tabs` with `role="tablist"`, `role="tab"` buttons with `aria-controls`, `.tabpanel` | The selected tab is underlined in the action colour. With ui.js the arrow keys, Home and End move between tabs. Links with `aria-current="page"` work too, for tabs that change the page. |
-| Nav bar | `.navbar`, `.brand`, a `ul` of links, `.navbar-sticky` | The current page carries `aria-current="page"`. |
-| Breadcrumbs | `nav.crumbs > ol` | The last item is the current page, `aria-current="page"`. |
-| Pagination | `nav.pager > ul` | The current page is outlined, not filled, so the view keeps one primary. Write Previous and Next as words. |
-| Alert | `.alert`, `.alert-ok`, `.alert-warn`, `.alert-err` | A word first (Saved. Watch. At risk.), then what to do. Add `role="alert"` only to one that appears after an action and needs attention now. |
-| Toast | `.toasts` region (`role="status"`), `.toast` | Floats at the bottom corner over `--surface-overlay` with `--shadow-3`. One short sentence and at most one action. |
-| Tooltip | `.tip` around the trigger, `.tooltip` with `role="tooltip"`, linked by `aria-describedby` | Shows on hover and keyboard focus; stays while the pointer is over it; Escape hides it. Never the only place for something needed. |
-| Dialog | `<dialog class="modal">`, opened with `showModal()` or `data-open="id"`; `data-close` inside | Over `--scrim`, with `--shadow-4`. A title that asks the question, and the safe action first. |
-| Progress | `<progress class="progress">` | With a value it shows how far; without one, work of unknown length. Label it. |
-| Empty state | `.empty` | What is missing, why, and one thing to do. |
-| Skeleton | `.skeleton` | Blocks in the shape of what is loading, on a container with `aria-busy="true"`. |
+Each component below: its classes, the rule for using it, and the smallest markup that shows it. The same reference is on the playground's design system page.
+
+### Button
+`.btn`, `.btn-primary`, `.btn-ghost`, `.btn-icon`. One primary per view, in the core colour; the accent is never a button colour. Secondary actions are plain, quiet ones ghost. Label with a verb and what it acts on. An icon-only button needs an `aria-label`.
+
+```html
+<div class="row">
+  <button class="btn btn-primary" type="button">Save the shift</button>
+  <button class="btn" type="button">Compare</button>
+  <button class="btn btn-ghost" type="button">Read the note</button>
+  <button class="btn btn-icon" type="button" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="btn" type="button" disabled>Not now</button>
+</div>
+```
+
+### Sizes
+`.size-sm`. Every control comes in two sizes: the default (40 px high) and small (32 px). Put `.size-sm` on a control or on anything around it. Keep 40 px for touch screens.
+
+```html
+<div class="row size-sm">
+  <button class="btn btn-primary" type="button">Save</button>
+  <button class="btn" type="button">Cancel</button>
+  <input class="input" placeholder="Station name" aria-label="Station name">
+</div>
+```
+
+### Card
+`.card`. A surface with a hairline border and a 12 px radius. One idea per card; the title says what it is.
+
+```html
+<div class="card stack">
+  <h3 class="t-label-title">The assembly hall</h3>
+  <p class="t-body">Cars move down the line and are checked at every station.</p>
+</div>
+```
+
+### Field
+`.field`, `.input`, `.hint`, `.error`. The label above, the hint or error below, joined to the input with `aria-describedby`. An error says what to do, and the input carries `aria-invalid="true"`. Control edges use `--text-3`, at 3:1 or more against the surface.
+
+```html
+<label class="field">Cars per hour
+  <input class="input" value="120" aria-invalid="true" aria-describedby="doc-err">
+  <span class="error" id="doc-err">That is above the line's capacity. Enter 95 or fewer.</span>
+</label>
+```
+
+### Select
+`select.input`. The browser's own list, with Lantern's edge and arrow. For more than seven choices, or choices people type, use a field with suggestions instead.
+
+```html
+<label class="field">Shift
+  <select class="input"><option>Day</option><option>Night</option><option>Weekend</option></select>
+</label>
+```
+
+### Text area
+`textarea.input`. For more than one line. It grows downwards only; say in the hint how long an answer can be.
+
+```html
+<label class="field">Note for the next shift
+  <textarea class="input" rows="3"></textarea>
+  <span class="hint">Two or three sentences.</span>
+</label>
+```
+
+### Checkbox and radio
+`.check`, `.choices`. The browser's own controls in the action colour, each inside its label so the words are part of the target. Radios sit in a `fieldset` with a `legend`.
+
+```html
+<fieldset class="choices"><legend>Report by</legend>
+  <label class="check"><input type="radio" name="doc-by" checked> Station</label>
+  <label class="check"><input type="radio" name="doc-by"> Hour</label>
+</fieldset>
+<label class="check"><input type="checkbox" checked> Send me the night report</label>
+```
+
+### Switch
+`.switch`. For a setting that takes effect at once. A checkbox with `role="switch"` inside its label; on fills with the action colour. Anything sent with a form is a checkbox instead.
+
+```html
+<label class="switch"><input type="checkbox" role="switch" checked> Battery reserve</label>
+```
+
+### Tabs
+`.tabs`, `.tabpanel`. Views of one thing, side by side. The selected tab is underlined in the action colour. With ui.js the arrow keys, Home and End move between tabs (mirrored right to left). Tabs that change the page are links with `aria-current="page"`.
+
+```html
+<div class="tabs" role="tablist" aria-label="Shifts">
+  <button role="tab" type="button" id="doc-tab-1" aria-selected="true" aria-controls="doc-panel-1">Day</button>
+  <button role="tab" type="button" id="doc-tab-2" aria-selected="false" aria-controls="doc-panel-2" tabindex="-1">Night</button>
+</div>
+<div class="tabpanel" role="tabpanel" id="doc-panel-1" aria-labelledby="doc-tab-1" tabindex="0"><p class="t-body">Six to two.</p></div>
+<div class="tabpanel" role="tabpanel" id="doc-panel-2" aria-labelledby="doc-tab-2" tabindex="0" hidden><p class="t-body">Ten to six.</p></div>
+```
+
+### Nav bar
+`.navbar`, `.brand`, `.navbar-sticky`. A name and up to six links; the current page carries `aria-current="page"`. Add `.navbar-sticky` to keep it on top while the page scrolls.
+
+```html
+<nav class="navbar" aria-label="Plant">
+  <a class="brand" href="#">North plant</a>
+  <ul><li><a href="#" aria-current="page">Overview</a></li><li><a href="#">Stations</a></li><li><a href="#">Reports</a></li></ul>
+</nav>
+```
+
+### Breadcrumbs
+`.crumbs`. Where this page sits, from the top. The last item is the page itself, with `aria-current="page"` and no link.
+
+```html
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Plants</a></li><li><a href="#">North plant</a></li><li><span aria-current="page">Line 2</span></li></ol></nav>
+```
+
+### Pagination
+`.pager`. The current page is outlined, not filled, so the view keeps its one primary. Write Previous and Next as words; their chevrons turn round right to left.
+
+```html
+<nav class="pager" aria-label="Pages"><ul>
+  <li><a href="#"><svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-left"/></svg>Previous</a></li>
+  <li><a href="#">1</a></li><li><a href="#" aria-current="page">2</a></li><li><a href="#">3</a></li>
+  <li><a href="#">Next<svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+</ul></nav>
+```
+
+### Alert
+`.alert`, `.alert-ok`, `.alert-warn`, `.alert-err`. A word first (Saved. Watch. At risk.), then what to do. The edge carries the status colour, so the word and the colour say it twice. Add `role="alert"` only to one that appears after an action and needs attention now.
+
+```html
+<div class="alert alert-warn"><strong>Watch.</strong>The paint shop is 6% behind plan.</div>
+```
+
+### Toast
+`.toasts`, `.toast`. A short confirmation that floats at the bottom corner and leaves by itself. One sentence and at most one action, never the only way to undo. Put the region (`.toasts`) in the page once, with `role="status"`.
+
+```html
+<div class="toast"><span>Report sent to the night shift.</span><button class="btn btn-ghost size-sm" type="button">Undo</button></div>
+```
+
+### Tooltip
+`.tip`, `.tooltip`. A few words on what a control does, joined with `aria-describedby`. It shows on hover and keyboard focus, stays while the pointer is over it, and Escape hides it. Never the only place for something people need.
+
+```html
+<span class="tip">
+  <button class="btn btn-icon" type="button" aria-label="Share" aria-describedby="doc-tip"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <span class="tooltip" role="tooltip" id="doc-tip">This week's share of all parts made</span>
+</span>
+```
+
+### Dialog
+`.modal`. A native `dialog`, opened with `showModal()` or a button with `data-open`. A title that asks the question, the safe action first, and the primary last. Escape closes it.
+
+```html
+<button class="btn" type="button" data-open="doc-modal">End the shift</button>
+<dialog class="modal" id="doc-modal" aria-labelledby="doc-modal-h">
+  <h3 class="t-label-title" id="doc-modal-h">End the day shift?</h3>
+  <p class="t-body">Today's figures are locked.</p>
+  <div class="row"><button class="btn" type="button" data-close>Keep working</button><button class="btn btn-primary" type="button" data-close>End the shift</button></div>
+</dialog>
+```
+
+### Progress
+`.progress`. A native `progress` inside a label. With a value it shows how far; without one, work of unknown length (still under reduced motion). Say the number in words beside it.
+
+```html
+<label class="field">Cars finished today<progress class="progress" max="100" value="64">64 of 100</progress><span class="hint">64 of 100</span></label>
+```
+
+### Empty state
+`.empty`. What is missing, why, and the one thing to do about it.
+
+```html
+<div class="empty"><h3 class="t-label-title">No reports yet</h3><p class="t-body">Reports appear here after the first full shift.</p><button class="btn" type="button">Plan a shift</button></div>
+```
+
+### Skeleton
+`.skeleton`. Blocks in the shape of what is loading, inside a container with `aria-busy="true"` and words for screen readers (`.sr-only`). The shimmer stops under reduced motion.
+
+```html
+<div class="stack" aria-busy="true"><span class="sr-only">Loading the stations</span><span class="skeleton" style="width: 55%; height: 24px"></span><span class="skeleton"></span><span class="skeleton" style="width: 80%"></span></div>
+```
+
+### Table
+`.table`, `.num`. Numbers in mono and aligned to the end, so digits line up. A wide table scrolls inside its card on a phone.
+
+```html
+<div class="card"><table class="table">
+  <thead><tr><th>Room</th><th class="num">Parts</th></tr></thead>
+  <tbody><tr><td>Assembly hall</td><td class="num">41 200</td></tr><tr><td>Workshop</td><td class="num">1 800</td></tr></tbody>
+</table></div>
+```
+
+### Tag
+`.tag`, `.tag-accent`, `.tag-ok`, `.tag-err`. Status always carries a word, never colour alone; the error dot is square so it does not rest on colour either.
+
+```html
+<div class="row"><span class="tag tag-ok">on plan</span><span class="tag">in review</span><span class="tag tag-err">at risk</span></div>
+```
+
+### Callout
+`.callout`. The one block the accent may mark. One per view.
+
+```html
+<aside class="callout"><strong>Every room feeds the next.</strong>When one hall slows down, the batteries keep the others running.</aside>
+```
+
+### Stat
+`.stat`. A label, a mono value, an optional accent unit and the change in words.
+
+```html
+<div class="stat"><div class="label">Battery reserve</div><div class="value">9.5 <em>h</em></div><div class="delta">down 1.2 hours</div></div>
+```
+
+### Slide
+`.slide`, `.slide-foot`. A 16:9 frame with the system's radial ground, for decks built in HTML.
+
+```html
+<section class="slide">
+  <h2 class="t-title-lg">How does a factory run?</h2>
+  <p class="t-subtitle">A night shift, room by room</p>
+  <div class="slide-foot"><span>Section 2</span><span>14</span></div>
+</section>
+```
+
+### Icon
+`.icon`, `.icon-dir`. 48 icons in `icons.svg`, in the text's colour and size. Beside words an icon is decoration (`aria-hidden="true"`). Icons that point a way take `.icon-dir` and turn round right to left.
+
+```html
+<p class="row"><svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>Saved <svg class="icon icon-dir" aria-hidden="true"><use href="#i-arrow-right"/></svg>Next</p>
+```
 
 ## Icons
 `ui/icons.svg` holds 48 icons drawn for Lantern: a 24 px grid, 1.5 px strokes with round ends and joins, drawn inside 3 to 21, in `currentColor`, so they take the colour of the text around them and change with the theme.

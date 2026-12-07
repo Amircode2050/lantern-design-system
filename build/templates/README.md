@@ -84,7 +84,7 @@ Lantern is free and open source. If it saves you a deck or two, a star on GitHub
 
 ## Try it in your browser
 
-The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/)** shows the whole system without installing anything. Pick a colour and the entire page, its scenes, its shade ramp and its buttons take it on.
+The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/)** shows the whole system without installing anything. Pick a colour and the entire page, its scenes, its shade ramp and its buttons take it on. It has three pages: the playground itself, the [design system](https://amircode2050.github.io/lantern-design-system/system.html) and the [library](https://amircode2050.github.io/lantern-design-system/library.html); the colour you pick goes with you between them.
 
 <p align="center">
   <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-dark.jpg" alt="The playground in Blue, dark" width="49%"></a>
@@ -93,17 +93,22 @@ The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/
 
 | On the page | What you can do |
 |---|---|
+| **Playground** | |
 | Pick a colour | Switch between the twelve colours and their shades, dark or light, the seven type sets, and English, Spanish or Persian. |
 | Every scene | Open any of the {{scene_count}} scenes on the stage, hide or change its words, and download it as a slide (PNG at 1920 or 3840 wide, or SVG), the drawing alone, or a square, portrait or story post. |
-| Make it with the scripts | Copy the commands that make the view on screen with the Python tools, the animated loop included. |
+| Your colour | Try any brand colour, choose how its light is made, and copy the command that builds a theme from it. |
+| Take it with you | Download the skill, every colour at once, the slide templates in dark, light and Persian, `tokens.css` for the view on screen, `tokens.json`, `tailwind.theme.js` and `ui.css`. |
+| **Design system** | |
 | The shade ramp | Rebuild the page around any of the eleven steps, 50 to 950. |
 | Tokens | See every CSS variable with its value, and copy any of them. |
 | Type, space and words | See the type scale, spacing and radius at real size, and the limits and words to avoid for text on a slide. |
 | The interface kit | See every `ui.css` component and the 48 icons in that colour; click an icon to copy it as SVG. |
+| Every component | Each component alone, with its classes, the rule for using it and its markup to copy. |
 | Contrast check | See the WCAG ratios of the colours on screen, for the interface and for the scenes. |
-| Your colour | Try any brand colour, choose how its light is made, and copy the command that builds a theme from it. |
-| The scene library | Search all {{scene_count}} scenes in the colour and language you picked. |
-| Take it with you | Download the skill, every colour at once, the slide templates in dark, light and Persian, `tokens.css` for the view on screen, `tokens.json`, `tailwind.theme.js` and `ui.css`. |
+| **Library** | |
+| The scene library | Search all {{scene_count}} scenes in the colour and language you picked, and open any of them on the playground. |
+| What else Lantern makes | Portraits, break slides, the component sheet and loops, each with the command that makes it. |
+| Make it with the scripts | Copy the commands that make the scene and colour you picked with the Python tools, the animated loop included. |
 
 The page sends nothing anywhere. A copied link opens the view that was on screen, with any words you changed; reloading the page starts again from Blue.
 

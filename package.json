@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Test tools only: axe-core checks the playground and the interface kit for accessibility. Nothing here ships in the skills.",
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

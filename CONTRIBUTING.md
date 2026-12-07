@@ -23,7 +23,7 @@ Everything in `skills/` and `.claude-plugin/` is generated. Edit the source, the
 | Drawing, rendering, export | `src/scripts/` |
 | A colour | its recipe in `build/themes.py` (Blue and Purple are hand-tuned in `src/themes/`) |
 | Fonts, type scale, spacing | `src/system.json` and `src/assets/fonts/` |
-| UI components | `src/ui/` |
+| UI components | `src/ui/` (`ui.css`, `ui.js`, `icons.svg`; `components.html` is the reference each component is documented from) |
 | The scene library | `src/scripts/scenes.py` |
 | The playground | `build/templates/site.html`, then `python build/site.py` |
 | What the skills say | `build/templates/` |
@@ -57,6 +57,9 @@ Add a function to `src/scripts/scenes.py` with the `@scene(...)` decorator: a qu
 ```bash
 python -m unittest discover -s tests -v     # fast, no browser: colour maths, fonts, right-to-left, scenes, words
 python build/check.py                       # contrast, names, fonts, translations, engine copies
+python build/engine_check.py                # the playground draws what the Python tools draw
+python build/site_check.py                  # the three playground pages in a browser
+npm ci --ignore-scripts && python build/ui_check.py   # axe, Windows contrast themes, component screenshots
 claude plugin eval skills/lantern --runs 1 --trust-plugin --no-publish   # what the skill adds over plain Claude
 ```
 

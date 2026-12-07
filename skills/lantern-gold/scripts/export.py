@@ -243,6 +243,24 @@ def tokens_json(color, type_set, default):
     }
 
 
+def ui_components():
+    """The interface kit's reference (ui/components.html): name, classes, rule (HTML) and example markup of each."""
+    src = (ROOT / "ui" / "components.html").read_text(encoding="utf-8")
+    pat = r'<article data-name="([^"]+)" data-classes="([^"]+)">\s*<p>(.*?)</p>\s*<template>\n(.*?)\s*</template>\s*</article>'
+    return [
+        {"name": n, "classes": c, "rule": " ".join(r.split()), "html": h} for n, c, r, h in re.findall(pat, src, re.S)
+    ]
+
+
+def ui_components_md():
+    """The reference as Markdown, for references/themes.md: each component's classes, rule and markup."""
+    md = lambda s: re.sub(r"</?code>", "`", s).replace("&lt;", "<").replace("&gt;", ">")  # noqa: E731
+    return "\n\n".join(
+        f"### {c['name']}\n{', '.join(f'`{x}`' for x in c['classes'].split(', '))}. {md(c['rule'])}\n\n```html\n{c['html']}\n```"
+        for c in ui_components()
+    )
+
+
 def icon_names():
     """The icons in ui/icons.svg, in order, and which of them point a way (mirrored right to left)."""
     return re.findall(

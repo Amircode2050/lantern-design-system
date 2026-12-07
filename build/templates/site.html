@@ -144,6 +144,14 @@
   .scale-row .bar { height: 14px; background: var(--accent-fg); border-radius: 2px; }
   .scale-row .box { width: 72px; height: 72px; background: var(--surface-2); border: 2px solid var(--accent-fg); }
   .tablewrap { overflow-x: auto; }
+  .docs { display: grid; gap: 14px; }
+  .doc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); }
+  .doc-text { display: grid; gap: 8px; justify-items: start; }
+  .doc-text details { width: 100%; }
+  .doc-text summary { cursor: pointer; font-size: 14px; color: var(--text-2); padding: 6px 0; }
+  .doc-classes { margin: 0; font-size: 13px; color: var(--text-3); }
+  .doc-ex { display: grid; gap: 12px; padding: 20px; border-radius: var(--radius-2); background: var(--bg); min-width: 0; }
+  @media (max-width: 760px) { .doc { grid-template-columns: minmax(0, 1fr); } }
   .ui-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .own { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
   .own input[type="color"] { width: 100%; height: 96px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); padding: 4px; cursor: pointer; }
@@ -218,7 +226,7 @@
   <div class="page-head" data-on="system">
     <h1>Design system</h1>
     <p class="lead">What every Lantern colour is made of, in the colour you pick: its ramp, its tokens, type, space and words, the interface kit with its icons, and the contrast it keeps.</p>
-    <nav class="row" aria-label="On this page"><a href="#ramp-s">Ramp</a><a href="#tokens">Tokens</a><a href="#foundations">Type, space and words</a><a href="#ui">Interface kit</a><a href="#checks-s">Contrast</a></nav>
+    <nav class="row" aria-label="On this page"><a href="#ramp-s">Ramp</a><a href="#tokens">Tokens</a><a href="#foundations">Type, space and words</a><a href="#ui">Interface kit</a><a href="#components">Components</a><a href="#checks-s">Contrast</a></nav>
   </div>
   <div class="page-head" data-on="library">
     <h1>Library</h1>
@@ -316,6 +324,11 @@
     <p class="sub">Every component in <code>ui.css</code>, in the colour on screen: a slide frame, a nav bar and breadcrumbs, stats, tabs, buttons in two sizes, a tooltip, fields with a hint and an error, a select, a text area, radios, checkboxes and switches, alerts, progress, a toast, a dialog, an empty state, a loading skeleton, a callout, a table and pagination. Try the tabs with the arrow keys and open the dialog. Below them are the 48 icons; click one to copy it as an SVG file. One primary button per view; the accent marks the one thing to look at; status always carries a word.</p>
     <div class="ui-demo" id="ui-demo">
 {{ui_demo}}
+    </div>
+    <h3 class="sub-h" id="components">Every component</h3>
+    <p class="sub">Each component alone: the classes it uses, the rule for using it, and the smallest markup that shows it, to copy into a page that loads tokens.css, ui.css and ui.js.</p>
+    <div class="docs" id="ui-docs">
+{{ui_docs}}
     </div>
   </section>
 
@@ -503,7 +516,7 @@ async function copy(text, msg = "Copied") {
   t.remove(); toast(ok ? msg : "This browser blocked copying. Select the text and copy it yourself.");
 }
 const announce = (msg) => { $("#announce").textContent = msg; };
-function ink(hex) { return E.contrast(hex, "#111111") > E.contrast(hex, "#ffffff") ? "#111111" : "#ffffff"; }
+function ink(hex) { return E.contrast(hex, "#000000") > E.contrast(hex, "#ffffff") ? "#000000" : "#ffffff"; }
 
 // ---------- the theme on screen ----------
 const col = () => DATA.colors[state.color];
@@ -649,7 +662,7 @@ const ROLES = { bg: "Page background", surface: "Cards and panels", "surface-2":
   scrim: "Behind a dialog", "state-hover": "Hover layer on any surface", "state-press": "Pressed layer on any surface",
   "shadow-1": "Cards and raised buttons", "shadow-2": "Menus and popovers", "shadow-3": "Toasts and floating panels", "shadow-4": "Dialogs" };
 function tokenTiles(el, entries) {
-  el.innerHTML = entries.map(([k, v, role]) => `<button class="tok" type="button" data-var="${k}" aria-label="Copy var(--${k}), ${v}"><i style="${k.startsWith("shadow-") ? `background:var(--surface);box-shadow:${v}` : `background:${v}`}"></i><code>--${k}</code><small>${v}${role ? " · " + role : ""}</small></button>`).join("");
+  el.innerHTML = entries.map(([k, v, role]) => `<button class="tok" type="button" data-var="${k}"><span class="sr-only">Copy </span><i style="${k.startsWith("shadow-") ? `background:var(--surface);box-shadow:${v}` : `background:${v}`}"></i><code>--${k}</code><small>${v}${role ? " · " + role : ""}</small></button>`).join("");
 }
 
 // ---------- contrast ----------
@@ -796,8 +809,7 @@ function captions() {
   $$("#lib > button").forEach((b) => {
     const w = wordsFor(b.dataset.s), cap = b.querySelector(".cap");
     cap.dir = dirOf(w); cap.lang = state.lang;
-    cap.innerHTML = `<b>${E.esc(w.title.join(" "))}</b>${E.esc(w.answer)}<br><code>${b.dataset.s}</code>`;
-    b.setAttribute("aria-label", `${w.title.join(" ")} Open it on the stage.`);
+    cap.innerHTML = `<b>${E.esc(w.title.join(" "))}</b>${E.esc(w.answer)}<br><code>${b.dataset.s}</code><span class="sr-only">, open it on the stage</span>`;
   });
   find();
 }
@@ -934,7 +946,7 @@ const GALLERY = [
 ];
 function gallery() {
   $("#gallery").innerHTML = GALLERY.map(([f, w, h, alt, title, cmd], i) => `<figure><img src="images/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`
-    + `<figcaption><b>${title}</b><pre id="g-${i}">${cmd}</pre><span class="row"><button class="btn btn-ghost" type="button" data-copy="g-${i}">Copy command</button></span></figcaption></figure>`).join("");
+    + `<figcaption><b>${title}</b><pre id="g-${i}" tabindex="0">${cmd}</pre><span class="row"><button class="btn btn-ghost" type="button" data-copy="g-${i}">Copy command</button></span></figcaption></figure>`).join("");
 }
 
 // ---------- export: the scene on the stage, in the colours and words on screen ----------
@@ -1069,7 +1081,7 @@ $("#export").onclick = async () => {
 $("#copy-alt").onclick = () => copy(wordsFor(state.scene).alt, "Alt text copied");
 $("#share").onclick = () => copy(link(), "Link copied");
 $("#tokens-dl").onclick = () => { const n = save(new Blob([tokensCss()], { type: "text/css" }), "tokens.css"); toast(`Saved ${n}`); };
-$("#ui-demo").addEventListener("click", (e) => {
+$("#ui").addEventListener("click", (e) => {
   if (e.target.closest('a[href="#"]')) e.preventDefault();  // the kit's sample links keep the view
   const cell = e.target.closest("[data-icon]");  // an icon copies as a standalone SVG file
   if (cell) copy(document.getElementById("i-" + cell.dataset.icon).outerHTML.replace(/^<symbol id="[^"]+"( data-mirror="")?/, '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"').replace(/<\/symbol>$/, "</svg>"), `Copied the ${cell.dataset.icon} icon as SVG`);

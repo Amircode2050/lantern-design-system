@@ -27,6 +27,7 @@ SRC, TEMPLATES, SKILLS, DIST = REPO / "src", REPO / "build" / "templates", REPO 
 VERSION = "1.4.0"
 BRAND = "lantern"
 sys.path.insert(0, str(SRC / "scripts"))
+from export import ui_components_md  # noqa: E402
 from new_theme import NAMES as GENERIC  # noqa: E402
 
 FONT_MANIFEST = json.loads((SRC / "assets" / "fonts" / "manifest.json").read_text(encoding="utf-8"))
@@ -397,7 +398,10 @@ def write_skill(color, themes, ref, master_desc, single_desc):
         .read_text(encoding="utf-8")
         .replace("none on titles of labels or on buttons", "none on titles, labels or buttons"),
     )
-    write(sk / "references" / "themes.md", (TEMPLATES / "themes.md").read_text(encoding="utf-8"))
+    write(
+        sk / "references" / "themes.md",
+        (TEMPLATES / "themes.md").read_text(encoding="utf-8").replace("{ui_components}", ui_components_md()),
+    )
     plugin_files(sk, color, v)
     if color is None:  # the evaluation suite travels with the master skill (claude plugin eval skills/lantern)
         shutil.copytree(REPO / "evals", sk / "evals", ignore=shutil.ignore_patterns("results"))

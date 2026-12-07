@@ -10,6 +10,7 @@ it needs no build step or server code and links to release downloads for the ski
 
 import argparse
 import hashlib
+from html import escape
 import json
 import re
 import shutil
@@ -23,6 +24,7 @@ sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
 from export import (  # noqa: E402
+    ui_components,
     icon_grid,
     icon_sprite,
     reduced_motion_css,
@@ -303,6 +305,23 @@ def ui_demo():
     return re.sub(r"\s*<header.*?</header>", "", body, count=1, flags=re.S).strip().replace("{ICON_GRID}", icon_grid())
 
 
+def ui_docs():
+    """The interface kit's reference (src/ui/components.html) for the design system page: each component live, with
+    its rule and its markup to copy."""
+    out = []
+    for i, c in enumerate(ui_components()):
+        slug = re.sub(r"[^a-z]+", "-", c["name"].lower()).strip("-")
+        classes = ", ".join(f"<code>{x}</code>" for x in c["classes"].split(", "))
+        out.append(
+            f'<article class="doc" id="c-{slug}"><div class="doc-text"><h3 class="t-label-title">{c["name"]}</h3>'
+            f'<p class="doc-classes">{classes}</p><p class="t-body">{c["rule"]}</p>'
+            f'<details><summary>Show the HTML</summary><pre id="c-html-{i}">{escape(c["html"])}</pre></details>'
+            f'<button class="btn btn-ghost size-sm" type="button" data-copy="c-html-{i}">Copy HTML</button></div>'
+            f'<div class="doc-ex">{c["html"]}</div></article>'
+        )
+    return "\n".join(out)
+
+
 # the effects a social card's ground needs (kit.std_defs and background); its colours come from the theme's CSS
 CARD_FX = (
     "VIGN_MAX",
@@ -396,6 +415,7 @@ def page(langs):
         ("version", VERSION),
         ("scene_count", str(len(scenes.SCENES))),
         ("ui_demo", ui_demo()),
+        ("ui_docs", ui_docs()),
     ):
         html = html.replace("{{" + k + "}}", v)
     # one template, three pages: each shows its own sections (data-on) and shares the script and the view on screen

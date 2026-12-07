@@ -27,3 +27,6 @@ desktop.ini
 
 # Tool caches
 .ruff_cache/
+
+# Test tools (npm ci)
+node_modules/
