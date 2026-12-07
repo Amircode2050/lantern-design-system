@@ -54,8 +54,9 @@ for (const k of D.themes) {
     for (const part of ["colors", "fx"]) for (const [key, val] of Object.entries(k[part][v])) {
       n++; if (JSON.stringify(t.variants[v][part][key]).toLowerCase() !== JSON.stringify(val).toLowerCase()) say(part, k.c, k.core, v, key);
     }
-    const css = E.variantCss(t.variants[v].colors, v === "light", D.names);
-    for (const m of k.css[v].matchAll(/--([a-z0-9-]+): (#[0-9a-f]{6});/g)) { n++; if (css[m[1]] !== m[2]) say("css", k.c, k.core, v, m[1]); }
+    const css = E.variantCss(t.variants[v].colors, v === "light", D.names, D.S);
+    for (const m of k.css[v].matchAll(/--([a-z0-9-]+): ([^;]+);/g)) { n++; if (css[m[1]] !== m[2]) say("css", k.c, k.core, v, m[1], css[m[1]], m[2]); }
+    n++; if (Object.keys(css).length !== [...k.css[v].matchAll(/--([a-z0-9-]+): /g)].length) say("css count", k.c, v);
   }
 }
 const words = {}, docsOf = {};
@@ -90,7 +91,8 @@ process.exit(bad ? 1 : 0);
 
 
 def fixture():
-    out = {"ref": {"core": new_theme.REF["core"], "variants": new_theme.REF["variants"]}, "names": new_theme.NAMES}
+    out = {"ref": {"core": new_theme.REF["core"], "variants": new_theme.REF["variants"]}, "names": new_theme.NAMES,
+           "S": {"elevation": SYS["elevation"], "opacity": SYS["opacity"]}}  # fmt: skip
     out["themes"] = []
     for c in colors():
         t = load_theme(c)

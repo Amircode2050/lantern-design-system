@@ -114,7 +114,7 @@ const LanternEngine = (() => {
   }
 
   // export.variant_css(): the CSS custom properties the page and ui.css read
-  function variantCss(c, light, NAMES) {
+  function variantCss(c, light, NAMES, S) {
     const surface = light ? c.G600 : c.G900;
     let fill = c.CORE_FILL, onFill = c.ON_CORE;
     if (contrast(fill, surface) < 3) { fill = c.T1; onFill = surface; }
@@ -125,6 +125,16 @@ const LanternEngine = (() => {
       "primary-hover": hexmix(fill, light || onFill === "#ffffff" ? c.INK : "#ffffff", 0.14), "accent-fg": c.W300,
       "on-accent": contrast("#ffffff", c.W300) > contrast(c.INK, c.W300) ? "#ffffff" : c.INK, link: c.L100, info: c.L100,
       support: c.B200, ring: c.L200 });
+    // export.shadows() and the overlay tokens: S is system.json's elevation and opacity
+    const alpha = (hex, a) => hex + pyRound(a * 255).toString(16).padStart(2, "0"), px = (n) => n === 0 ? "0" : n + "px";
+    const vk = light ? "light" : "dark";
+    Object.assign(v, { "surface-overlay": light ? c.G600 : c.G800, scrim: alpha(light ? c.INK : c.VIGN, S.opacity.scrim[vk]),
+      "state-hover": alpha(c.T1, S.opacity.hover), "state-press": alpha(c.T1, S.opacity.press) });
+    S.elevation.layers[vk].forEach((level, i) => {
+      const parts = level.map(([x, y, b, sp, a]) => `${px(x)} ${px(y)} ${px(b)}${sp ? " " + px(sp) : ""} ${alpha(c.INK, a)}`);
+      if (!light) parts.unshift(`inset 0 1px 0 ${alpha(c.T1, S.elevation.highlight)}`);
+      v[`shadow-${i + 1}`] = parts.join(", ");
+    });
     return v;
   }
 

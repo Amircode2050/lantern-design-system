@@ -307,6 +307,8 @@
     <h3 class="sub-h">Spacing and radius</h3>
     <div class="scale-row" id="spacing"></div>
     <div class="scale-row" id="radius" style="margin-top: 18px"></div>
+    <h3 class="sub-h">Motion, layers and breakpoints</h3>
+    <div class="card tablewrap"><table class="table" id="motion-tokens"><caption class="sr-only">Durations, easings, layers and breakpoints</caption></table></div>
     <h3 class="sub-h">Words on a slide</h3>
     <div class="card tablewrap"><table class="table" id="voice-limits"><caption class="sr-only">Limits for each slot</caption></table></div>
     <h3 class="sub-h">Words to avoid</h3>
@@ -387,7 +389,7 @@
         <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten slides for PowerPoint, Keynote and Google Slides, with illustrated explainers, numbered parts and a chart you can edit. The Persian one is set right to left.</p>
           <div class="row"><a class="btn" id="deck-dark">Dark template</a><a class="btn" id="deck-light">Light template</a><a class="btn btn-ghost" id="deck-fa-dark">Persian, dark</a><a class="btn btn-ghost" id="deck-fa-light">Persian, light</a></div></div>
         <div class="card"><h3 class="t-label-title">Design tokens</h3><p class="t-body" id="tokens-note"></p>
-          <div class="row"><button class="btn" type="button" id="tokens-dl">tokens.css</button><a class="btn btn-ghost" href="site/tailwind.theme.js" download>tailwind.theme.js</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
+          <div class="row"><button class="btn" type="button" id="tokens-dl">tokens.css</button><a class="btn btn-ghost" id="tokens-json" download>tokens.json</a><a class="btn btn-ghost" href="site/tailwind.theme.js" download>tailwind.theme.js</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
       </div>
     </div>
   </section>
@@ -605,8 +607,8 @@ new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); O
 // ---------- tokens ----------
 let KEYS = null;  // the variable names export.variant_css() writes, in its order
 function varsFor(v) {
-  if (made) return E.variantCss(made.t.variants[v].colors, v === "light", DATA.names);
-  KEYS ||= Object.keys(E.variantCss(E.build(DATA.ref, DATA.ref.core).variants.dark.colors, false, DATA.names));
+  if (made) return E.variantCss(made.t.variants[v].colors, v === "light", DATA.names, DATA.S);
+  KEYS ||= Object.keys(E.variantCss(E.build(DATA.ref, DATA.ref.core).variants.dark.colors, false, DATA.names, DATA.S));
   const probe = document.createElement("i");
   probe.hidden = true;
   Object.assign(probe.dataset, { color: state.color, shade: shade().key, theme: v });
@@ -620,21 +622,20 @@ function varsFor(v) {
 function tokensCss() {
   const t = TY(), v = state.variant, o = v === "dark" ? "light" : "dark";
   const name = state.custom ? "Your colour" : col().name, core = made ? made.hex : shade().core;
-  const shared = [`--font-display: ${t.D};`, `--font-sans: ${t.S};`, `--font-mono: ${t.M};`, `--subtitle-style: ${t.I};`];
-  for (const [n, s] of Object.entries(DATA.scale)) shared.push(`--fs-${n}: ${s.size}px;`, `--lh-${n}: ${s.line}px;`);
-  DATA.spacing.forEach((x, i) => shared.push(`--space-${i + 1}: ${x}px;`));
-  DATA.radius.forEach((x, i) => shared.push(`--radius-${i + 1}: ${x}px;`));
+  const shared = [`--font-display: ${t.D};`, `--font-sans: ${t.S};`, `--font-mono: ${t.M};`, `--subtitle-style: ${t.I};`, ...DATA.shared];
   const block = (x) => Object.entries(varsFor(x)).map(([k, val]) => `--${k}: ${val};`).join("\n  ");
-  return `/* ${name} theme, core ${core}. Variant: set data-theme="dark" or "light" on <html>. */\n:root {\n  ${shared.join("\n  ")}\n}\n`
+  return `/* ${name} theme, core ${core}. Variant: set data-theme="dark" or "light" on <html>. */\n:root {\n  ${shared.join("\n  ")}\n}\n${DATA.reduced}`
     + `:root, [data-theme="${v}"] {\n  color-scheme: ${v};\n  ${block(v)}\n}\n[data-theme="${o}"] {\n  color-scheme: ${o};\n  ${block(o)}\n}\n`;
 }
 const ROLES = { bg: "Page background", surface: "Cards and panels", "surface-2": "Raised areas and hover", border: "Lines and outlines",
   text: "Main text, 7:1", "text-2": "Secondary text, 4.5:1", "text-3": "Muted text and credits", primary: "Action fill, one per view",
   "on-primary": "Label on an action", "primary-hover": "Action on hover", "accent-fg": "The one thing to look at", "on-accent": "Text on the accent",
   link: "Links", info: "Information marks", support: "Water and weather only", ring: "Focus ring", ok: "Status: on plan, with a word",
-  warn: "Status: watch, with a word", err: "Status: at risk, with a word" };
+  warn: "Status: watch, with a word", err: "Status: at risk, with a word", "surface-overlay": "Menus, dialogs and toasts",
+  scrim: "Behind a dialog", "state-hover": "Hover layer on any surface", "state-press": "Pressed layer on any surface",
+  "shadow-1": "Cards and raised buttons", "shadow-2": "Menus and popovers", "shadow-3": "Toasts and floating panels", "shadow-4": "Dialogs" };
 function tokenTiles(el, entries) {
-  el.innerHTML = entries.map(([k, v, role]) => `<button class="tok" type="button" data-var="${k}" aria-label="Copy var(--${k}), ${v}"><i style="background:${v}"></i><code>--${k}</code><small>${v}${role ? " · " + role : ""}</small></button>`).join("");
+  el.innerHTML = entries.map(([k, v, role]) => `<button class="tok" type="button" data-var="${k}" aria-label="Copy var(--${k}), ${v}"><i style="${k.startsWith("shadow-") ? `background:var(--surface);box-shadow:${v}` : `background:${v}`}"></i><code>--${k}</code><small>${v}${role ? " · " + role : ""}</small></button>`).join("");
 }
 
 // ---------- contrast ----------
@@ -669,7 +670,7 @@ function render() {
   root.style.setProperty("--grain-s", DATA.grain[state.variant][1]);
   if (t) {
     root.dataset.color = "custom"; root.dataset.shade = "custom";
-    const v = E.variantCss(t.t.variants[state.variant].colors, state.variant === "light", DATA.names);
+    const v = E.variantCss(t.t.variants[state.variant].colors, state.variant === "light", DATA.names, DATA.S);
     for (const [k, val] of Object.entries(v)) root.style.setProperty("--" + k, val);
     root.style.colorScheme = state.variant;
   } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
@@ -748,9 +749,10 @@ function render() {
   $("#get-sub").textContent = state.custom
     ? `You are trying your own colour, so the skill and templates below are for the nearest installed one, ${kc.name}. tokens.css is made for your colour.`
     : `Everything below is for ${c.name}. Pick another colour above and the links change with it.`;
-  $("#tokens-note").textContent = `CSS variables for ${state.custom ? "your colour" : c.name + (c.shades.length > 1 ? " " + sh.name : "")}${made && !state.custom ? " at step " + DATA.steps[state.step] : ""} in both variants, ${state.variant} first, with the ${TY().label} type set. Set data-theme on the html element to switch.`;
+  $("#tokens-note").textContent = `CSS variables for ${state.custom ? "your colour" : c.name + (c.shades.length > 1 ? " " + sh.name : "")}${made && !state.custom ? " at step " + DATA.steps[state.step] : ""} in both variants, ${state.variant} first, with the ${TY().label} type set. Set data-theme on the html element to switch. tokens.json holds ${kc.name}'s own tokens in the W3C design tokens format, for Figma plugins and Style Dictionary.`;
   $("#cmd").textContent = `/plugin marketplace add ${DATA.owner}/lantern-design-system\n/plugin install ${slug}@lantern-design-system`;
   const rel = (f) => `${REPO}/releases/latest/download/${f}`;
+  $("#tokens-json").href = `site/tokens/${key}.json`;
   $("#zip").href = rel(`${slug}.zip`); $("#zip-all").href = rel("lantern-design-system.zip");
   $("#deck-dark").href = rel(`${slug}-dark.pptx`); $("#deck-light").href = rel(`${slug}-light.pptx`);
   $("#deck-fa-dark").href = rel(`${slug}-dark-fa.pptx`); $("#deck-fa-light").href = rel(`${slug}-light-fa.pptx`);
@@ -898,6 +900,12 @@ function staticFoundations() {
   $("#radius").innerHTML = DATA.radius.map((x, i) => `<figure><span class="box" style="border-radius:${x}px"></span><figcaption>--radius-${i + 1} · ${x}px</figcaption></figure>`).join("");
   const md = (s) => E.esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
   const table = (el, head, rows) => { el.insertAdjacentHTML("beforeend", `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody>`); };
+  const bz = (e) => `cubic-bezier(${e.curve.join(", ")})`, cap = (s) => s[0].toUpperCase() + s.slice(1);
+  table($("#motion-tokens"), ["Token", "Value", "Use"], [
+    ...Object.entries(DATA.motion.duration).map(([k, d]) => [`\`--duration-${k}\``, `${d.ms}ms`, cap(d.use)]),
+    ...Object.entries(DATA.motion.easing).map(([k, e]) => [`\`--ease-${k}\``, bz(e), cap(e.use)]),
+    ...Object.entries(DATA.layers).map(([k, n]) => [`\`--layer-${k}\``, String(n), ""]),
+    ...Object.entries(DATA.breakpoints).map(([k, n]) => [`\`--bp-${k}\``, `${n}px`, "Reference only: media queries take the number"])]);
   table($("#voice-limits"), ["Slot", "Pattern", "Limit", "Example"], DATA.voice.limits);
   table($("#voice-avoid"), ["Avoid", "Why", "Use"], DATA.voice.avoid);
 }

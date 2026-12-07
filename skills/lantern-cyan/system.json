@@ -238,6 +238,211 @@
   12,
   32
  ],
+ "motion": {
+  "duration": {
+   "fast": {
+    "ms": 120,
+    "use": "hover, focus and colour changes"
+   },
+   "base": {
+    "ms": 200,
+    "use": "small parts that change state: switches, checkboxes, tabs, tooltips"
+   },
+   "slow": {
+    "ms": 320,
+    "use": "things that enter: menus, toasts, dialogs"
+   },
+   "slower": {
+    "ms": 500,
+    "use": "large panels and drawers"
+   }
+  },
+  "easing": {
+   "standard": {
+    "curve": [
+     0.2,
+     0,
+     0,
+     1
+    ],
+    "use": "a move from one place or size to another"
+   },
+   "enter": {
+    "curve": [
+     0,
+     0,
+     0.2,
+     1
+    ],
+    "use": "something arriving: starts fast, settles"
+   },
+   "exit": {
+    "curve": [
+     0.4,
+     0,
+     1,
+     1
+    ],
+    "use": "something leaving: starts slow, speeds away"
+   }
+  },
+  "reduced": 1,
+  "note": "Exits take the next shorter duration than their entrance. With reduced motion every duration becomes 1 ms, so nothing moves but transition events still fire. Scene loops follow their own rules (seamless, 25 s) and stop for reduced motion."
+ },
+ "elevation": {
+  "use": [
+   "cards and raised buttons",
+   "menus, selects and popovers",
+   "toasts and floating panels",
+   "dialogs"
+  ],
+  "layers": {
+   "light": [
+    [
+     [
+      0,
+      1,
+      2,
+      0,
+      0.08
+     ]
+    ],
+    [
+     [
+      0,
+      2,
+      6,
+      0,
+      0.1
+     ],
+     [
+      0,
+      1,
+      2,
+      0,
+      0.06
+     ]
+    ],
+    [
+     [
+      0,
+      8,
+      24,
+      0,
+      0.12
+     ],
+     [
+      0,
+      2,
+      6,
+      0,
+      0.08
+     ]
+    ],
+    [
+     [
+      0,
+      16,
+      48,
+      0,
+      0.16
+     ],
+     [
+      0,
+      4,
+      12,
+      0,
+      0.1
+     ]
+    ]
+   ],
+   "dark": [
+    [
+     [
+      0,
+      1,
+      2,
+      0,
+      0.4
+     ]
+    ],
+    [
+     [
+      0,
+      2,
+      6,
+      0,
+      0.45
+     ],
+     [
+      0,
+      1,
+      2,
+      0,
+      0.3
+     ]
+    ],
+    [
+     [
+      0,
+      8,
+      24,
+      0,
+      0.5
+     ],
+     [
+      0,
+      2,
+      6,
+      0,
+      0.35
+     ]
+    ],
+    [
+     [
+      0,
+      16,
+      48,
+      0,
+      0.6
+     ],
+     [
+      0,
+      4,
+      12,
+      0,
+      0.4
+     ]
+    ]
+   ]
+  },
+  "highlight": 0.06,
+  "note": "Shadows are the theme's ink colour. On dark grounds a shadow barely shows, so each level also gets a faint top edge in the text colour, and anything floating sits on --surface-overlay, one step lighter than the page."
+ },
+ "layers": {
+  "base": 0,
+  "raised": 1,
+  "sticky": 100,
+  "overlay": 200,
+  "modal": 300,
+  "toast": 400,
+  "tooltip": 500
+ },
+ "breakpoints": {
+  "sm": 480,
+  "md": 768,
+  "lg": 1024,
+  "xl": 1280
+ },
+ "opacity": {
+  "disabled": 0.45,
+  "scrim": {
+   "dark": 0.72,
+   "light": 0.4
+  },
+  "hover": 0.06,
+  "press": 0.12
+ },
  "languages": {
   "rtl_scripts": [
    "arabic"

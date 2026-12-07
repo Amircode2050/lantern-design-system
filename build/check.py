@@ -43,23 +43,27 @@ def same_tree(a, b):
 
 
 def ui_contrast():
+    """The interface pairs of every colour and shade, both variants: actions, and text on cards and on anything
+    floating (menus, toasts, dialogs on --surface-overlay)."""
+    import new_theme
+
     out = []
     for color in colors():
-        css = export.tokens_css(color, "classic", "dark")
-        for variant in ("dark", "light"):
-            block = re.search(rf'\[data-theme="{variant}"\] \{{(.*?)\}}', css, re.S).group(1)
-            v = dict(re.findall(r"--([a-z0-9-]+): (#[0-9a-f]{6});", block))
-            rules = (
-                ("primary", "surface", 3),
-                ("on-primary", "primary", 4.5),
-                ("text", "surface", 7),
-                ("link", "surface", 4.5),
-            )
-            out += [
-                f"{color} {variant} UI: {a} on {b} = {contrast(v[a], v[b]):.2f}"
-                for a, b, need in rules
-                if contrast(v[a], v[b]) < need
-            ]
+        for shade, theme in new_theme.shade_themes(color):
+            for variant in ("dark", "light"):
+                css = export.variant_css(theme["variants"][variant]["colors"], variant == "light")
+                v = dict(re.findall(r"--([a-z0-9-]+): (#[0-9a-f]{6});", css))
+                rules = [("primary", "surface", 3), ("on-primary", "primary", 4.5), ("text", "surface", 7),
+                         ("link", "surface", 4.5)]  # fmt: skip
+                rules += [
+                    (t, "surface-overlay", need)
+                    for t, need in (("text", 7), ("text-2", 4.5), ("text-3", 4.5), ("link", 4.5))
+                ]
+                out += [
+                    f"{color} ({shade}) {variant} UI: {a} on {b} = {contrast(v[a], v[b]):.2f}"
+                    for a, b, need in rules
+                    if contrast(v[a], v[b]) < need
+                ]
     return out
 
 
