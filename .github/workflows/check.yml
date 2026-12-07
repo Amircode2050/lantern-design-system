@@ -50,7 +50,9 @@ jobs:
         run: |
           pip install "numpy>=1.24" "pillow>=12.3.0"
           python build/site.py --skip-render
-          git diff --exit-code -- docs/index.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/engine.js
+          git diff --exit-code -- docs/index.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/words docs/site/engine.js
+      - name: The playground draws what the Python tools draw
+        run: python build/engine_check.py
 
   render:
     runs-on: ubuntu-latest
@@ -86,3 +88,5 @@ jobs:
           python "$GITHUB_WORKSPACE/src/scripts/scenes.py" bank purple fa
           python "$GITHUB_WORKSPACE/src/scripts/scenes.py" bank teal light es
           python "$GITHUB_WORKSPACE/src/scripts/deck.py" purple --lang fa --out fa.pptx
+      - name: The playground works in a browser
+        run: python build/site_check.py

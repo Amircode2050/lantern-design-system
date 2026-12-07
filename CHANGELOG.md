@@ -14,7 +14,22 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - Pointing at a numbered part of a scene, or at its button below, dims the other labels and shows what that part does.
 - Export the scene on screen as PNG, SVG (fonts embedded), a 1080 x 1080 square or a 1080 x 1920 story, in the colours on screen. The story is laid out for a phone: the question on top, the drawing large with numbered markers, and its three parts written out below.
 - Links keep the colour, shade, ramp step, variant, type set and scene, so a copied link opens exactly what was on screen.
-- A contrast check shows the WCAG ratios of the colours on screen.
+- A contrast check shows the WCAG ratios of the colours on screen, for the interface and for the scene rules.
+- The playground in Spanish and Persian: the scenes, the stage and every export follow the language, right to left included.
+- Edit the words of any scene on the page, with leader lines laid out as the Python tools lay them, and a voice check against the writing rules.
+- More exports: a 3840 x 2160 slide for print, the drawing without words, a 1080 x 1350 portrait post, and the alt text to copy. SVG and PNG exports keep the scene's blend modes, so they match the screen.
+- New sections: the commands that make the view on screen, every token with its value, the type scale, spacing and radius, the voice limits, the whole interface kit, and what else Lantern makes (portraits, break slides, the component sheet, loops).
+- Your colour takes a recipe: how its light is made, its ground strength and the depth of the dark ground.
+- `tokens.css` from the playground follows the shade, ramp step, type set and variant on screen; `tailwind.theme.js`, `ui.css`, the Persian templates and the all-colours zip are on the page too.
+- Search the scene library.
+- Social posts from the playground are the same images `social.py` makes: a fresh star field drawn for the post's size, byte for byte the same SVG.
+- Words typed on the page wrap exactly as Python's `textwrap` wraps them, and a copied link carries them, along with the light chosen for your own colour.
+- The contrast check now covers every shade, not only each colour's own core. Cyan's Aqua shade failed it in the dark variant (white titles on its lightest ground reached 6.98:1, under 7:1); a theme's dark grounds are now darkened as far as white titles need, which changes Aqua's ground-600 from #016276 to #056174 and nothing else.
+- `ui.css`: a table scrolls inside its card instead of widening the page on a phone.
+- The playground's files carry a version in their address, so after an update no browser mixes old and new files.
+- Fixed: links to the page's sections reloaded the page and reset the colour; seven scenes (AI agent, chatbot, knowledge base, research lab, retail store, school, search engine) drew some shapes without a colour; leader lines ignored the chosen type set; the square export letterboxed the slide; reduced motion did not stop the pulse on a numbered part.
+- Accessibility: a skip link and main landmark, labelled controls, announcements that no longer repeat on hover, 13 px as the smallest text on a phone, and a message when copying is blocked.
+- `build/engine_check.py` compares the page's drawing with the Python tools byte for byte in every scene and language, and `build/site_check.py` uses the page in a browser; both run in CI.
 
 ## 1.3.0
 

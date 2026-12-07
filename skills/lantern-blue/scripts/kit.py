@@ -964,28 +964,31 @@ def contrast(a, b):
 
 def check_tokens(only=None):
     """WCAG contrast of every text and flow colour on the grounds it is allowed on, for every installed colour
-    (or just `only`) in both variants. Returns the list of failures."""
+    (or just `only`) and each of its shade options, in both variants. Returns the list of failures."""
+    import new_theme  # builds the shade options; imported here because it imports kit
+
     bad = []
     for color in [only] if only else colors():
-        for name, v in load_theme(color)["variants"].items():
-            c = v["colors"]
-            g = [c[k] for k in ("G600", "G700", "G800", "G900", "G950")]
-            rules = [
-                ("T1", g, 7),
-                ("T2", g, 4.5),
-                ("T3", g if name == "light" else g[1:], 4.5),
-                ("W300", g, 4.5),
-                ("ROSE3", g, 4.5),
-                ("L100", g, 3),
-                ("B200", g, 3),
-                ("ON_CORE", [c.get("CORE_FILL", c["CORE"])], 4.5),
-            ]
-            bad += [
-                f"{color} {name}: {k} {c[k]} on {b} = {contrast(c[k], b):.2f} < {need}"
-                for k, gs, need in rules
-                for b in gs
-                if contrast(c[k], b) < need
-            ]
+        for shade, theme in new_theme.shade_themes(color):
+            for name, v in theme["variants"].items():
+                c = v["colors"]
+                g = [c[k] for k in ("G600", "G700", "G800", "G900", "G950")]
+                rules = [
+                    ("T1", g, 7),
+                    ("T2", g, 4.5),
+                    ("T3", g if name == "light" else g[1:], 4.5),
+                    ("W300", g, 4.5),
+                    ("ROSE3", g, 4.5),
+                    ("L100", g, 3),
+                    ("B200", g, 3),
+                    ("ON_CORE", [c.get("CORE_FILL", c["CORE"])], 4.5),
+                ]
+                bad += [
+                    f"{color} ({shade}) {name}: {k} {c[k]} on {b} = {contrast(c[k], b):.2f} < {need}"
+                    for k, gs, need in rules
+                    for b in gs
+                    if contrast(c[k], b) < need
+                ]
     return bad
 
 

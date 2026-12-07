@@ -93,15 +93,19 @@ The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/
 
 | On the page | What you can do |
 |---|---|
-| Pick a colour | Switch between the twelve colours, dark or light, and the seven type sets. |
-| Six scenes | See the supply chain, the cloud, a data centre, a power grid, a knowledge base and a sales funnel in the chosen colour. |
-| The shade ramp | Copy any of the eleven shades, 50 to 950, with one click. |
-| The interface kit | See buttons, cards, a form and a stat in that colour. |
-| Take it with you | Copy the install commands, or download the skill, the slide templates in dark and light, and `tokens.css`. |
-| Your colour | Pick any brand colour to see its ramp, the nearest Lantern colour and the command that builds a theme from it. |
-| The scene library | Browse all {{scene_count}} scenes with their questions and names. |
+| Pick a colour | Switch between the twelve colours and their shades, dark or light, the seven type sets, and English, Spanish or Persian. |
+| Every scene | Open any of the {{scene_count}} scenes on the stage, hide or change its words, and download it as a slide (PNG at 1920 or 3840 wide, or SVG), the drawing alone, or a square, portrait or story post. |
+| Make it with the scripts | Copy the commands that make the view on screen with the Python tools, the animated loop included. |
+| The shade ramp | Rebuild the page around any of the eleven steps, 50 to 950. |
+| Tokens | See every CSS variable with its value, and copy any of them. |
+| Type, space and words | See the type scale, spacing and radius at real size, and the limits and words to avoid for text on a slide. |
+| The interface kit | See every `ui.css` component in that colour. |
+| Contrast check | See the WCAG ratios of the colours on screen, for the interface and for the scenes. |
+| Your colour | Try any brand colour, choose how its light is made, and copy the command that builds a theme from it. |
+| The scene library | Search all {{scene_count}} scenes in the colour and language you picked. |
+| Take it with you | Download the skill, every colour at once, the slide templates in dark, light and Persian, `tokens.css` for the view on screen, `tailwind.theme.js` and `ui.css`. |
 
-The page remembers your last choice in your own browser and sends nothing anywhere.
+The page sends nothing anywhere. A copied link opens the view that was on screen, with any words you changed; reloading the page starts again from Blue.
 
 ## Gallery
 
