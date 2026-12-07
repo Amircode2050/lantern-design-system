@@ -1,6 +1,6 @@
 """export: hand a colour theme to a codebase or a web page.
 
-    python export.py blue out/blue                    tokens.css, fonts.css, tailwind.theme.js, ui.css, demo.html
+    python export.py blue out/blue                    tokens.css, fonts.css, tailwind.theme.js, ui.css, ui.js, demo.html
     python export.py purple out/p --type editorial    choose the type set
     python export.py blue out/b --default light       light on :root, dark under [data-theme="dark"]
 
@@ -257,7 +257,8 @@ def export(color, out, type_set=None, default="dark"):
     fams = [f for r in ("display", "sans", "mono") for f in stack_families(SYS["fonts"][d[r]]["stack"])]
     w("fonts.css", font_css(list(dict.fromkeys(fams))))  # the set's fonts and their fallbacks for other scripts
     w("tailwind.theme.js", tailwind_js())
-    shutil.copy(ROOT / "ui" / "ui.css", os.path.join(out, "ui.css"))
+    for f in ("ui.css", "ui.js"):
+        shutil.copy(ROOT / "ui" / f, os.path.join(out, f))
     w(
         "demo.html",
         (ROOT / "ui" / "demo.html")

@@ -399,7 +399,8 @@ def main():
     (SITE / "tokens").mkdir(exist_ok=True)
     styles()
     fonts()
-    shutil.copy(ROOT / "ui" / "ui.css", SITE / "ui.css")
+    for f in ("ui.css", "ui.js"):
+        shutil.copy(ROOT / "ui" / f, SITE / f)
     shutil.copy(REPO / "build" / "templates" / "engine.js", SITE / "engine.js")
     for c in ORDER:
         t = load_theme(c)
