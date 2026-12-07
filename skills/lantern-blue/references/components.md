@@ -131,7 +131,7 @@ Drawing functions return SVG strings in local coordinates and read colours from 
 | `make_mp4(raw_dir, out, fps=24, text_png=None)` | 1080p H.264 MP4 of the frames with the same static grain as the GIF. |
 | `check_loop(raw_dir)` | Seam test: the last->first frame difference should look like any consecutive difference. Returns (seam, typical). |
 | `contrast(a, b)` |  |
-| `check_tokens(only=None)` | WCAG contrast of every text and flow colour on the grounds it is allowed on, for every installed colour (or just `only`) in both variants. Returns the list of failures. |
+| `check_tokens(only=None)` | WCAG contrast of every text and flow colour on the grounds it is allowed on, for every installed colour (or just `only`) and each of its shade options, in both variants. Returns the list of failures. |
 | `doctor()` | Report what the toolchain is missing, with the command that fixes it. Run this first on a new machine. |
 
 ## scenes.py: the scene library

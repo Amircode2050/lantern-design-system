@@ -207,6 +207,11 @@ def build(
             ):
                 c[k] = fit(c[k], g, t, lighter=False)
         else:
+            # a very light core (Aqua) can lift a ground so far that even white titles miss 7:1: darken that ground
+            for k in ("G600", "G700", "G800", "G900", "G950"):
+                if contrast("#ffffff", c[k]) < 7:
+                    c[k] = fit(c[k], ["#ffffff"], 7, False)
+            g = [c[k] for k in ("G600", "G700", "G800", "G900", "G950")]
             c["T1"] = fit(c["T1"], g, 7, True)
             c["T2"] = fit(c["T2"], g, 4.5, True)
             c["T3"] = fit(c["T3"], g[1:], 4.5, True)
@@ -252,6 +257,26 @@ def build(
         else:
             fx["GLOW"][3] = c["L300"]
         out["variants"][variant] = {"colors": c, "fx": fx}
+    return out
+
+
+def shade_themes(color):
+    """Each shade option of an installed colour as (shade name, theme): the colour's recipe rebuilt around the
+    shade's core, exactly as `new_theme.py <name> <hex> --from <colour>` builds it. The colour's own core is its
+    installed theme."""
+    from kit import load_theme
+
+    tok = load_theme(color)
+    r = dict(harmony="warm", accent=None, ground_chroma=1.0, deep=1.0, type=None, default_variant="dark", label=None)
+    r.update({k: v for k, v in (tok.get("recipe") or {}).items() if v is not None})
+    out = []
+    for sh in tok.get("shades") or [{"name": tok["name"], "core": tok["core"]}]:
+        t = tok
+        if sh["core"].lower() != tok["core"].lower():
+            t = build(color, sh["core"], r["harmony"], r["accent"], r["ground_chroma"], r["deep"], r["type"],
+                      r["default_variant"], tok.get("shades"), r["label"])  # fmt: skip
+            t["name"] = tok["name"]
+        out.append((sh["name"], t))
     return out
 
 

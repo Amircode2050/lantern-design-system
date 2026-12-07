@@ -3793,7 +3793,7 @@
 }
 [data-color="cyan"][data-shade="aqua"][data-theme="dark"] {
   color-scheme: dark;
-  --ground-600: #016276;
+  --ground-600: #056174;
   --ground-700: #014959;
   --ground-800: #01323e;
   --ground-900: #01252e;
@@ -3812,14 +3812,14 @@
   --pale-100: #b0dfed;
   --mist: #d1ecf5;
   --ink: #001c24;
-  --text-primary: #ffffff;
-  --text-secondary: #95dbf0;
+  --text-primary: #fefeff;
+  --text-secondary: #93daef;
   --text-muted: #47bcdb;
   --accent-100: #fff8e1;
   --accent-200: #ffe6ad;
   --accent-300: #ffd070;
   --accent-400: #f7b84a;
-  --accent-mid: #ffc67e;
+  --accent-mid: #fec57b;
   --accent-dark: #d18a2c;
   --accent-deep: #9a5f1e;
   --support-200: #aed5ff;
@@ -3845,8 +3845,8 @@
   --surface: #01252e;
   --surface-2: #01323e;
   --border: #05586b;
-  --text: #ffffff;
-  --text-2: #95dbf0;
+  --text: #fefeff;
+  --text-2: #93daef;
   --text-3: #47bcdb;
   --primary: #00b4d8;
   --on-primary: #001c24;

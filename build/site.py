@@ -3,12 +3,13 @@
     python build/site.py                 render the README's library thumbnails and write the page
     python build/site.py --skip-render   rewrite the page, styles, tokens and live scene data only
 
-Writes docs/index.html and docs/site/ (styles, fonts, per-colour tokens, scene templates). The page draws every scene
-live in any colour, shade or custom colour; it needs no build step or server code and links to release downloads for
-the skill zips and slide templates.
+Writes docs/index.html and docs/site/ (styles, fonts, per-colour tokens, the Tailwind theme, scene templates and each
+language's scene words). The page draws every scene live in any colour, shade, custom colour, type set and language;
+it needs no build step or server code and links to release downloads for the skill zips and slide templates.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -21,9 +22,10 @@ sys.path.insert(0, str(REPO / "src" / "scripts"))
 sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
-from export import tokens_css, variant_css  # noqa: E402
+from export import tailwind_js, tokens_css, variant_css  # noqa: E402
 import new_theme  # noqa: E402
-from kit import FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
+from kit import _ADV, FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
+from kit import wrap as kit_wrap  # noqa: E402
 from new_theme import NAMES, STEPS  # noqa: E402
 from readme import BEST_FOR, ORDER  # noqa: E402
 
@@ -61,14 +63,14 @@ def styles():
 
 
 def fonts():
-    """The page is in English, so it serves the Latin files of every family (with their unicode ranges)."""
+    """The Latin files of every family, and Vazirmatn's Arabic for the Persian scenes (each with its unicode range)."""
     out = SITE / "fonts"
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     rules = []
     for f in FONT_MANIFEST["files"]:
-        if f["subset"] != "latin":
+        if f["subset"] != "latin" and not (f["family"] == "Vazirmatn" and f["subset"] == "arabic"):
             continue
         shutil.copy(ROOT / "assets" / "fonts" / f"{f['file']}.woff2", out / f"{f['file']}.woff2")
         rules.append(
@@ -105,31 +107,7 @@ def slug(name):
 def themes():
     """Every colour and each of its shade options as (colour, shade key, shade name, theme). A shade is the colour's
     recipe rebuilt around another core, exactly as `new_theme.py <name> <hex> --from <colour>` would build it."""
-    out = []
-    for c in ORDER:
-        tok = load_theme(c)
-        r = dict(
-            harmony="warm", accent=None, ground_chroma=1.0, deep=1.0, type=None, default_variant="dark", label=None
-        )
-        r.update({k: v for k, v in (tok.get("recipe") or {}).items() if v is not None})
-        for sh in tok.get("shades") or [{"name": tok["name"], "core": tok["core"]}]:
-            t = tok
-            if sh["core"].lower() != tok["core"].lower():
-                t = new_theme.build(
-                    c,
-                    sh["core"],
-                    r["harmony"],
-                    r["accent"],
-                    r["ground_chroma"],
-                    r["deep"],
-                    r["type"],
-                    r["default_variant"],
-                    tok.get("shades"),
-                    r["label"],
-                )
-                t["name"] = tok["name"]
-            out.append((c, slug(sh["name"]), sh["name"], t))
-    return out
+    return [(c, slug(n), n, t) for c in ORDER for n, t in new_theme.shade_themes(c)]
 
 
 def use(c, t, v):
@@ -182,51 +160,110 @@ def recipes(slots, all_t, v):
 
 
 def scene_data():
-    """docs/site/scenes/<scene>.json: the scene as an SVG template per variant, with each colour a numbered slot, the
-    fonts as type-set placeholders, and the slot values for every colour and shade; the page fills them in live."""
+    """docs/site/scenes/<scene>.json: the scene's clean art (no words) as an SVG template per variant, with each colour
+    a numbered slot, the fonts as type-set placeholders, the alt text as @A@, and the slot values for every colour and
+    shade. The page lays the words over it with the same layout as kit.title_block() and callout() (engine.js words()).
+    A scene whose drawing itself carries words (a chart's labels) also gets its art per language under "art"."""
     out = SITE / "scenes"
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     all_t = themes()
-    plain = scenes.callout  # each numbered part in its own group, so the page can light one up on hover
-    scenes.callout = lambda *a, **k: f'<g class="part">{plain(*a, **k)}</g>'
+    stacks = {
+        SYS["fonts"][SYS["type_sets"][SYS["default_type_set"]][r]]["stack"]: r[0].upper()
+        for r in ("display", "sans", "mono")
+    }
+
+    def runs(s, v, lang=None):
+        out = []
+        for c, _, _, t in all_t:
+            use(c, t, v)
+            F.use(SYS["default_type_set"])
+            out.append(scenes.build(s, 3.0, annotate=False, lang=lang))
+        assert len({HEX.sub("#", r) for r in out}) == 1, f"{s} {v}: the drawing changes with the colour, not its hex"
+        assert "@" not in out[0], f"{s}: '@' marks the template slots, so a scene may not contain it"
+        F.use("modern")  # its subtitles are upright, the default's italic: the difference marks the subtitle slots
+        upright = [m.group(1) for m in ITALIC.finditer(scenes.build(s, 3.0, annotate=False, lang=lang))]
+        return out, upright
+
+    def template(rs, upright, index):
+        it = iter(zip(*[[h.lower() for h in HEX.findall(r)] for r in rs]))
+        tpl = HEX.sub(lambda m: "@" + str(index[next(it)]) + "@", rs[0])
+        tpl = FONT.sub(lambda m: f'font-family="@{stacks[m.group(1)]}@"', tpl)
+        up = iter(upright)
+        tpl = ITALIC.sub(lambda m: 'font-style="@I@"' if next(up) != m.group(1) else m.group(0), tpl)
+        tpl = re.sub(r'(id="|url\(#|href="#)', r"\1@P@", tpl)
+        tpl, n = re.subn(r"<title>.*?</title>", "<title>@A@</title>", tpl, count=1)
+        assert n == 1, "every scene has alt text"
+        return tpl
+
+    no_title = lambda svg: re.sub(r"<title>.*?</title>", "", svg)  # noqa: E731
     for s in scenes.SCENES:
         doc = {"tpl": {}, "pal": {}, "mix": {}}
         for v in ("dark", "light"):
-            runs = []
-            for c, _, _, t in all_t:
-                use(c, t, v)
-                F.use(SYS["default_type_set"])
-                runs.append(scenes.build(s, 3.0))
-            shape = {HEX.sub("#", r) for r in runs}
-            assert len(shape) == 1, f"{s} {v}: the drawing changes with the colour, not only its hex values"
-            F.use("modern")  # its subtitles are upright, the default's italic: the difference marks the subtitle slots
-            upright = [m.group(1) for m in ITALIC.finditer(scenes.build(s, 3.0))]
-            stacks = {
-                SYS["fonts"][SYS["type_sets"][SYS["default_type_set"]][r]]["stack"]: r[0].upper()
-                for r in ("display", "sans", "mono")
-            }
-            assert "@" not in runs[0], f"{s}: '@' marks the template slots, so a scene may not contain it"
-            seqs = [[h.lower() for h in HEX.findall(r)] for r in runs]
+            rs, upright = runs(s, v)
             slots, index = [], {}
-            for col in zip(*seqs):
+            for col in zip(*[[h.lower() for h in HEX.findall(r)] for r in rs]):
                 index.setdefault(col, len(index))
                 if index[col] == len(slots):
                     slots.append(col)
-            it = iter(zip(*seqs))
-            tpl = HEX.sub(lambda m: "@" + str(index[next(it)]) + "@", runs[0])
-            tpl = FONT.sub(lambda m: f'font-family="@{stacks[m.group(1)]}@"', tpl)
-            up = iter(upright)
-            tpl = ITALIC.sub(lambda m: 'font-style="@I@"' if next(up) != m.group(1) else m.group(0), tpl)
-            tpl = re.sub(r'(id="|url\(#|href="#)', r"\1@P@", tpl)
-            doc["tpl"][v] = tpl
+            doc["tpl"][v] = template(rs, upright, index)
             doc["pal"][v] = {f"{c}/{k}": "".join(sl[i][1:] for sl in slots) for i, (c, k, *_) in enumerate(all_t)}
             doc["mix"][v] = recipes(slots, all_t, v)
+            for lang in scenes.languages():
+                use(all_t[0][0], all_t[0][3], v)
+                F.use(SYS["default_type_set"])
+                if no_title(scenes.build(s, 3.0, annotate=False, lang=lang)) == no_title(rs[0]):
+                    continue
+                lr, lu = runs(s, v, lang)
+                cols = set(zip(*[[h.lower() for h in HEX.findall(r)] for r in lr]))
+                assert cols <= set(index), f"{s} {lang}: the translated drawing uses colours the English one does not"
+                doc.setdefault("art", {}).setdefault(lang, {})[v] = template(lr, lu, index)
         (out / f"{s}.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8", newline="\n")
         print(s, flush=True)
-    scenes.callout = plain
     set_theme("dark", SYS["default_color"])
+
+
+def layout():
+    """Where each scene's words go, recorded from a real build: the label slots and the anchors their leaders reach
+    (after the scene's enlargement), and the box social cards crop the drawing to."""
+    out, seen = {}, []
+    plain = scenes.callout
+    scenes.callout = lambda x, y, title, lines, anchor, side="left", tag=None: seen.append([x, y, *anchor]) or ""
+    try:
+        for s in scenes.SCENES:
+            seen.clear()
+            scenes.build(s, 3.0)
+            sc = scenes.SCENES[s]
+            zt = scenes.zoomer(sc["zoom"])
+            out[s] = {"at": [list(a) for a in seen], "focus": [*zt(sc["focus"][:2]), *zt(sc["focus"][2:])]}
+    finally:
+        scenes.callout = plain
+    return out
+
+
+def words():
+    """docs/site/words/<lang>.json: every scene's words in that language, the labels wrapped as build() wraps them."""
+    out = SITE / "words"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    langs = ["en", *scenes.languages()]
+    for lang in langs:
+        doc = {}
+        for s in scenes.SCENES:
+            w = scenes.scene_words(s, lang)
+            doc[s] = {
+                "title": list(w["title"]),
+                "answer": w["answer"],
+                "labels": [[t, kit_wrap(txt, 30 if x < 960 else 34)] for (x, _), _, t, txt in w["labels"]],
+                "credit": w["credit"],
+                "alt": w["alt"],
+            }
+        (out / f"{lang}.json").write_text(
+            json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n"
+        )
+    return langs
 
 
 def grain():
@@ -237,7 +274,43 @@ def grain():
     Image.fromarray((n * 255).round().astype("uint8"), "L").save(SITE / "grain.png", optimize=True)
 
 
-def page():
+def voice():
+    """The slot limits and the words to avoid, read from the voice guide so the page and the skills say the same."""
+    md = (REPO / "build" / "templates" / "voice.md").read_text(encoding="utf-8")
+
+    def table(head):
+        part = md.split(head, 1)[1].split("\n## ", 1)[0]
+        rows = [r.strip().strip("|").split("|") for r in part.splitlines() if r.startswith("|")]
+        return [[c.strip() for c in r] for r in rows[2:]]
+
+    return {"limits": table("## Patterns and limits"), "avoid": table("## Words to avoid")}
+
+
+def ui_demo():
+    """The interface kit's own demo page (src/ui/demo.html) without its header, so the page shows what export.py ships."""
+    html = (ROOT / "ui" / "demo.html").read_text(encoding="utf-8")
+    body = re.search(r"<main[^>]*>(.*)</main>", html, re.S).group(1)
+    return re.sub(r"\s*<header.*?</header>", "", body, count=1, flags=re.S).strip()
+
+
+# the effects a social card's ground needs (kit.std_defs and background); its colours come from the theme's CSS
+CARD_FX = (
+    "VIGN_MAX",
+    "LIT",
+    "GLOW",
+    "COOL",
+    "HALO",
+    "HALO_OP",
+    "METALV",
+    "METALH",
+    "WARMWIN",
+    "STAR",
+    "STAR_OP",
+    "TWINKLE",
+)
+
+
+def page(langs):
     ref = new_theme.REF
     data = {
         "owner": OWNER,
@@ -255,16 +328,14 @@ def page():
             for v in ("dark", "light")
         },
         "colors": {},
-        "scenes": {
-            n: {
-                "title": " ".join(sc["title"]),
-                "answer": sc["answer"],
-                "alt": sc["alt"],
-                "short": SHORT.get(n, n.replace("_", " ").capitalize()),
-                "parts": [[title, txt] for _, _, title, txt in scenes.scene_words(n)["labels"]],
-            }
-            for n, sc in scenes.SCENES.items()
-        },
+        "scenes": {n: SHORT.get(n, n.replace("_", " ").capitalize()) for n in scenes.SCENES},
+        "layout": layout(),
+        "langs": [[k, "English" if k == "en" else scenes._translation(k)["language"]] for k in langs],
+        "adv": {**_ADV, "Vazirmatn": SYS["fonts"]["Vazirmatn"]["adv"]},
+        "scale": SYS["type_scale"],
+        "spacing": SYS["spacing"],
+        "radius": SYS["radius"],
+        "voice": voice(),
     }
     for c, k, name, t in themes():
         if c not in data["colors"]:
@@ -280,18 +351,38 @@ def page():
                 "ground": base["variants"]["dark"]["colors"]["G900"],
                 "light": base["variants"]["dark"]["colors"]["W300"],
                 "metal": base["variants"]["dark"]["colors"]["IN500"],
+                "lamp": {  # the banner lantern in each variant: ground, glass, metal (light's W300 is a text colour)
+                    v: [base["variants"][v]["colors"][k] for k in ("G900", "W300" if v == "dark" else "W200", "IN500")]
+                    for v in ("dark", "light")
+                },
                 "shades": [],
             }
         d = t["variants"]["dark"]["colors"]
+        fill = {v: [t["variants"][v]["colors"][x] for x in ("CORE_FILL", "ON_CORE")] for v in ("dark", "light")}
         data["colors"][c]["shades"].append(
-            {"key": k, "name": name, "core": t["core"].lower(), "ramp": [d[f"CORE_{s}"] for s in STEPS]}
+            {
+                "key": k,
+                "name": name,
+                "core": t["core"].lower(),
+                "ramp": [d[f"CORE_{s}"] for s in STEPS],
+                "fill": fill,
+                "fx": {v: {x: t["variants"][v]["fx"][x] for x in CARD_FX} for v in ("dark", "light")},
+            }  # fmt: skip
         )
     html = (REPO / "build" / "templates" / "site.html").read_text(encoding="utf-8")
+    payload = json.dumps(data, separators=(",", ":"))
+    # one short hash of everything the page loads, added to its addresses, so a browser never mixes old and new files
+    h = hashlib.sha1(payload.encode())
+    for f in sorted(SITE.rglob("*")):
+        if f.is_file() and f.suffix in (".css", ".js", ".json"):
+            h.update(f.read_bytes())
     for k, v in (
-        ("data", json.dumps(data, separators=(",", ":"))),
+        ("v", h.hexdigest()[:10]),
+        ("data", payload),
         ("repo", REPO_URL),
         ("version", VERSION),
         ("scene_count", str(len(scenes.SCENES))),
+        ("ui_demo", ui_demo()),
     ):
         html = html.replace("{{" + k + "}}", v)
     (DOCS / "index.html").write_text(html, encoding="utf-8", newline="\n")
@@ -321,9 +412,11 @@ def main():
     )
     if not a.skip_render:
         images()
+    (SITE / "tailwind.theme.js").write_text(tailwind_js(), encoding="utf-8", newline="\n")
     scene_data()
+    langs = words()
     grain()
-    page()
+    page(langs)
     print(f"wrote {DOCS / 'index.html'} and {SITE}")
 
 

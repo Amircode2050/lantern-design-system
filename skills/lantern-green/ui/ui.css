@@ -43,6 +43,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 
 /* table: numbers in mono, right-aligned */
 .table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.card:has(> .table) { overflow-x: auto; }  /* a wide table scrolls inside its card on a phone */
 .table th { text-align: left; font: 500 13px/1.4 var(--font-sans); color: var(--text-3); padding: 10px 12px; border-bottom: 1px solid var(--border); }
 .table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-2); }
 .table td.num, .table th.num { text-align: right; font-family: var(--font-mono); color: var(--text); }

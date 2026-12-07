@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lantern playground</title>
-<meta name="description" content="Try Lantern in any colour: illustrated scenes, colour ramps, interface pieces, slide templates and tokens.">
+<meta name="description" content="Try Lantern in any colour: illustrated scenes in three languages, colour ramps, tokens, type, interface pieces, slide templates and exports.">
 <meta property="og:title" content="Lantern: one lantern, twelve colours">
 <meta property="og:description" content="Illustrations, slides and interface pieces for explaining how things work, in twelve colours.">
 <meta property="og:image" content="https://amircode2050.github.io/lantern-design-system/images/teasers/social-preview.jpg">
@@ -13,33 +13,43 @@
 <meta property="og:url" content="https://amircode2050.github.io/lantern-design-system/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="site/icon.svg">
-<link rel="stylesheet" href="site/fonts.css">
-<link rel="stylesheet" href="site/lantern.css">
-<link rel="stylesheet" href="site/ui.css">
+<link rel="stylesheet" href="site/fonts.css?v={{v}}">
+<link rel="stylesheet" href="site/lantern.css?v={{v}}">
+<link rel="stylesheet" href="site/ui.css?v={{v}}">
 <style>
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   body { transition: background-color .35s ease, color .35s ease; }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-  header.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; gap: 12px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 400 26px/1 var(--font-display); color: var(--text); text-decoration: none; }
-  .brand svg { width: 26px; height: 26px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 16px; top: -60px; z-index: 20; background: var(--surface-2); color: var(--text); padding: 10px 14px; border-radius: var(--radius-2); }
+  .skip:focus { top: 12px; }
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 400 24px/1 var(--font-display); color: var(--text); text-decoration: none; flex: none; }
+  .brand svg { width: 24px; height: 24px; }
+  nav.sections { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  nav.sections ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; white-space: nowrap; }
+  nav.sections a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: var(--radius-2); color: var(--text-2); text-decoration: none; font-size: 14px; }
+  nav.sections a:hover { color: var(--text); background: var(--surface-2); }
   .hero { padding: 40px 0 24px; display: grid; gap: 14px; }
   .hero h1 { font: 400 clamp(40px, 7vw, 84px)/1.02 var(--font-display); margin: 0; }
   .hero p.lead { font-size: 19px; line-height: 1.55; color: var(--text-2); max-width: 720px; margin: 0; }
   .eyebrow { font: 500 13px/1.4 var(--font-mono); color: var(--accent-fg); letter-spacing: .02em; }
   section { padding: 34px 0; }
   h2.sec { font: 400 34px/1.15 var(--font-display); margin: 0 0 6px; }
-  p.sub { color: var(--text-2); margin: 0 0 20px; }
+  h2.sec:focus { outline: none; }
+  h3.sub-h { font: 400 22px/1.3 var(--font-display); margin: 26px 0 10px; }
+  p.sub { color: var(--text-2); margin: 0 0 20px; max-width: 820px; }
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
   .sw { border: 1px solid var(--border); border-radius: var(--radius-3); padding: 8px; background: var(--surface); cursor: pointer; color: var(--text-2);
         font: 400 13px/1.3 var(--font-sans); text-align: left; display: grid; gap: 6px; transition: transform .15s ease, border-color .15s ease; }
   .sw:hover { transform: translateY(-2px); }
   .sw[aria-pressed="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); color: var(--text); }
   .sw i { display: block; height: 38px; border-radius: 8px; border: 1px solid rgba(127,127,127,.25); }
-  .controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 16px; }
   .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: var(--radius-2); overflow: hidden; }
   .seg button { background: transparent; border: 0; color: var(--text-2); font: 500 14px/1 var(--font-sans); padding: 10px 14px; min-height: 40px; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent-fg); }
   .seg-label { font: 400 13px/1 var(--font-mono); color: var(--text-3); margin-right: 8px; }
   .art { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16/9; background: var(--surface); display: block; }
   .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -51,15 +61,16 @@
   .caption b { font: 400 22px/1.3 var(--font-display); color: var(--text); }
   .caption span { color: var(--text-2); }
   .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12px; }
-  .toolbar .btn { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .toolbar .btn, .toolbar .input { min-height: 40px; font-size: 14px; }
   .parts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .parts[hidden] { display: none; }
   .parts button { background: none; border: 1px solid var(--border); border-radius: var(--radius-2); color: var(--text-2); font: 400 14px/1 var(--font-sans);
-                  min-height: 36px; padding: 0 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
-  .parts button b { font: 500 12px/1 var(--font-mono); color: var(--accent-fg); }
+                  min-height: 40px; padding: 0 12px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .parts button b { font: 500 13px/1 var(--font-mono); color: var(--accent-fg); }
   .parts button:hover, .parts button:focus-visible, .parts button.on { border-color: var(--accent-fg); color: var(--text); }
   .art .part { transition: opacity .25s ease; }
   .art.focus .part:not(.on) { opacity: .15; }
-  .art.focus .part.on > circle:last-child { transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-in-out infinite; }
+  .art.moving.focus .part.on > circle:last-child { transform-box: fill-box; transform-origin: center; animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { transform: scale(.6); } 50% { transform: scale(1.4); } }
   @keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
   @keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
@@ -67,9 +78,25 @@
   .art.moving:not(.away) g[filter*="dotglow"] > * { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-in-out infinite; animation-delay: var(--d, 0s); }
   .art.moving:not(.away) circle[filter*="dotglow"] { animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
   .art.moving:not(.away) :is([fill*="warmglow"], [fill*="halo"]) { animation: breathe 4.5s ease-in-out infinite; }
+  .exports { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select.input { padding-right: 28px; cursor: pointer; }
+  textarea.input { padding: 10px 12px; line-height: 1.45; min-height: 64px; resize: vertical; font: 400 15px/1.45 var(--font-sans); }
+  .input[aria-invalid="true"] { border-color: var(--err); }
+  details.panel { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); }
+  details.panel > summary { cursor: pointer; padding: 12px 16px; min-height: 40px; font: 500 15px/1.3 var(--font-sans); color: var(--text); list-style-position: inside; }
+  details.panel > .inner { padding: 0 16px 16px; display: grid; gap: 14px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--text-2); }
+  .notes b { font: 500 13px/1 var(--font-mono); margin-right: 8px; padding: 3px 6px; border-radius: var(--radius-1); border: 1px solid var(--border); }
+  .notes .ok b { color: var(--ok); } .notes .no b { color: var(--warn); }
+  .cmds { display: grid; gap: 12px; }
+  .cmd { display: grid; gap: 6px; }
+  .cmd .row { justify-content: space-between; }
+  .cmd span { color: var(--text-2); font-size: 14px; }
   .checks { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .checks caption { text-align: left; font: 400 20px/1.3 var(--font-display); color: var(--text); padding: 4px 0 8px; }
   .checks td { padding: 7px 0; border-top: 1px solid var(--border); color: var(--text-2); }
-  .checks td:nth-child(2) { font: 500 13px/1 var(--font-mono); color: var(--text); text-align: right; padding-right: 12px; white-space: nowrap; }
+  .checks td.num { font: 500 13px/1 var(--font-mono); color: var(--text); text-align: right; padding-right: 12px; white-space: nowrap; }
   .checks td:last-child { text-align: right; width: 4.5em; }
   .checks .ok { color: var(--ok); } .checks .no { color: var(--err); }
   .lanterns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
@@ -81,258 +108,429 @@
   .lanterns svg { width: 100%; height: 100%; display: block; }
   .lanterns .pool { opacity: .35; transition: opacity .3s ease; }
   .lanterns [aria-pressed="true"] .pool { opacity: .95; }
-  @media (max-width: 760px) { .lanterns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .ctl { display: inline-flex; align-items: center; gap: 6px; }
-  .reset { background: none; border: 0; padding: 4px 2px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ctl { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctl[hidden] { display: none; }
+  .reset { background: none; border: 0; padding: 4px 2px; min-height: 32px; color: var(--text-3); font: 400 13px/1 var(--font-mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .reset:hover { color: var(--text); }
   .reset[hidden] { display: none; }
-  .chip.on { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
-  .custom-bar { display: none; margin-top: 14px; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text-2); }
-  [data-color="custom"] .custom-bar { display: flex; }
+  .custom-bar { display: flex; margin-top: 14px; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--text-2); }
+  .custom-bar[hidden] { display: none; }
   .custom-bar i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid var(--border); }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-  .tabs button { font: 400 13px/1 var(--font-mono); min-height: 34px; padding: 0 12px; }
+  .tabs button { font: 400 13px/1 var(--font-mono); }
   .tabs button[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--text); }
-  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--text-2); }
   .ramp { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
   .chip { min-width: 0; overflow: hidden; border-radius: 10px; min-height: 92px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
-          font: 500 12px/1.2 var(--font-mono); border: 0; text-align: left; }
+          font: 500 13px/1.2 var(--font-mono); border: 0; text-align: left; }
   .chip.core { outline: 2px solid var(--text); outline-offset: 2px; }
+  .chip.on { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
   .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-  .dl { display: grid; gap: 12px; }
+  .dl { display: grid; gap: 12px; align-content: start; }
   .dl .card { display: grid; gap: 10px; }
   code, pre { font-family: var(--font-mono); font-size: 13.5px; }
-  pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-2); padding: 12px 14px; overflow-x: auto; margin: 0; color: var(--text); }
-  .own { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
-  .own input[type="color"] { width: 88px; height: 88px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); padding: 4px; cursor: pointer; }
+  pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-2); padding: 12px 14px; overflow-x: auto; margin: 0; color: var(--text); white-space: pre; }
+  .tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+  .tok { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; align-items: center;
+         padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-2); background: var(--surface); }
+  .tok:hover { border-color: var(--accent-fg); }
+  .tok:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tok i { grid-row: span 2; width: 40px; height: 40px; border-radius: var(--radius-2); border: 1px solid rgba(127,127,127,.3); }
+  .tok code { color: var(--text); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .tok small { color: var(--text-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .specimen > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--border); }
+  .specimen .meta { font: 400 13px/1.5 var(--font-mono); color: var(--text-3); }
+  .specimen .meta b { display: block; color: var(--text); font-weight: 500; }
+  .specimen .s { color: var(--text); overflow-wrap: anywhere; }
+  .scale-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+  .scale-row figure { margin: 0; display: grid; gap: 6px; justify-items: start; font: 400 13px/1.3 var(--font-mono); color: var(--text-3); }
+  .scale-row .bar { height: 14px; background: var(--accent-fg); border-radius: 2px; }
+  .scale-row .box { width: 72px; height: 72px; background: var(--surface-2); border: 2px solid var(--accent-fg); }
+  .tablewrap { overflow-x: auto; }
+  .ui-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .own { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .own input[type="color"] { width: 100%; height: 96px; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); padding: 4px; cursor: pointer; }
+  .own .side { display: grid; gap: 12px; }
+  .own .field input[type="range"] { accent-color: var(--primary); min-height: 32px; }
+  .lib-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+  .lib-tools .field { flex: 1 1 280px; max-width: 420px; }
   .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
   .lib > button { all: unset; box-sizing: border-box; cursor: pointer; display: block; background: var(--surface); border: 1px solid var(--border);
                   border-radius: var(--radius-3); overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+  .lib > button[hidden] { display: none; }
   .lib > button:hover { transform: translateY(-2px); border-color: var(--accent-fg); }
   .lib > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .lib > button[aria-current="true"] { border-color: var(--accent-fg); box-shadow: 0 0 0 1px var(--accent-fg); }
   .lib .cap { display: block; padding: 10px 12px; font-size: 14px; color: var(--text-2); }
   .lib .cap b { display: block; font: 400 17px/1.3 var(--font-display); color: var(--text); margin-bottom: 2px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .gallery figure { margin: 0; display: grid; gap: 8px; align-content: start; }
+  .gallery img { width: 100%; height: auto; display: block; border-radius: var(--radius-3); border: 1px solid var(--border); }
+  .gallery figcaption { color: var(--text-2); font-size: 14px; display: grid; gap: 6px; }
+  .gallery figcaption b { color: var(--text); font: 400 18px/1.3 var(--font-display); }
   .credit { margin-top: 14px; color: var(--text-2); font-size: 14px; }
-  footer { padding: 40px 0 60px; color: var(--text-3); font-size: 14px; }
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-           padding: 10px 16px; border-radius: var(--radius-2); font: 400 14px/1 var(--font-sans); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  footer { padding: 40px 16px 60px; color: var(--text-3); font-size: 14px; }
+  dialog.video { padding: 0; border: 1px solid var(--border); border-radius: var(--radius-3); background: var(--surface); color: var(--text); width: min(1100px, 94vw); }
+  dialog.video::backdrop { background: rgba(0,0,0,.7); }
+  dialog.video video { display: block; width: 100%; height: auto; background: #000; }
+  dialog.video .row { justify-content: space-between; padding: 10px 14px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); color: var(--text); border: 1px solid var(--border); z-index: 30;
+           padding: 10px 16px; border-radius: var(--radius-2); font: 400 14px/1.3 var(--font-sans); opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
   .toast.on { opacity: 1; }
+  .hint-err { color: var(--err); font-size: var(--fs-credit); }
+  .hint-err[hidden] { display: none; }
   @media (max-width: 760px) {
     .two, .own { grid-template-columns: minmax(0, 1fr); }
-    .chip { font-size: 10.5px; padding: 6px; }
     .ramp { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .chip { min-height: 64px; }
+    .chip { min-height: 64px; padding: 6px; }
+    .chip .hex { display: none; }
+    .lanterns { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .specimen > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    h2.sec { font-size: 28px; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+    .sw:hover, .lib > button:hover, .lanterns button:hover { transform: none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 9l2-3h6l2 3z" fill="currentColor"/><rect x="7.5" y="9" width="9" height="9" rx="1" fill="var(--accent-fg)"/><path d="M8 18h8l-1.5 3h-5z" fill="currentColor"/></svg>Lantern</a>
-    <nav class="row">
-      <a class="btn btn-ghost" href="#library">Scene library</a>
-      <a class="btn btn-ghost" href="#own">Your colour</a>
-      <a class="btn" href="{{repo}}">GitHub</a>
+<a class="skip" href="#main">Skip to the playground</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Lantern, back to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 9l2-3h6l2 3z" fill="currentColor"/><rect x="7.5" y="9" width="9" height="9" rx="1" fill="var(--accent-fg)"/><path d="M8 18h8l-1.5 3h-5z" fill="currentColor"/></svg>Lantern</a>
+    <nav class="sections" aria-label="Sections">
+      <ul>
+        <li><a href="#pick">Colours</a></li>
+        <li><a href="#scenes">Scenes</a></li>
+        <li><a href="#tokens">Tokens</a></li>
+        <li><a href="#foundations">Type and words</a></li>
+        <li><a href="#ui">Interface</a></li>
+        <li><a href="#own">Your colour</a></li>
+        <li><a href="#library">Library</a></li>
+        <li><a href="#get">Downloads</a></li>
+      </ul>
     </nav>
-  </header>
+    <a class="btn" href="{{repo}}">GitHub</a>
+  </div>
+</header>
 
-  <div class="hero">
+<main id="main" class="wrap" tabindex="-1">
+  <div class="hero" id="top">
     <span class="eyebrow">Version {{version}} · free and open source</span>
     <h1>One Lantern.<br>Twelve colours.</h1>
     <div class="lanterns" id="lanterns" role="group" aria-label="The twelve colours"></div>
     <p class="lead">For when a diagram is too dry and a photo says too little. Lantern draws cut-away scenes of how things work, ready for your next deck, post or dashboard, in twelve colours.</p>
-    <div class="row"><a class="btn btn-primary" href="video/lantern-teaser.mp4">Watch demo</a><a class="btn" href="{{repo}}">Star Lantern on GitHub</a></div>
+    <div class="row"><button class="btn btn-primary" type="button" id="watch">Watch the teaser</button><a class="btn" href="{{repo}}">Star Lantern on GitHub</a></div>
   </div>
 
   <section id="pick" aria-labelledby="pick-h">
     <div class="head"><h2 class="sec" id="pick-h">Pick a colour</h2><span class="row"><button class="reset" type="button" data-reset="color">Reset colour</button><button class="reset" type="button" data-reset="all">Reset everything</button></span></div>
     <p class="sub" id="pick-sub"></p>
-    <div class="swatches" id="swatches"></div>
-    <div class="custom-bar" id="custom-bar"><i id="custom-dot"></i><span id="custom-note"></span><button class="reset" type="button" data-reset="custom">Stop using it</button></div>
+    <div class="swatches" id="swatches" role="group" aria-label="Colours"></div>
+    <div class="custom-bar" id="custom-bar" hidden><i id="custom-dot"></i><span id="custom-note"></span><button class="reset" type="button" data-reset="custom">Stop using it</button></div>
     <div class="controls">
-      <span id="shade-wrap" class="ctl"><span class="seg-label">shade</span><span class="seg" id="shade"></span><button class="reset" type="button" data-reset="shade" aria-label="Reset shade">Reset</button></span>
-      <span class="ctl"><span class="seg-label">variant</span><span class="seg" id="variant"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span><button class="reset" type="button" data-reset="variant" aria-label="Reset variant">Reset</button></span>
-      <span class="ctl"><span class="seg-label">type set</span><span class="seg" id="typeset"></span><button class="reset" type="button" data-reset="type" aria-label="Reset type set">Reset</button></span>
+      <span id="shade-wrap" class="ctl"><span class="seg-label" id="shade-l">shade</span><span class="seg" id="shade" role="group" aria-labelledby="shade-l"></span><button class="reset" type="button" data-reset="shade" aria-label="Reset shade">Reset</button></span>
+      <span class="ctl"><span class="seg-label" id="variant-l">variant</span><span class="seg" id="variant" role="group" aria-labelledby="variant-l"><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></span><button class="reset" type="button" data-reset="variant" aria-label="Reset variant">Reset</button></span>
+      <span class="ctl"><span class="seg-label" id="type-l">type set</span><span class="seg" id="typeset" role="group" aria-labelledby="type-l"></span><button class="reset" type="button" data-reset="type" aria-label="Reset type set">Reset</button></span>
+      <span class="ctl"><span class="seg-label" id="lang-l">language</span><span class="seg" id="langs" role="group" aria-labelledby="lang-l"></span><button class="reset" type="button" data-reset="lang" aria-label="Reset language">Reset</button></span>
     </div>
   </section>
 
-  <section aria-labelledby="stage-h">
-    <h2 class="sec" id="stage-h">Every scene, any colour</h2>
-    <p class="sub">Each scene works as a slide, a social post or a short loop, and you can change every word on it. Open any of the {{scene_count}} from the library further down.</p>
+  <section id="scenes" aria-labelledby="scenes-h">
+    <h2 class="sec" id="scenes-h" tabindex="-1">Every scene, any colour</h2>
+    <p class="sub">Each scene works as a slide, a social post or a short loop. Change its words below, hide them for the drawing alone, or open any of the {{scene_count}} from the library further down.</p>
     <div class="stage"><div class="art" id="stage"></div></div>
-    <div class="caption" aria-live="polite"><b id="stage-title"></b><span id="stage-answer"></span></div>
-    <div class="tabs" id="tabs"></div>
+    <div class="caption" id="caption"><b id="stage-title"></b><span id="stage-answer"></span></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Featured scenes"></div>
     <div class="toolbar">
-      <div class="parts" id="parts" aria-label="The numbered parts of this scene"></div>
+      <div class="parts" id="parts" role="group" aria-label="The numbered parts of this scene"></div>
       <div class="row">
+        <button class="btn btn-ghost" type="button" id="words-toggle" aria-pressed="false">Hide the words</button>
         <button class="btn btn-ghost" type="button" id="motion">Pause motion</button>
-        <button class="btn" type="button" data-export="png">PNG</button>
-        <button class="btn" type="button" data-export="svg">SVG</button>
-        <button class="btn" type="button" data-export="square">Square</button>
-        <button class="btn" type="button" data-export="story">Story</button>
-        <button class="btn" type="button" id="share">Copy link</button>
       </div>
     </div>
+    <div class="toolbar">
+      <div class="exports">
+        <label class="sr-only" for="fmt">Export format</label>
+        <select class="input" id="fmt">
+          <option value="slide">Slide, PNG 1920 x 1080</option>
+          <option value="slide2">Slide, PNG 3840 x 2160 (print)</option>
+          <option value="svg">Slide, SVG with fonts</option>
+          <option value="clean">Drawing alone, PNG 1920 x 1080</option>
+          <option value="square">Square post, PNG 1080 x 1080</option>
+          <option value="portrait">Portrait post, PNG 1080 x 1350</option>
+          <option value="story">Story, PNG 1080 x 1920</option>
+          <option value="labels">Story with the parts, PNG 1080 x 1920</option>
+        </select>
+        <button class="btn" type="button" id="export">Download</button>
+        <button class="btn btn-ghost" type="button" id="copy-alt">Copy alt text</button>
+      </div>
+      <button class="btn btn-ghost" type="button" id="share">Copy link</button>
+    </div>
+    <details class="panel" id="edit">
+      <summary>Edit the words</summary>
+      <div class="inner">
+        <p class="t-body">Change the question, the answer line, the labels and the credit. Leader lines move to fit, the same way the Python tools lay them out. Copy link keeps your words in the link; reloading the page brings back the originals.</p>
+        <div class="fields" id="edit-fields"></div>
+        <div><h3 class="t-label-title" style="font-size: 20px">Voice check</h3><ul class="notes" id="voice-notes"></ul></div>
+        <div class="row"><button class="btn" type="button" id="words-reset">Restore the original words</button></div>
+      </div>
+    </details>
     <p class="credit">Using a Lantern scene or template in your work? Please credit it with a link to <a href="{{repo}}">Lantern on GitHub</a>, so others can find it too.</p>
   </section>
 
-  <section aria-labelledby="ramp-h">
+  <section id="make" aria-labelledby="make-h">
+    <h2 class="sec" id="make-h">Make it with the scripts</h2>
+    <p class="sub">The page draws with the same maths as the Python tools, so these commands make what you see at full size, along with the animated loop the page cannot record. Run them in the skill folder.</p>
+    <div class="cmds" id="cmds"></div>
+  </section>
+
+  <section id="ramp-s" aria-labelledby="ramp-h">
     <div class="head"><h2 class="sec" id="ramp-h">The colour ramp</h2><button class="reset" type="button" data-reset="step">Back to the core</button></div>
-    <p class="sub">Eleven tints and tones of the current shade, from 50 (lightest) to 950 (darkest). The outlined one is the core. Click any step to rebuild the page around it; its hex value is copied as well.</p>
-    <div class="ramp" id="ramp"></div>
+    <p class="sub">Eleven tints and tones of the current colour, from 50 (lightest) to 950 (darkest). The outlined one is the core. Click any step to rebuild the page around it; its hex value is copied as well.</p>
+    <div class="ramp" id="ramp" role="group" aria-label="Shade ramp"></div>
   </section>
 
-  <section aria-labelledby="ui-h">
+  <section id="tokens" aria-labelledby="tokens-h">
+    <h2 class="sec" id="tokens-h">Tokens</h2>
+    <p class="sub">The CSS variables behind this page, with their values in the colour and variant on screen. The names are the same in every colour, so switching colour means swapping one file. Click a token to copy it.</p>
+    <div class="tokens" id="sem-tokens"></div>
+    <details class="panel"><summary>Every colour token</summary><div class="inner"><div class="tokens" id="raw-tokens"></div></div></details>
+  </section>
+
+  <section id="foundations" aria-labelledby="found-h">
+    <h2 class="sec" id="found-h">Type, space and words</h2>
+    <p class="sub">The type scale at its real sizes in the type set you picked, the spacing and radius steps, and the limits every word on a slide keeps to.</p>
+    <h3 class="sub-h">Type scale</h3>
+    <div class="specimen" id="specimen"></div>
+    <h3 class="sub-h">Spacing and radius</h3>
+    <div class="scale-row" id="spacing"></div>
+    <div class="scale-row" id="radius" style="margin-top: 18px"></div>
+    <h3 class="sub-h">Words on a slide</h3>
+    <div class="card tablewrap"><table class="table" id="voice-limits"><caption class="sr-only">Limits for each slot</caption></table></div>
+    <h3 class="sub-h">Words to avoid</h3>
+    <div class="card tablewrap"><table class="table" id="voice-avoid"><caption class="sr-only">Words to avoid and what to use instead</caption></table></div>
+  </section>
+
+  <section id="ui" aria-labelledby="ui-h">
     <h2 class="sec" id="ui-h">The interface kit</h2>
-    <p class="sub">Buttons, cards, forms and tables use the same colours, so a dashboard can match the slides.</p>
-    <div class="two">
-      <div class="card stack">
-        <h3 class="t-label-title">The assembly hall</h3>
-        <p class="t-body">Cars move down the line and are checked at every station.</p>
-        <div class="row"><span class="tag">line 2</span><span class="tag tag-accent">running</span><span class="tag tag-ok">on plan</span></div>
-        <div class="row"><button class="btn btn-primary" type="button">Open the hall</button><button class="btn" type="button">Compare</button><button class="btn btn-ghost" type="button">Read the note</button></div>
-      </div>
-      <div class="stack">
-        <div class="stat"><div class="label">Cars finished this week</div><div class="value">1 240</div><div class="delta">up 4% on last week</div></div>
-        <label class="field">Station name<input class="input" placeholder="Paint shop"><span class="hint">As it appears on the floor plan.</span></label>
-      </div>
+    <p class="sub">Every component in <code>ui.css</code>: a 16:9 slide frame, stats, a card with tags and buttons, a form with a hint and an error, a callout and a table, in the colour on screen. One primary button per view; the accent marks the one thing to look at; status always carries a word.</p>
+    <div class="ui-demo" id="ui-demo">
+{{ui_demo}}
     </div>
   </section>
 
-  <section aria-labelledby="checks-h">
+  <section id="checks-s" aria-labelledby="checks-h">
     <h2 class="sec" id="checks-h">Contrast check</h2>
-    <p class="sub">Every colour is checked against the WCAG contrast rules before it ships. These are the ratios for what is on screen now.</p>
-    <div class="card"><table class="checks" id="checks" aria-label="Contrast ratios"></table></div>
+    <p class="sub">Every colour is checked against the WCAG contrast rules before it ships. These are the ratios for what is on screen now, worked out in your browser, so a colour of your own is checked too.</p>
+    <div class="two">
+      <div class="card"><table class="checks" id="checks-ui"></table></div>
+      <div class="card"><table class="checks" id="checks-art"></table></div>
+    </div>
   </section>
 
-  <section aria-labelledby="get-h">
-    <h2 class="sec" id="get-h">Take it with you</h2>
-    <p class="sub" id="get-sub"></p>
-    <div class="two">
-      <div class="dl">
-        <div class="card"><h3 class="t-label-title">Coding agent</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
-          <pre id="cmd"></pre><div class="row"><button class="btn" type="button" data-copy="cmd">Copy commands</button></div></div>
-        <div class="card"><h3 class="t-label-title">Skill</h3><p class="t-body">Download the skill as a zip and add it in your assistant's skill settings.</p>
-          <div class="row"><a class="btn btn-primary" id="zip">Download the skill</a></div></div>
-      </div>
-      <div class="dl">
-        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten slides for PowerPoint, Keynote and Google Slides, with illustrated explainers, numbered parts and a chart you can edit.</p>
-          <div class="row"><a class="btn btn-primary" id="deck-dark">Dark template</a><a class="btn" id="deck-light">Light template</a></div></div>
-        <div class="card"><h3 class="t-label-title">Design tokens</h3><p class="t-body">CSS variables for both variants; set <code>data-theme</code> on <code>&lt;html&gt;</code> to switch.</p>
-          <div class="row"><a class="btn" id="tokens" download>tokens.css</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
-      </div>
-    </div>
+  <section id="more" aria-labelledby="more-h">
+    <h2 class="sec" id="more-h">What else Lantern makes</h2>
+    <p class="sub">The page draws the library scenes live. These come from the scripts, so they are pictures here, each with the command that makes it in any colour.</p>
+    <div class="gallery" id="gallery"></div>
   </section>
 
   <section id="own" aria-labelledby="own-h">
     <h2 class="sec" id="own-h">Your colour</h2>
-    <p class="sub">Try your own brand colour. The page and every scene are rebuilt around it, using the same rules as the Lantern scripts. When you like it, one command turns the colour, a logo or a website into a theme of your own.</p>
+    <p class="sub">Try your own brand colour. The page and every scene are rebuilt around it with the same rules as the Lantern scripts. Choose how its light is made, or let Lantern borrow the recipe of the nearest colour. When you like it, the command below turns it into a theme of your own.</p>
     <div class="own">
-      <input type="color" id="pickhex" value="#e4002b" aria-label="Brand colour">
+      <div class="side">
+        <input type="color" id="pickhex" value="#e4002b" aria-label="Brand colour picker">
+        <label class="field">Hex value<input class="input" id="hextext" value="#E4002B" spellcheck="false" autocomplete="off" aria-describedby="hex-err"><span class="hint-err" id="hex-err" hidden>That is not a hex colour. Enter six digits, like #E4002B.</span></label>
+        <label class="field">The light<select class="input" id="harmony">
+          <option value="auto">Like the nearest Lantern colour</option>
+          <option value="warm">Warm amber, whatever the colour</option>
+          <option value="complementary">Opposite on the colour wheel</option>
+          <option value="analogous">Next to it on the colour wheel</option>
+          <option value="monochrome">A pale tint of the colour</option>
+          <option value="core">The brand colour itself</option>
+        </select></label>
+        <label class="field">Ground colour strength <output id="gc-out"></output><input type="range" id="gc" min="0.1" max="1.5" step="0.05"><span class="hint">Lower gives a near-black ground, as Gold and Orange use.</span></label>
+        <label class="field">Depth of the dark ground <output id="deep-out"></output><input type="range" id="deep" min="0.4" max="1" step="0.05"><span class="hint">Lower gives darker grounds in the dark variant.</span></label>
+      </div>
       <div class="stack">
-        <div class="ramp" id="ownramp"></div>
+        <div class="ramp" id="ownramp" role="group" aria-label="Your colour's ramp"></div>
         <p class="t-body" id="ownnear"></p>
         <pre id="owncmd"></pre>
-        <div class="row"><button class="btn" type="button" data-copy="owncmd">Copy command</button></div>
+        <div class="row"><button class="btn" type="button" data-copy="owncmd">Copy command</button><button class="btn btn-ghost" type="button" id="own-apply">Show it on the page</button></div>
       </div>
     </div>
   </section>
 
   <section id="library" aria-labelledby="lib-h">
     <h2 class="sec" id="lib-h">The scene library</h2>
-    <p class="sub">{{scene_count}} cut-aways for things people often need to explain, all in the colour you picked. Click one to open it large.</p>
+    <p class="sub">{{scene_count}} cut-aways for things people often need to explain, all in the colour and language you picked. Click one to open it on the stage.</p>
+    <div class="lib-tools">
+      <label class="field">Find a scene<input class="input" type="search" id="find" placeholder="power" autocomplete="off"></label>
+      <span class="t-body" id="found" aria-live="polite"></span>
+    </div>
     <div class="lib" id="lib"></div>
   </section>
 
-  <footer>
-    Lantern is free and open source: code under Apache 2.0, fonts under the SIL Open Font Licence. <a href="{{repo}}">Source, issues and releases on GitHub</a>.<br>
-    If Lantern helps you make something, a credit such as "Illustrations: Lantern (github.com/Amircode2050/lantern-design-system)" is much appreciated.
-  </footer>
-</div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section id="get" aria-labelledby="get-h">
+    <h2 class="sec" id="get-h">Take it with you</h2>
+    <p class="sub" id="get-sub"></p>
+    <div class="two">
+      <div class="dl">
+        <div class="card"><h3 class="t-label-title">Coding agent</h3><p class="t-body">Add the marketplace once, then install the colours you want.</p>
+          <pre id="cmd"></pre><div class="row"><button class="btn" type="button" data-copy="cmd">Copy commands</button></div></div>
+        <div class="card"><h3 class="t-label-title">Skill</h3><p class="t-body">Download the skill as a zip and add it in your assistant's skill settings, or take every colour at once.</p>
+          <div class="row"><a class="btn btn-primary" id="zip">Download the skill</a><a class="btn" id="zip-all">Every colour</a></div></div>
+      </div>
+      <div class="dl">
+        <div class="card"><h3 class="t-label-title">Slide template</h3><p class="t-body">Ten slides for PowerPoint, Keynote and Google Slides, with illustrated explainers, numbered parts and a chart you can edit. The Persian one is set right to left.</p>
+          <div class="row"><a class="btn" id="deck-dark">Dark template</a><a class="btn" id="deck-light">Light template</a><a class="btn btn-ghost" id="deck-fa-dark">Persian, dark</a><a class="btn btn-ghost" id="deck-fa-light">Persian, light</a></div></div>
+        <div class="card"><h3 class="t-label-title">Design tokens</h3><p class="t-body" id="tokens-note"></p>
+          <div class="row"><button class="btn" type="button" id="tokens-dl">tokens.css</button><a class="btn btn-ghost" href="site/tailwind.theme.js" download>tailwind.theme.js</a><a class="btn btn-ghost" href="site/ui.css" download>ui.css</a></div></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-<script src="site/engine.js"></script>
+<footer class="wrap">
+  Lantern is free and open source: code under Apache 2.0, fonts under the SIL Open Font Licence. <a href="{{repo}}">Source, issues and releases on GitHub</a>.<br>
+  If Lantern helps you make something, a credit such as "Illustrations: Lantern (github.com/Amircode2050/lantern-design-system)" is much appreciated.
+</footer>
+
+<dialog class="video" id="teaser" aria-labelledby="teaser-h">
+  <video controls preload="none" poster="images/teaser-poster.jpg" src="video/lantern-teaser.mp4" aria-describedby="teaser-d"></video>
+  <div class="row"><span><b id="teaser-h">The Lantern teaser</b> <span class="t-body" id="teaser-d">26 seconds: the scenes in twelve colours, and the page in use.</span></span><button class="btn" type="button" id="teaser-close">Close</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="announce" aria-live="polite"></div>
+
+<script src="site/engine.js?v={{v}}"></script>
 <script>
 const DATA = {{data}};
-const REPO = "{{repo}}";
-const $ = (s) => document.querySelector(s);
-const root = document.documentElement;
-const E = LanternEngine;
-// Each control is independent: changing one never resets another. Every control has its own reset to the default.
-const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null };
+const REPO = "{{repo}}", V = "{{v}}";  // V changes whenever the files behind the page do, so no browser mixes old and new
+const E = LanternEngine, root = document.documentElement;
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const LANGS = Object.fromEntries(DATA.langs);
+// Each control is independent: changing one never resets another, and each has its own reset to the default.
+const DEFAULT = { color: "blue", shade: 0, step: null, variant: "dark", type: DATA.default_type, scene: DATA.featured[0], custom: null, recipe: null, lang: "en", clean: false };
 let state = { ...DEFAULT };
-if (!DATA.colors[state.color]) state.color = DEFAULT.color;
-if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
-if (!Number.isInteger(state.shade)) state.shade = 0;
-if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
-// a shared link wins over what this browser remembers: #color=red&shade=2&step=3&variant=light&type=swiss&scene=bank
-const H = new URLSearchParams(location.hash.slice(1));
-if (H.has("scene") || H.has("color") || H.has("custom")) {
-  const n = (k) => H.has(k) && H.get(k) !== "" ? +H.get(k) : null;
-  Object.assign(state, { ...DEFAULT, color: H.get("color") || DEFAULT.color, shade: n("shade") ?? 0, step: n("step"),
-    variant: H.get("variant") === "light" ? "light" : "dark", type: H.get("type") || DEFAULT.type,
-    scene: H.get("scene") || DEFAULT.scene, custom: H.get("custom") ? "#" + H.get("custom").toLowerCase() : null });
+const edits = {}, rev = {};  // words typed on the page, per scene and language, and a count of changes for repainting
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let motion = !reduced.matches;
+
+function valid() {
+  const s = state;
+  if (!DATA.colors[s.color]) s.color = DEFAULT.color;
+  if (!(Number.isInteger(s.shade) && s.shade >= 0 && s.shade < DATA.colors[s.color].shades.length)) s.shade = 0;
+  if (!(Number.isInteger(s.step) && s.step >= 0 && s.step < 11)) s.step = null;
+  if (s.variant !== "light") s.variant = "dark";
+  if (!DATA.types.some((t) => t[0] === s.type)) s.type = DEFAULT.type;
+  if (!DATA.scenes[s.scene]) s.scene = DEFAULT.scene;
+  if (!LANGS[s.lang]) s.lang = "en";
+  if (s.custom && !/^#[0-9a-f]{6}$/.test(s.custom)) s.custom = null;
 }
-if (!DATA.colors[state.color]) state.color = DEFAULT.color;
-if (!DATA.scenes[state.scene]) state.scene = DEFAULT.scene;
-if (!DATA.types.some(t => t[0] === state.type)) state.type = DEFAULT.type;
-if (!(Number.isInteger(state.shade) && state.shade >= 0)) state.shade = 0;
-if (!(Number.isInteger(state.step) && state.step >= 0 && state.step < 11)) state.step = null;
-if (state.custom && !/^#[0-9a-f]{6}$/.test(state.custom)) state.custom = null;
-if (location.hash) history.replaceState(null, "", location.pathname + location.search);  // a reload goes back to the defaults
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let motion = !still;
+// A shared link (#color=red&shade=2&variant=light&type=swiss&scene=bank&lang=fa) opens that view, then leaves the
+// address bar, so a reload goes back to the defaults (Blue). Links to the page's own sections (#library) only scroll.
+function fromHash() {
+  const H = new URLSearchParams(location.hash.slice(1));
+  if (!["scene", "color", "custom", "lang"].some((k) => H.has(k))) return false;
+  const n = (k) => /^\d+$/.test(H.get(k) || "") ? +H.get(k) : null;
+  state = { ...DEFAULT, color: H.get("color") || DEFAULT.color, shade: n("shade") ?? 0, step: n("step"), variant: H.get("variant"),
+    type: H.get("type") || DEFAULT.type, scene: H.get("scene") || DEFAULT.scene, lang: H.get("lang") || "en", clean: H.get("clean") === "1",
+    custom: H.get("custom") ? "#" + H.get("custom").toLowerCase() : null };
+  valid();
+  if (state.custom && ["warm", "complementary", "analogous", "monochrome", "core"].includes(H.get("light"))) {
+    const num = (k, lo, hi) => { const x = parseFloat(H.get(k)); return x >= lo && x <= hi ? x : 1; };
+    state.recipe = { harmony: H.get("light") === "core" ? "warm" : H.get("light"), ground_chroma: num("gc", 0.1, 1.5), deep: num("deep", 0.4, 1) };
+    if (H.get("light") === "core") state.recipe.accent = "core";
+  }
+  try { pendingWords = H.has("words") ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(H.get("words").replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0)))) : null; }
+  catch (e) { pendingWords = null; }  // a damaged link still opens its view, with the original words
+  history.replaceState(null, "", location.pathname + location.search);
+  return true;
+}
+// words typed on the page travel in the link as [title lines, answer, [[label, text]], credit]; they are checked
+// against the scene once its words have loaded, and dropped if they do not fit it
+let pendingWords = null;
+function applyWords() {
+  const p = pendingWords, o = WORDS[state.lang][state.scene], at = DATA.layout[state.scene].at, str = (x) => typeof x === "string" ? x.slice(0, 300) : "";
+  pendingWords = null;
+  if (!Array.isArray(p) || p.length !== 4 || !Array.isArray(p[0]) || !Array.isArray(p[2]) || p[2].length !== o.labels.length) return;
+  const title = p[0].slice(0, 2).map(str).filter(Boolean);
+  edits[wkey(state.scene)] = { title: title.length ? title : o.title, answer: str(p[1]), credit: str(p[3]), alt: o.alt,
+    labels: p[2].map((l, i) => [str(l[0]), E.wrap(str(l[1]), at[i][0] < 960 ? 30 : 34)]) };
+  rev[wkey(state.scene)] = (rev[wkey(state.scene)] || 0) + 1; editor.force = true; captions.dirty = true;
+}
+function link() {
+  const h = new URLSearchParams(state.custom ? { custom: state.custom.slice(1) } : { color: state.color, shade: state.shade });
+  if (!state.custom && state.step !== null) h.set("step", state.step);
+  if (state.custom && state.recipe) {
+    h.set("light", state.recipe.accent === "core" ? "core" : state.recipe.harmony); h.set("gc", state.recipe.ground_chroma); h.set("deep", state.recipe.deep);
+  }
+  h.set("variant", state.variant); h.set("type", state.type); h.set("scene", state.scene); h.set("lang", state.lang);
+  if (state.clean) h.set("clean", "1");
+  const e = edits[wkey(state.scene)];
+  if (e) {
+    const bytes = new TextEncoder().encode(JSON.stringify([e.title, e.answer, e.labels.map(([t, l]) => [t, l.join(" ")]), e.credit]));
+    h.set("words", btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+  }
+  return location.origin + location.pathname + "#" + h;
+}
 
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
-function copy(text, msg) { navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast(msg || "Copied"), () => toast("Copy failed")); }
-function ink(hex) { return lum(hex) > 0.36 ? "#111111" : "#ffffff"; }
-function lum(h) { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
+async function copy(text, msg = "Copied") {
+  try { await navigator.clipboard.writeText(text); toast(msg); return; } catch (e) { /* not allowed here: try the older way */ }
+  const t = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
+  t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  t.remove(); toast(ok ? msg : "This browser blocked copying. Select the text and copy it yourself.");
+}
+const announce = (msg) => { $("#announce").textContent = msg; };
+function ink(hex) { return E.contrast(hex, "#111111") > E.contrast(hex, "#ffffff") ? "#111111" : "#ffffff"; }
 
+// ---------- the theme on screen ----------
 const col = () => DATA.colors[state.color];
 const shade = () => col().shades[Math.min(state.shade, col().shades.length - 1)];
-
-// The theme on screen: an installed colour and shade (exact CSS from the build), or one the page builds itself,
-// around a ramp step (with the colour's own recipe, as new_theme.py --from does) or around the visitor's colour
-// (with the recipe of the nearest installed colour, as brand.py does).
+const nearest = (hex) => E.recipeFor(hex, DATA.colors);
+// An installed colour and shade uses the exact CSS from the build; a ramp step (with the colour's own recipe, as
+// new_theme.py --from does) or the visitor's colour (with the recipe they chose, or the nearest colour's, as brand.py
+// does) is built here, with the same maths as the Python tools.
 let made = null;
-function current() {
-  if (state.custom) return { hex: state.custom, recipe: (b => b ? DATA.colors[b].recipe : {})(E.recipeFor(state.custom, DATA.colors)) };
+function wanted() {
+  if (state.custom) { const b = nearest(state.custom); return { hex: state.custom, recipe: state.recipe || (b ? DATA.colors[b].recipe : {}) }; }
   if (state.step !== null && shade().ramp[state.step] !== shade().core) return { hex: shade().ramp[state.step], recipe: col().recipe };
   return null;
 }
 function theme() {
-  const want = current();
-  if (!want) return (made = null);
-  if (!made || made.hex !== want.hex) {
-    const t = E.build(DATA.ref, want.hex, want.recipe);
-    made = { hex: want.hex, t, flat: { dark: E.flat(t.variants.dark), light: E.flat(t.variants.light) } };
+  const w = wanted();
+  if (!w) return (made = null);
+  const key = w.hex + JSON.stringify(w.recipe);
+  if (!made || made.key !== key) {
+    const t = E.build(DATA.ref, w.hex, w.recipe);
+    made = { key, hex: w.hex, t, flat: { dark: E.flat(t.variants.dark), light: E.flat(t.variants.light) } };
   }
   return made;
 }
-
-function chips(el, ramp, core, onPick, on) {
-  el.innerHTML = "";
-  DATA.steps.forEach((s, i) => {
-    const b = document.createElement("button");
-    const hex = ramp[i];
-    b.type = "button";
-    b.className = "chip" + (hex === core ? " core" : "") + (i === on ? " on" : "");
-    b.style.background = hex; b.style.color = ink(hex);
-    b.innerHTML = `<span>${s}</span><span>${hex.toUpperCase()}</span>`;
-    b.setAttribute("aria-label", `Step ${s}, ${hex.toUpperCase()}`);
-    b.setAttribute("aria-pressed", i === on);
-    b.onclick = () => onPick(hex, i);
-    el.appendChild(b);
-  });
+const look = () => [made ? "made" + made.key : state.color + "/" + shade().key, state.variant, state.type, state.lang].join("|");
+const TYPES = Object.fromEntries(DATA.types.map(([k, label, d, s, m, i]) => [k, { label, D: d, S: s, M: m, I: i }]));
+const TY = () => TYPES[state.type];
+let INK = {};  // the theme's text colours for the words layer, read from the CSS the page has just applied
+function readInk() {
+  const cs = getComputedStyle(root), g = (k) => cs.getPropertyValue("--" + k).trim();
+  INK = { T1: g("text-primary"), T2: g("text-secondary"), T3: g("text-muted"), W100: g("accent-100"), W300: g("accent-300"), VIGN: g("vignette"), G600: g("ground-600") };
 }
+
+// ---------- words ----------
+const WORDS = {}, wordsP = {};
+const loadWords = (lang) => wordsP[lang] ||= fetch(`site/words/${lang}.json?v=${V}`).then((r) => r.json()).then((d) => (WORDS[lang] = d));
+const wkey = (s) => s + "|" + state.lang;
+const wordsFor = (s) => edits[wkey(s)] || WORDS[state.lang][s];
+const dirOf = (w) => E.isRtl(w.title.join("")) ? "rtl" : "ltr";
 
 // ---------- live scenes ----------
 const docs = {}, pals = new WeakMap();
-const sceneDoc = (s) => docs[s] || (docs[s] = fetch(`site/scenes/${s}.json`).then(r => r.json()));
-const look = () => [made ? "made" + made.hex : state.color + "/" + shade().key, state.variant, state.type].join("|");
+const sceneDoc = (s) => docs[s] || (docs[s] = fetch(`site/scenes/${s}.json?v=${V}`).then((r) => r.json()));
 function palette(doc) {
   const key = look();
   let m = pals.get(doc); if (!m) pals.set(doc, m = {});
@@ -340,68 +538,131 @@ function palette(doc) {
   let out;
   if (made) {
     const f = made.flat[state.variant];
-    out = doc.mix[state.variant].map(r => r.length === 1 ? f[r[0]] : E.hexmix(f[r[0]], f[r[1]], r[2]));
+    out = doc.mix[state.variant].map((r) => r.length === 1 ? f[r[0]] : E.hexmix(f[r[0]], f[r[1]], r[2]));
   } else {
     const p = doc.pal[state.variant][`${state.color}/${shade().key}`];
     out = []; for (let i = 0; i < p.length; i += 6) out.push("#" + p.slice(i, i + 6));
   }
   return (m[key] = out);
 }
-const TYPE = Object.fromEntries(DATA.types.map(([k, , d, s, m, i]) => [k, { D: d, S: s, M: m, I: i }]));
+// one scene as SVG text: its clean art in the colours on screen, and (unless words is false) the words laid over it
+function sceneSvg(doc, s, prefix, words = true) {
+  const w = wordsFor(s), tpl = ((doc.art && doc.art[state.lang]) || doc.tpl)[state.variant];
+  const layer = words ? E.words(w, DATA.layout[s].at, INK, TY(), DATA.adv, state.variant === "light") : "";
+  return E.scene(tpl, palette(doc), TY(), prefix, w.alt, layer);
+}
+const wantOf = (el) => look() + "|" + (rev[wkey(el.dataset.scene)] || 0) + (el.id === "stage" ? (state.clean ? "|clean" : "|words") : "");
 async function paint(el) {
-  const s = el.dataset.scene, want = look();
+  const s = el.dataset.scene, want = wantOf(el);
   el.dataset.want = want;
   const doc = await sceneDoc(s);
+  await loadWords(state.lang);
   if (el.dataset.want !== want || el.dataset.scene !== s) return;  // a newer pick is already on its way
-  const pal = palette(doc), ty = TYPE[state.type], pre = el.dataset.prefix;
-  const svg = doc.tpl[state.variant].replace(/@(\d+|[A-Z])@/g, (m, k) => (k >= "0" && k <= "9") ? pal[+k] : k === "P" ? pre : ty[k]);
   if (el.id !== "stage") {
     // library cards are pictures, not live SVG: one element each instead of about 800, drawn once by the browser
+    const svg = sceneSvg(doc, s, el.dataset.prefix);
     const fonts = await embedFonts();
     if (el.dataset.want !== want) return;
     const url = URL.createObjectURL(new Blob([svg.replace(/^<svg([^>]*)>/, `<svg$1><style>${fonts}</style>`)], { type: "image/svg+xml" }));
     let img = el.querySelector("img");
     if (!img) { el.innerHTML = '<img alt="" decoding="async"><i class="gr o"></i><i class="gr s"></i>'; img = el.querySelector("img"); }
-    const old = img.src;
-    img.onload = () => { if (old.startsWith("blob:")) URL.revokeObjectURL(old); };
+    img.onload = img.onerror = () => URL.revokeObjectURL(url);  // the picture is decoded; the large SVG text can go
     img.src = url;
     el.dataset.painted = want;
     return;
   }
-  el.innerHTML = svg + '<i class="gr o"></i><i class="gr s"></i>';
+  el.innerHTML = sceneSvg(doc, s, el.dataset.prefix, !state.clean) + '<i class="gr o"></i><i class="gr s"></i>';
   el.dataset.painted = want;
   // motion: flow marks pulse in a wave along their line, stars twinkle, lamp pools breathe (all CSS)
-  el.querySelectorAll('g[filter*="dotglow"]').forEach(g => {
+  el.querySelectorAll('g[filter*="dotglow"]').forEach((g) => {
     const n = g.children.length;
     [...g.children].forEach((d, i) => d.style.setProperty("--d", (-(n - i) * 0.16).toFixed(2) + "s"));
   });
   el.querySelectorAll('circle[filter*="dotglow"]').forEach((c, i) => c.style.setProperty("--d", (-((i * 1.37) % 3.2)).toFixed(2) + "s"));
-  if (el.id === "stage") el.querySelectorAll("g.part").forEach((g, i) => {
+  el.querySelectorAll("g.part").forEach((g, i) => {
     g.addEventListener("pointerenter", () => focusPart(i));
     g.addEventListener("pointerleave", () => focusPart(null));
   });
 }
-
-// hover or focus a numbered part: the rest of the labels dim and its anchor pulses
+// hover or focus a numbered part: the rest of the labels dim, its anchor pulses (while motion is on) and the caption
+// says what it does
 function focusPart(i) {
-  const stage = $("#stage"), parts = DATA.scenes[state.scene].parts;
+  const stage = $("#stage"), w = wordsFor(state.scene);
   stage.classList.toggle("focus", i !== null);
   stage.querySelectorAll("g.part").forEach((g, k) => g.classList.toggle("on", k === i));
-  document.querySelectorAll("#parts button").forEach((b, k) => b.classList.toggle("on", k === i));
-  $("#stage-answer").textContent = i === null ? DATA.scenes[state.scene].answer : `${parts[i][0]}: ${parts[i][1]}`;
+  $$("#parts button").forEach((b, k) => b.classList.toggle("on", k === i));
+  $("#stage-answer").textContent = i === null ? w.answer : `${w.labels[i][0]}: ${w.labels[i][1].join(" ")}`;
 }
 const seen = new Set();
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { seen.add(e.target); if (e.target.dataset.painted !== look()) paint(e.target); } else seen.delete(e.target);
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { seen.add(e.target); if (e.target.dataset.painted !== wantOf(e.target)) paint(e.target); } else seen.delete(e.target);
 }), { rootMargin: "800px" });
 // the big scene only moves while it is on screen, so its animation never slows the rest of the page
 new IntersectionObserver(([e]) => $("#stage").classList.toggle("away", !e.isIntersecting)).observe($("#stage"));
 // fetch every scene's data once the visitor heads for the library, so scrolling never waits on the network
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); Object.keys(DATA.scenes).forEach(sceneDoc); } }, { rootMargin: "1500px" }).observe($("#library"));
 
+// ---------- tokens ----------
+let KEYS = null;  // the variable names export.variant_css() writes, in its order
+function varsFor(v) {
+  if (made) return E.variantCss(made.t.variants[v].colors, v === "light", DATA.names);
+  KEYS ||= Object.keys(E.variantCss(E.build(DATA.ref, DATA.ref.core).variants.dark.colors, false, DATA.names));
+  const probe = document.createElement("i");
+  probe.hidden = true;
+  Object.assign(probe.dataset, { color: state.color, shade: shade().key, theme: v });
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe), out = {};
+  for (const k of KEYS) { const x = cs.getPropertyValue("--" + k).trim(); if (x) out[k] = x; }
+  probe.remove();
+  return out;
+}
+// export.tokens_css() for the view on screen: its colour, shade or made colour, its type set, and its variant first
+function tokensCss() {
+  const t = TY(), v = state.variant, o = v === "dark" ? "light" : "dark";
+  const name = state.custom ? "Your colour" : col().name, core = made ? made.hex : shade().core;
+  const shared = [`--font-display: ${t.D};`, `--font-sans: ${t.S};`, `--font-mono: ${t.M};`, `--subtitle-style: ${t.I};`];
+  for (const [n, s] of Object.entries(DATA.scale)) shared.push(`--fs-${n}: ${s.size}px;`, `--lh-${n}: ${s.line}px;`);
+  DATA.spacing.forEach((x, i) => shared.push(`--space-${i + 1}: ${x}px;`));
+  DATA.radius.forEach((x, i) => shared.push(`--radius-${i + 1}: ${x}px;`));
+  const block = (x) => Object.entries(varsFor(x)).map(([k, val]) => `--${k}: ${val};`).join("\n  ");
+  return `/* ${name} theme, core ${core}. Variant: set data-theme="dark" or "light" on <html>. */\n:root {\n  ${shared.join("\n  ")}\n}\n`
+    + `:root, [data-theme="${v}"] {\n  color-scheme: ${v};\n  ${block(v)}\n}\n[data-theme="${o}"] {\n  color-scheme: ${o};\n  ${block(o)}\n}\n`;
+}
+const ROLES = { bg: "Page background", surface: "Cards and panels", "surface-2": "Raised areas and hover", border: "Lines and outlines",
+  text: "Main text, 7:1", "text-2": "Secondary text, 4.5:1", "text-3": "Muted text and credits", primary: "Action fill, one per view",
+  "on-primary": "Label on an action", "primary-hover": "Action on hover", "accent-fg": "The one thing to look at", "on-accent": "Text on the accent",
+  link: "Links", info: "Information marks", support: "Water and weather only", ring: "Focus ring", ok: "Status: on plan, with a word",
+  warn: "Status: watch, with a word", err: "Status: at risk, with a word" };
+function tokenTiles(el, entries) {
+  el.innerHTML = entries.map(([k, v, role]) => `<button class="tok" type="button" data-var="${k}" aria-label="Copy var(--${k}), ${v}"><i style="background:${v}"></i><code>--${k}</code><small>${v}${role ? " · " + role : ""}</small></button>`).join("");
+}
+
+// ---------- contrast ----------
+function checks() {
+  const v = state.variant, vars = varsFor(v);
+  const ui = [["Body text on the page", "text", "bg", 7], ["Body text on cards", "text", "surface", 7], ["Secondary text", "text-2", "surface", 4.5],
+    ["Muted text", "text-3", "surface", 4.5], ["Links", "link", "surface", 4.5], ["Accent text", "accent-fg", "surface", 4.5],
+    ["Button label", "on-primary", "primary", 4.5], ["Button against the card", "primary", "surface", 3]];
+  const row = (name, r, min) => `<tr><td>${name} <span style="color:var(--text-3)">(needs ${min}:1)</span></td><td class="num">${r.toFixed(1)}:1</td><td class="${r >= min ? "ok" : "no"}">${r >= min ? "Pass" : "Fails"}</td></tr>`;
+  $("#checks-ui").innerHTML = `<caption>Interface</caption>` + ui.map(([n, a, b, min]) => row(n, E.contrast(vars[a], vars[b]), min)).join("");
+  // the illustration rules of kit.check_tokens(), each colour against every ground it may sit on (the worst one shown)
+  let c;
+  if (made) c = made.t.variants[v].colors;
+  else {
+    c = Object.fromEntries(Object.entries(DATA.names).map(([k, n]) => [k, vars[n]]));
+    [c.CORE_FILL, c.ON_CORE] = shade().fill[v];
+  }
+  const NAMES = { T1: "Titles and labels", T2: "Label text", T3: "Credit line", W300: "Answer line and leaders", ROSE3: "Tag prefix",
+    L100: "Information flow", B200: "Water flow", ON_CORE: "Text on the core fill" };
+  const worst = {};
+  for (const [k, , , r, need] of E.checkTokens(c, v === "light")) if (!(k in worst) || r < worst[k][0]) worst[k] = [r, need];
+  $("#checks-art").innerHTML = `<caption>Scenes, on every ground</caption>` + Object.entries(worst).map(([k, [r, need]]) => row(NAMES[k], r, need)).join("");
+}
+
 // ---------- state to page ----------
 function render() {
-  const c = col(), sh = shade(), t = theme();
+  valid();
+  const c = col(), sh = shade(), t = theme(), w = wordsFor(state.scene);
   root.dataset.type = state.type; root.dataset.theme = state.variant;
   root.style.cssText = "";
   root.style.setProperty("--grain-o", DATA.grain[state.variant][0]);
@@ -412,292 +673,529 @@ function render() {
     for (const [k, val] of Object.entries(v)) root.style.setProperty("--" + k, val);
     root.style.colorScheme = state.variant;
   } else { root.dataset.color = state.color; root.dataset.shade = sh.key; }
-  root.classList.toggle("own-colour", !!state.custom);
-  document.querySelectorAll(".sw, #lanterns button").forEach(b => b.setAttribute("aria-pressed", !state.custom && b.dataset.c === state.color));
-  document.querySelectorAll("#variant button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.variant));
-  document.querySelectorAll("#typeset button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === state.type));
-  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === state.scene));
-  document.querySelectorAll("#lib > button").forEach(b => b.setAttribute("aria-current", b.dataset.s === state.scene));
+  readInk();
+  lanterns();
+  $$(".sw, #lanterns button").forEach((b) => b.setAttribute("aria-pressed", String(!state.custom && b.dataset.c === state.color)));
+  $$("#variant button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === state.variant)));
+  $$("#typeset button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === state.type)));
+  $$("#langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === state.lang)));
+  $$("#tabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.s === state.scene)));
+  $$("#lib > button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.s === state.scene)));
   const shades = $("#shade"); shades.innerHTML = "";
   $("#shade-wrap").hidden = c.shades.length < 2;
   c.shades.forEach((x, i) => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = x.name; b.title = x.core.toUpperCase();
-    b.setAttribute("aria-pressed", !state.custom && x === sh);
-    b.onclick = () => { state.custom = null; state.shade = i; render(); };
+    b.setAttribute("aria-pressed", String(!state.custom && x === sh));
+    b.onclick = () => { state.custom = null; state.shade = i; state.step = null; render(); };
     shades.appendChild(b);
   });
   // a reset shows only when its control is away from the default
   const def = { color: state.color === DEFAULT.color, shade: state.shade === 0, step: state.step === null, variant: state.variant === c.variant,
-    type: state.type === c.type, custom: !state.custom };
-  def.all = Object.values(def).every(Boolean);
-  document.querySelectorAll("[data-reset]").forEach(b => { b.hidden = def[b.dataset.reset]; });
+    type: state.type === c.type, custom: !state.custom, lang: state.lang === "en" };
+  def.all = Object.values(def).every(Boolean) && !state.clean;
+  $$("[data-reset]").forEach((b) => { b.hidden = def[b.dataset.reset]; });
   const stepName = state.step !== null && made && !state.custom ? `, rebuilt around step ${DATA.steps[state.step]} ${made.hex.toUpperCase()}` : "";
-  const base = state.custom ? E.recipeFor(state.custom, DATA.colors) : null;
+  const base = state.custom ? nearest(state.custom) : null;
   $("#pick-sub").textContent = state.custom
-    ? `Your colour ${state.custom.toUpperCase()}, made with the ${base ? DATA.colors[base].name + " recipe" : "default recipe, since no installed colour is close"}.`
+    ? `Your colour ${state.custom.toUpperCase()}, made with ${state.recipe ? "the light you chose" : base ? "the " + DATA.colors[base].name + " recipe" : "the default recipe, since no installed colour is close"}.`
     : `${c.name}${c.shades.length > 1 ? ", " + sh.name + " " + sh.core.toUpperCase() : ""}${stepName}: ${c.built}. Best for ${c.best}.`;
+  $("#custom-bar").hidden = !state.custom;
   $("#custom-dot").style.background = state.custom || "transparent";
   $("#custom-note").textContent = state.custom ? `You are trying ${state.custom.toUpperCase()}. To keep it, run the command under Your colour.` : "";
   // stage
   const stage = $("#stage");
   if (stage.dataset.scene !== state.scene) { stage.dataset.scene = state.scene; stage.dataset.painted = ""; }
-  if (stage.dataset.painted !== look()) paint(stage);
-  $("#stage-title").textContent = DATA.scenes[state.scene].title;
-  $("#stage-answer").textContent = DATA.scenes[state.scene].answer;
+  if (stage.dataset.painted !== wantOf(stage)) paint(stage);
+  const dir = dirOf(w);
+  for (const el of [$("#caption"), $("#parts")]) { el.dir = dir; el.lang = state.lang; }
+  $("#stage-title").textContent = w.title.join(" ");
+  $("#stage-answer").textContent = w.answer;
   stage.classList.toggle("moving", motion);
   $("#motion").textContent = motion ? "Pause motion" : "Play motion";
-  $("#motion").setAttribute("aria-pressed", !motion);
-  const parts = $("#parts");
-  if (parts.dataset.scene !== state.scene) {
-    parts.dataset.scene = state.scene; parts.innerHTML = "";
-    DATA.scenes[state.scene].parts.forEach(([title], i) => {
+  $("#motion").setAttribute("aria-pressed", String(!motion));
+  $("#words-toggle").textContent = state.clean ? "Show the words" : "Hide the words";
+  $("#words-toggle").setAttribute("aria-pressed", String(state.clean));
+  const parts = $("#parts"), pk = wkey(state.scene) + "|" + (rev[wkey(state.scene)] || 0);
+  parts.hidden = state.clean;
+  if (parts.dataset.k !== pk) {
+    parts.dataset.k = pk; parts.innerHTML = "";
+    w.labels.forEach(([title], i) => {
       const b = document.createElement("button");
-      b.type = "button"; b.innerHTML = `<b>${i + 1}</b>${title}`;
+      b.type = "button"; b.innerHTML = `<b>${i + 1}</b>${E.esc(title)}`;
       b.onpointerenter = b.onfocus = () => focusPart(i);
       b.onpointerleave = b.onblur = () => focusPart(null);
       b.onclick = () => focusPart(b.classList.contains("on") ? null : i);
       parts.appendChild(b);
     });
   }
-  seen.forEach(el => { if (el.dataset.painted !== look()) paint(el); });
-  // ramp of the current shade; the picked step stays marked until it is reset
-  if (state.custom) chips($("#ramp"), E.STEPS.map(s => made.t.variants.dark.colors["CORE_" + s]), state.custom, h => copy(h.toUpperCase()), -1);
+  editor();
+  commands();
+  seen.forEach((el) => { if (el.dataset.painted !== wantOf(el)) paint(el); });
+  captions();
+  // ramp of the current colour; a click rebuilds the page around that step and copies its hex
+  if (state.custom) chips($("#ramp"), E.STEPS.map((s) => made.t.variants.dark.colors["CORE_" + s]), state.custom, (hex) => { setOwn(hex); copy(hex.toUpperCase(), `Rebuilt around ${hex.toUpperCase()}, copied`); }, -1);
   else chips($("#ramp"), sh.ramp, sh.core, (hex, i) => {
-    state.step = hex === sh.core ? null : i; render(); copy(hex.toUpperCase(), `${hex.toUpperCase()} copied`);
+    state.step = hex === sh.core ? null : i; render(); copy(hex.toUpperCase(), `Rebuilt around ${hex.toUpperCase()}, copied`);
   }, state.step);
-  // downloads: the installed colour, or the nearest one while trying your own
+  // tokens
+  const vars = varsFor(state.variant);
+  tokenTiles($("#sem-tokens"), Object.keys(ROLES).filter((k) => vars[k]).map((k) => [k, vars[k], ROLES[k]]));
+  tokenTiles($("#raw-tokens"), Object.entries(vars).filter(([k]) => !(k in ROLES)).map(([k, v]) => [k, v, ""]));
+  specimen();
+  // downloads: release files exist for the installed colours, so a made colour gets the nearest one's
   const key = state.custom ? (base || "blue") : state.color, kc = DATA.colors[key], slug = "lantern-" + key;
   $("#get-sub").textContent = state.custom
-    ? `You are trying your own colour, so these files are for the nearest installed one, ${kc.name}.`
+    ? `You are trying your own colour, so the skill and templates below are for the nearest installed one, ${kc.name}. tokens.css is made for your colour.`
     : `Everything below is for ${c.name}. Pick another colour above and the links change with it.`;
+  $("#tokens-note").textContent = `CSS variables for ${state.custom ? "your colour" : c.name + (c.shades.length > 1 ? " " + sh.name : "")}${made && !state.custom ? " at step " + DATA.steps[state.step] : ""} in both variants, ${state.variant} first, with the ${TY().label} type set. Set data-theme on the html element to switch.`;
   $("#cmd").textContent = `/plugin marketplace add ${DATA.owner}/lantern-design-system\n/plugin install ${slug}@lantern-design-system`;
-  $("#zip").href = `${REPO}/releases/latest/download/${slug}.zip`;
-  $("#deck-dark").href = `${REPO}/releases/latest/download/${slug}-dark.pptx`;
-  $("#deck-light").href = `${REPO}/releases/latest/download/${slug}-light.pptx`;
-  $("#tokens").href = `site/tokens/${key}.css`;
-  $("#tokens").setAttribute("download", `${key}-tokens.css`);
+  const rel = (f) => `${REPO}/releases/latest/download/${f}`;
+  $("#zip").href = rel(`${slug}.zip`); $("#zip-all").href = rel("lantern-design-system.zip");
+  $("#deck-dark").href = rel(`${slug}-dark.pptx`); $("#deck-light").href = rel(`${slug}-light.pptx`);
+  $("#deck-fa-dark").href = rel(`${slug}-dark-fa.pptx`); $("#deck-fa-light").href = rel(`${slug}-light-fa.pptx`);
   checks();
 }
 
-// the WCAG rules every Lantern colour is built to pass, measured on the colours now on screen
-function checks() {
-  const v = (k) => getComputedStyle(root).getPropertyValue("--" + k).trim();
-  const rows = [["Body text on the page", "text", "bg", 7], ["Body text on cards", "text", "surface", 7], ["Secondary text", "text-2", "surface", 4.5],
-    ["Muted text", "text-3", "surface", 4.5], ["Links", "link", "surface", 4.5], ["Accent text", "accent-fg", "surface", 4.5],
-    ["Button label", "on-primary", "primary", 4.5], ["Button against the card", "primary", "surface", 3]];
-  $("#checks").innerHTML = rows.map(([name, a, b, min]) => {
-    const r = E.contrast(v(a), v(b)), ok = r >= min;
-    return `<tr><td>${name} <span style="color:var(--text-3)">(needs ${min}:1)</span></td><td>${r.toFixed(1)}:1</td><td class="${ok ? "ok" : "no"}">${ok ? "Pass" : "Fails"}</td></tr>`;
-  }).join("");
+function chips(el, ramp, core, onPick, on) {
+  el.innerHTML = "";
+  DATA.steps.forEach((s, i) => {
+    const b = document.createElement("button"), hex = ramp[i];
+    b.type = "button";
+    b.className = "chip" + (hex === core ? " core" : "") + (i === on ? " on" : "");
+    b.style.background = hex; b.style.color = ink(hex);
+    b.innerHTML = `<span>${s}</span><span class="hex">${hex.toUpperCase()}</span>`;
+    b.setAttribute("aria-label", `Step ${s}, ${hex.toUpperCase()}${hex === core ? ", the core" : ""}`);
+    b.setAttribute("aria-pressed", String(i === on));
+    b.onclick = () => onPick(hex, i);
+    el.appendChild(b);
+  });
 }
 
-// ---------- export: the scene on the stage, in the colours on screen ----------
-let fontCache = {};
-async function embedFonts() {
-  const key = "type:" + state.type;
-  return fontCache[key] ||= fontsFor();
+// library captions follow the language; the search reads them
+let capLang = null;
+function captions() {
+  if (capLang === state.lang && !captions.dirty) return;
+  capLang = state.lang; captions.dirty = false;
+  $$("#lib > button").forEach((b) => {
+    const w = wordsFor(b.dataset.s), cap = b.querySelector(".cap");
+    cap.dir = dirOf(w); cap.lang = state.lang;
+    cap.innerHTML = `<b>${E.esc(w.title.join(" "))}</b>${E.esc(w.answer)}<br><code>${b.dataset.s}</code>`;
+    b.setAttribute("aria-label", `${w.title.join(" ")} Open it on the stage.`);
+  });
+  find();
 }
-async function fontsFor() {
-  const fams = Object.values(TYPE[state.type]).filter(x => x.includes(",")).map(x => x.split(",")[0].replace(/'/g, "").trim());
-  const css = await (fontCache.css ||= fetch("site/fonts.css").then(r => r.text()));
-  const rules = css.split("\n").filter(r => fams.some(f => r.includes(`'${f}'`)));
-  const out = await Promise.all(rules.map(async r => {
+function find() {
+  const q = $("#find").value.trim().toLowerCase();
+  let n = 0;
+  $$("#lib > button").forEach((b) => {
+    const s = b.dataset.s, w = wordsFor(s);
+    const hay = [s.replace(/_/g, " "), DATA.scenes[s], ...w.title, w.answer, ...w.labels.flat(2)].join(" ").toLowerCase();
+    b.hidden = !!q && !q.split(/\s+/).every((t) => hay.includes(t));
+    if (!b.hidden) n++;
+  });
+  $("#found").textContent = q ? (n ? `${n} of ${Object.keys(DATA.scenes).length} scenes` : `No scene matches ${$("#find").value.trim()}. Try another word.`) : "";
+}
+
+// ---------- the words editor and the voice check ----------
+function editor() {
+  const k = wkey(state.scene), box = $("#edit-fields");
+  if (box.dataset.k === k && !editor.force) return;
+  editor.force = false; box.dataset.k = k;
+  const w = wordsFor(state.scene), at = DATA.layout[state.scene].at;
+  box.dir = dirOf(w); box.lang = state.lang;
+  const field = (id, label, val, hint, area) => `<label class="field">${label}${area ? `<textarea class="input" id="${id}" rows="3">${E.esc(val)}</textarea>` : `<input class="input" id="${id}" value="${E.esc(val)}">`}<span class="hint">${hint}</span></label>`;
+  box.innerHTML = field("w-t1", "Question, first line", w.title[0] || "", "A real question, two lines at most, about 8 words in all")
+    + field("w-t2", "Question, second line", w.title[1] || "", "Leave it empty for a one-line question")
+    + field("w-a", "Answer line", w.answer, "One sentence, about 12 words")
+    + w.labels.map(([t, lines], i) => field(`w-l${i}`, `Part ${i + 1}, its name`, t, "The thing named, about 3 words")
+      + field(`w-b${i}`, `Part ${i + 1}, what it does`, lines.join(" "), `Present tense, wrapped to ${at[i][0] < 960 ? 30 : 34} characters a line, 3 lines at most`, true)).join("")
+    + field("w-c", "Credit", w.credit, "The source, then what is stylised");
+  box.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", () => { clearTimeout(editor.t); editor.t = setTimeout(collect, 150); }));
+  voice(w);
+}
+function collect() {
+  const k = wkey(state.scene), o = WORDS[state.lang][state.scene], at = DATA.layout[state.scene].at, v = (id) => $("#" + id).value.trim();
+  const title = [v("w-t1"), v("w-t2")].filter(Boolean);
+  const w = { title: title.length ? title : o.title, answer: v("w-a"), labels: o.labels.map(([, lines], i) => {
+    const body = v(`w-b${i}`).replace(/\s+/g, " ");
+    return [v(`w-l${i}`), body === lines.join(" ") ? lines : E.wrap(body, at[i][0] < 960 ? 30 : 34)];
+  }), credit: v("w-c"), alt: o.alt };
+  if (JSON.stringify(w) === JSON.stringify(o)) delete edits[k]; else edits[k] = w;
+  rev[k] = (rev[k] || 0) + 1;
+  captions.dirty = true;
+  voice(w);
+  render();
+}
+function voice(w) {
+  const notes = [], all = [...w.title, w.answer, ...w.labels.flat(2), w.credit].join(" ");
+  const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
+  const q = w.title.join(" ").trim();
+  notes.push([/[?؟]$/.test(q), "The title is a question and ends with a question mark."]);
+  notes.push([words(q) <= 10 && w.title.length <= 2, `The title is short: ${words(q)} words, about 8 is the aim.`]);
+  notes.push([!!w.answer && words(w.answer) <= 16, w.answer ? `The answer is one short sentence: ${words(w.answer)} words, about 12 is the aim.` : "The slide needs its answer line."]);
+  notes.push([!/[!¡]/.test(all), "No exclamation marks."]);
+  notes.push([!/\s[-–—]\s|—|–/.test(all), "No dashes used as punctuation; use a comma, a colon or brackets."]);
+  notes.push([!all.includes("&"), "\"and\", not \"&\"."]);
+  const avoid = DATA.voice.avoid.flatMap((r) => r[0].split(",").map((x) => x.trim())).filter((x) => x && new RegExp(`\\b${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(all));
+  notes.push([!avoid.length, avoid.length ? `Words to avoid: ${avoid.join(", ")}.` : "No words from the avoid list."]);
+  const long = w.labels.filter(([t, lines]) => words(t) > 4 || lines.length > 3).map(([t]) => t || "an unnamed part");
+  notes.push([!long.length, long.length ? `Too long for a label: ${long.join(", ")}.` : "Every label fits its slot."]);
+  $("#voice-notes").innerHTML = notes.map(([ok, t]) => `<li class="${ok ? "ok" : "no"}"><b>${ok ? "Fine" : "Check"}</b>${E.esc(t)}</li>`).join("");
+}
+
+// ---------- the commands that make this view with the scripts ----------
+function themeSetup() {
+  const hex = (state.custom || (made ? made.hex : shade().core)).toUpperCase();
+  if (state.custom) {
+    if (!state.recipe) return ["mybrand", `python scripts/brand.py mybrand "${hex}"`];
+    const r = state.recipe, f = [`--harmony ${r.harmony || "warm"}`];
+    if (r.accent) f.push(`--accent ${r.accent}`);
+    if (r.ground_chroma !== undefined) f.push(`--ground-chroma ${r.ground_chroma}`);
+    if (r.deep !== undefined) f.push(`--deep ${r.deep}`);
+    return ["mybrand", `python scripts/new_theme.py mybrand "${hex}" ${f.join(" ")}`];
+  }
+  if (made) { const n = `${state.color}-${DATA.steps[state.step]}`; return [n, `python scripts/new_theme.py ${n} "${hex}" --from ${state.color}`]; }
+  if (state.shade > 0) return [shade().key, `python scripts/new_theme.py ${shade().key} "${hex}" --from ${state.color}`];
+  return [state.color, null];
+}
+function commands() {
+  const [name, setup] = themeSetup(), s = state.scene, v = state.variant, t = state.type, lang = state.lang === "en" ? "" : " " + state.lang;
+  const rows = [];
+  if (setup) rows.push(["Build this colour as a theme first", setup]);
+  rows.push([state.clean ? "The drawing alone as a PNG" : "This slide as a PNG", `python scripts/scenes.py ${s} ${name} ${v} ${t}${lang}${state.clean ? " clean" : ""}`]);
+  rows.push(["A story with a seamless 8-second MP4 loop", `python scripts/social.py ${s} story ${name} ${v} ${t}${lang} --loop 8`]);
+  rows.push(["The ten-slide template", `python scripts/deck.py ${name} ${v} ${t}${state.lang === "fa" ? " --lang fa" : ""} --out ${name}.pptx`]);
+  rows.push(["Tokens, fonts, a Tailwind theme, ui.css and a demo page", `python scripts/export.py ${name} out/${name} --type ${t} --default ${v}`]);
+  const e = edits[wkey(s)];
+  if (e) {
+    const py = (x) => JSON.stringify(x);
+    rows.push(["This slide with your words, in Python", [
+      "from scenes import build, scene_words",
+      `w = scene_words(${py(s)}${lang ? ", " + py(state.lang) : ""})`,
+      `mine = [${e.labels.map(([a, l]) => `(${py(a)}, ${py(l.join(" "))})`).join(", ")}]`,
+      "labels = [(slot, key, t, x) for (slot, key, _, _), (t, x) in zip(w[\"labels\"], mine)]",
+      `svg = build(${py(s)}, words={"title": ${py(e.title)}, "answer": ${py(e.answer)}, "labels": labels, "credit": ${py(e.credit)}}${lang ? ", lang=" + py(state.lang) : ""})`,
+    ].join("\n")]);
+  }
+  $("#cmds").innerHTML = rows.map(([label, cmd], i) => `<div class="cmd"><div class="row"><span>${E.esc(label)}</span><button class="btn btn-ghost" type="button" data-copy="cmd-${i}">Copy</button></div><pre id="cmd-${i}">${E.esc(cmd)}</pre></div>`).join("");
+}
+
+// ---------- type specimen, spacing, radius and the voice tables ----------
+function specimen() {
+  if (specimen.k === state.type) return;
+  specimen.k = state.type;
+  const ex = Object.fromEntries(DATA.voice.limits.map((r) => [r[0], r[3]]));
+  const sample = { "title-xl": "Break", "title-lg": ex["Title"], "label-title": ex["Callout title"], subtitle: ex["Subtitle"], answer: ex["Answer line"],
+    "answer-sm": ex["Answer line"], lead: "One idea per slide, said once.", body: ex["Callout body"], tag: ex["Tag"], data: "12 000", credit: ex["Credit"] };
+  $("#specimen").innerHTML = Object.entries(DATA.scale).map(([k, s]) => {
+    const style = `font: ${s.weight} ${s.size}px/${s.line}px var(--font-${s.family});${k === "subtitle" ? " font-style: var(--subtitle-style); color: var(--text-2);" : ""}${k.startsWith("answer") ? " color: var(--accent-fg);" : ""}${k === "credit" ? " color: var(--text-3);" : ""}`;
+    return `<div><span class="meta"><b>${k}</b>${s.size}/${s.line} · ${s.family} ${s.weight}<br>${E.esc(s.use)}</span><span class="s" style="${style}">${E.esc(sample[k] || k)}</span></div>`;
+  }).join("");
+}
+function staticFoundations() {
+  $("#spacing").innerHTML = DATA.spacing.map((x, i) => `<figure><span class="bar" style="width:${x}px"></span><figcaption>--space-${i + 1} · ${x}px</figcaption></figure>`).join("");
+  $("#radius").innerHTML = DATA.radius.map((x, i) => `<figure><span class="box" style="border-radius:${x}px"></span><figcaption>--radius-${i + 1} · ${x}px</figcaption></figure>`).join("");
+  const md = (s) => E.esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+  const table = (el, head, rows) => { el.insertAdjacentHTML("beforeend", `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody>`); };
+  table($("#voice-limits"), ["Slot", "Pattern", "Limit", "Example"], DATA.voice.limits);
+  table($("#voice-avoid"), ["Avoid", "Why", "Use"], DATA.voice.avoid);
+}
+const GALLERY = [
+  ["blue_factory_dark.jpg", 1100, 619, "A cut-away factory with its workshop and a supplier, lit through the night", "Cut-away scene", "python scripts/examples.py factory dark blue"],
+  ["purple_portrait_dark.jpg", 1100, 733, "A person in profile and a robot face each other across a glowing pane", "Close-up portrait", "python scripts/examples.py portrait dark purple"],
+  ["gold_break_dark.jpg", 1100, 619, "A break slide: a saucer over a lit town beside the word Break", "Break slide", "python scripts/examples.py break dark gold"],
+  ["components-dark.jpg", 1600, 900, "The component sheet: lanterns, machines, figures, flows and labels", "Every component on one sheet", "python scripts/examples.py sheet dark blue"],
+  ["loop.gif", 720, 406, "A looping animation of the saucer break slide", "A seamless loop, GIF and MP4", "python scripts/examples.py loop"],
+  ["deck.jpg", 1940, 750, "The ten slides of the template in Lantern Blue", "The slide template", "python scripts/deck.py blue --out blue.pptx"],
+  ["languages.jpg", 1920, 720, "The same slide in Polish, Vietnamese, Russian, Greek, Persian and Arabic", "Six languages, right to left included", "python scripts/examples.py languages"],
+];
+function gallery() {
+  $("#gallery").innerHTML = GALLERY.map(([f, w, h, alt, title, cmd], i) => `<figure><img src="images/${f}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`
+    + `<figcaption><b>${title}</b><pre id="g-${i}">${cmd}</pre><span class="row"><button class="btn btn-ghost" type="button" data-copy="g-${i}">Copy command</button></span></figcaption></figure>`).join("");
+}
+
+// ---------- export: the scene on the stage, in the colours and words on screen ----------
+const fontCache = {};
+function embedFonts() {
+  const key = "type:" + state.type + "|" + state.lang;
+  return fontCache[key] ||= fontsFor(state.lang === "fa");
+}
+async function fontsFor(arabic) {
+  const t = TY(), fams = [t.D, t.S, t.M].map((x) => x.split(",")[0].replace(/'/g, "").trim());
+  if (arabic) fams.push("Vazirmatn");
+  const css = await (fontCache.css ||= fetch("site/fonts.css?v=" + V).then((r) => r.text()));
+  const rules = css.split("\n").filter((r) => fams.some((f) => r.includes(`'${f}'`)));
+  const out = await Promise.all(rules.map(async (r) => {
     const url = r.match(/url\(([^)]+)\)/)[1];
-    const data = await (fontCache[url] ||= fetch("site/" + url).then(x => x.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })));
+    const data = await (fontCache[url] ||= fetch("site/" + url).then((x) => x.blob()).then((b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); })));
     return r.replace(/url\([^)]+\)/, `url(${data})`);
   }));
   return out.join("\n");
 }
-async function svgText() {
-  const svg = $("#stage svg").cloneNode(true);
-  svg.querySelectorAll("[style]").forEach(n => n.removeAttribute("style"));
-  svg.querySelectorAll(".part").forEach(n => n.removeAttribute("class"));
-  const st = document.createElementNS("http://www.w3.org/2000/svg", "style");
-  st.textContent = await embedFonts();
-  svg.insertBefore(st, svg.firstChild);
-  return new XMLSerializer().serializeToString(svg);
+const withFonts = async (svg) => svg.replace(/^<svg([^>]*)>/, `<svg$1><style>${await embedFonts()}</style>`);
+async function slideSvg(words) {
+  const doc = await sceneDoc(state.scene);
+  return withFonts(sceneSvg(doc, state.scene, "", words).replace(/ class="part"/g, ""));
 }
-// the story (1080 x 1920): the question on top, the drawing large in the middle with numbered markers on its parts,
-// and the parts written out below, in the type set's fonts and the scene's own colours
+const ser = (n) => new XMLSerializer().serializeToString(n);
+// social.card(), output for output (engine.js card()): the question and answer over a fresh star field drawn for the
+// card's size, the drawing cropped to its focus and faded in below them
+function themeT() {  // the theme on screen by its Python names, as card() takes it
+  const v = state.variant;
+  if (made) return { ...made.t.variants[v].colors, ...made.t.variants[v].fx, light: v === "light" };
+  const vars = varsFor(v);
+  return { ...Object.fromEntries(Object.entries(DATA.names).map(([k, n]) => [k, vars[n]])), ...shade().fx[v], light: v === "light" };
+}
+async function cardSvg(fmt) {
+  const doc = await sceneDoc(state.scene);
+  return withFonts(E.card(sceneSvg(doc, state.scene, "", false), wordsFor(state.scene), fmt, DATA.layout[state.scene].focus, themeT(), TY(), DATA.adv));
+}
+// the story with the parts (1080 x 1920): the question on top, the drawing large with numbered markers on its parts,
+// and the parts written out below, measured in the browser
 const measure = (t, font) => { const c = measure.c ||= document.createElement("canvas").getContext("2d"); c.font = font; return c.measureText(t).width; };
 function wrapText(t, font, max) {
   const lines = []; let cur = "";
   for (const w of t.split(" ")) { const next = cur ? cur + " " + w : w; if (cur && measure(next, font) > max) { lines.push(cur); cur = w; } else cur = next; }
   return cur ? [...lines, cur] : lines;
 }
-const xml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-async function storySvg(W = 1080, H = 1920) {
-  const live = $("#stage svg"), box = live.getBoundingClientRect(), k0 = 1920 / box.width, ser = (n) => new XMLSerializer().serializeToString(n);
-  const kids = [...live.children], artI = kids.findIndex(n => n.tagName === "g" && /scale\(/.test(n.getAttribute("transform") || ""));
-  const r = kids[artI].getBoundingClientRect();
-  const x0 = Math.max(0, (r.left - box.left) * k0), x1 = Math.min(1920, (r.right - box.left) * k0);
-  const y0 = Math.max(0, (r.top - box.top) * k0), y1 = Math.min(1080, (r.bottom - box.top) * k0);
-  const texts = kids.filter(n => n.tagName === "text"), parts = [...live.querySelectorAll("g.part")];
-  const fill = (n) => n.getAttribute("fill"), sc = DATA.scenes[state.scene], ty = TYPE[state.type];
-  const titleFill = fill(texts[0]), answerFill = fill(texts.find(t => t.getAttribute("font-weight") === "500") || texts[0]);
-  const partFill = parts.length ? fill(parts[0].querySelector("text")) : titleFill, bodyFill = parts.length ? fill(parts[0].querySelectorAll("text")[1]) : titleFill;
-  const credit = texts[texts.length - 1];
-  const M = 84, maxW = W - 2 * M, out = [];
-  const T = (x, y, t, size, f, family, extra = "") => `<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" fill="${f}" ${extra}>${xml(t)}</text>`;
-  let y = 210;
-  for (const ln of wrapText(sc.title, `400 70px ${ty.D}`, maxW)) { out.push(T(M, y, ln, 70, titleFill, ty.D)); y += 82; }
-  y += 6;
-  for (const ln of wrapText(sc.answer, `500 32px ${ty.S}`, maxW)) { out.push(T(M + 2, y, ln, 32, answerFill, ty.S, 'font-weight="500"')); y += 44; }
-  const top = y + 40;
-  // the parts list, measured first so the drawing gets whatever room is left
-  const blocks = sc.parts.map(([t, body]) => [t, wrapText(body, `400 27px ${ty.S}`, maxW - 72)]);
-  const listH = blocks.reduce((h, [, b]) => h + 50 + b.length * 38 + 34, 0);
-  const s = Math.min((W - 24) / (x1 - x0), (H - 110 - listH - top - 80) / (y1 - y0)), artH = (y1 - y0) * s;
-  const free = H - 110 - listH - top - artH;  // a wide drawing leaves room: share it out above, between and below
-  const ax = (W - (x1 - x0) * s) / 2 - x0 * s, ay = top + free / 3 - y0 * s, bottom = top + free / 3 + artH + free / 3;
-  const ink = E.contrast(titleFill, answerFill) > E.contrast("#111111", answerFill) ? titleFill : "#111111";
-  const badge = (cx, cy, i, rr) => `<circle cx="${cx}" cy="${cy}" r="${rr + 5}" fill="none" stroke="${answerFill}" stroke-opacity="0.45" stroke-width="2"/>`
-    + `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${answerFill}"/>`
-    + T(cx, cy + rr * 0.36, String(i + 1), Math.round(rr * 1.05), ink, ty.M, 'text-anchor="middle" font-weight="500"');
-  parts.forEach((g, i) => {
-    const c = [...g.querySelectorAll("circle")].pop();
-    out.push(badge(+c.getAttribute("cx") * s + ax, +c.getAttribute("cy") * s + ay, i, 21));
-  });
-  let py = bottom + 30;
-  blocks.forEach(([t, lines], i) => {
-    out.push(badge(M + 22, py - 12, i, 22), T(M + 72, py, t, 38, partFill, ty.D));
-    py += 50;
-    for (const ln of lines) { out.push(T(M + 72, py, ln, 27, bodyFill, ty.S)); py += 38; }
-    py += 34;
-  });
-  if (credit) out.push(T(W / 2, H - 56, credit.textContent, 18, fill(credit), ty.S, 'text-anchor="middle"'));
-  const kb = H / 1080, tx = (W - 1920 * kb) / 2, ground = kids.slice(0, artI).filter(n => !["defs", "title", "style"].includes(n.tagName));
-  const vign = kids[artI + 1] && kids[artI + 1].tagName === "rect" ? kids[artI + 1] : null;
-  const strip = (t) => t.replace(/ style="[^"]*"/g, "").replace(/ class="part"/g, "");
-  return strip(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><style>${await embedFonts()}</style>`
-    + ser(live.querySelector("defs"))
-    + `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${ground.map(ser).join("")}</g>`
-    + `<g transform="translate(${ax.toFixed(2)},${ay.toFixed(2)}) scale(${s.toFixed(4)})">${ser(kids[artI])}</g>`
-    + (vign ? `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${ser(vign)}</g>` : "")
-    + out.join("") + "</svg>");
+async function labelsSvg(W = 1080, H = 1920) {
+  const doc = await sceneDoc(state.scene), sc = wordsFor(state.scene), ty = TY(), rtl = dirOf(sc) === "rtl";
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:-10000px;top:0;width:960px;height:540px;visibility:hidden";
+  host.innerHTML = sceneSvg(doc, state.scene, "x-", true);
+  document.body.appendChild(host);
+  try {
+    const live = host.querySelector("svg");
+    live.setAttribute("width", "960"); live.setAttribute("height", "540");
+    const box = live.getBoundingClientRect(), k0 = 1920 / box.width, kids = [...live.children];
+    const artI = kids.findIndex((n) => n.tagName === "g" && /scale\(/.test(n.getAttribute("transform") || ""));
+    const r = kids[artI].getBoundingClientRect();
+    const x0 = Math.max(0, (r.left - box.left) * k0), x1 = Math.min(1920, (r.right - box.left) * k0);
+    const y0 = Math.max(0, (r.top - box.top) * k0), y1 = Math.min(1080, (r.bottom - box.top) * k0);
+    const grp = [...live.querySelectorAll("g.part")], M = 84, maxW = W - 2 * M, out = [];
+    const X = (x) => rtl ? W - x : x;
+    const T = (x, y, t, sz, f, family, extra = "") => `<text x="${X(x)}" y="${y}" font-family="${family}" font-size="${sz}" fill="${f}" ${extra}${rtl ? ' direction="rtl"' : ""}>${E.esc(t)}</text>`;
+    let y = 210;
+    for (const ln of wrapText(sc.title.join(" "), `400 70px ${ty.D}`, maxW)) { out.push(T(M, y, ln, 70, INK.T1, ty.D)); y += 82; }
+    y += 6;
+    for (const ln of wrapText(sc.answer, `500 32px ${ty.S}`, maxW)) { out.push(T(M + 2, y, ln, 32, INK.W300, ty.S, 'font-weight="500"')); y += 44; }
+    const top = y + 40;
+    const blocks = sc.labels.map(([t, lines]) => [t, wrapText(lines.join(" "), `400 27px ${ty.S}`, maxW - 72)]);
+    const listH = blocks.reduce((h, [, b]) => h + 50 + b.length * 38 + 34, 0);
+    const s = Math.min((W - 24) / (x1 - x0), (H - 110 - listH - top - 80) / (y1 - y0)), artH = (y1 - y0) * s;
+    const free = H - 110 - listH - top - artH;  // a wide drawing leaves room: share it out above, between and below
+    const ax = (W - (x1 - x0) * s) / 2 - x0 * s, ay = top + free / 3 - y0 * s, bottom = top + free / 3 + artH + free / 3;
+    const on = E.contrast(INK.T1, INK.W300) > E.contrast("#111111", INK.W300) ? INK.T1 : "#111111";
+    const badge = (cx, cy, i, rr) => `<circle cx="${cx}" cy="${cy}" r="${rr + 5}" fill="none" stroke="${INK.W300}" stroke-opacity="0.45" stroke-width="2"/>`
+      + `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${INK.W300}"/>`
+      + `<text x="${cx}" y="${cy + rr * 0.36}" font-family="${ty.M}" font-size="${Math.round(rr * 1.05)}" fill="${on}" text-anchor="middle" font-weight="500">${i + 1}</text>`;
+    grp.forEach((g, i) => { const c = [...g.querySelectorAll("circle")].pop(); out.push(badge(+c.getAttribute("cx") * s + ax, +c.getAttribute("cy") * s + ay, i, 21)); });
+    let py = bottom + 30;
+    blocks.forEach(([t, lines], i) => {
+      out.push(badge(X(M + 22), py - 12, i, 22), T(M + 72, py, t, 38, INK.T1, ty.D));
+      py += 50;
+      for (const ln of lines) { out.push(T(M + 72, py, ln, 27, INK.T2, ty.S)); py += 38; }
+      py += 34;
+    });
+    if (sc.credit) out.push(`<text x="${W / 2}" y="${H - 56}" font-family="${ty.S}" font-size="18" fill="${INK.T3}" text-anchor="middle"${rtl ? ' direction="rtl"' : ""}>${E.esc(sc.credit)}</text>`);
+    const kb = H / 1080, tx = (W - 1920 * kb) / 2, ground = kids.slice(0, artI).filter((n) => !["defs", "title", "style"].includes(n.tagName));
+    const after = kids.slice(artI + 1).filter((n) => n.tagName === "rect");  // the vignette, not the labels
+    return withFonts((`<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><title>${E.esc(sc.alt)}</title>` + ser(live.querySelector("defs"))
+      + `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${ground.map(ser).join("")}</g>`
+      + `<g transform="translate(${ax.toFixed(2)},${ay.toFixed(2)}) scale(${s.toFixed(4)})">${ser(kids[artI])}</g>`
+      + `<g transform="translate(${tx.toFixed(2)},0) scale(${kb.toFixed(4)})">${after.map(ser).join("")}</g>`
+      + out.join("") + "</svg>").replace(/ class="part"/g, ""));
+  } finally { host.remove(); }
 }
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function picture(w, h, svg) {
-  const art = await load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg || await svgText()));
-  const grain = await load("site/grain.png");
-  const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = cv.getContext("2d");
-  const sw = w, sh = svg ? h : Math.round(w * 9 / 16), y = Math.round((h - sh) / 2);
-  g.drawImage(art, 0, y, sw, sh);
-  if (h !== sh) {  // square and story: extend the scene's own edge colour above and below it
-    const [r, gg, b] = g.getImageData(2, y + 2, 1, 1).data;
-    g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(0, 0, w, y); g.fillRect(0, y + sh, w, h - y - sh);
-  }
-  const pat = g.createPattern(grain, "repeat");
-  pat.setTransform(new DOMMatrix().scale(w * 0.2667 / 512));
-  for (const [mode, a] of [["overlay", DATA.grain[state.variant][0]], ["screen", DATA.grain[state.variant][1]]]) {
-    if (!a) continue;
-    g.globalCompositeOperation = mode; g.globalAlpha = a; g.fillStyle = pat; g.fillRect(0, 0, w, h);
-  }
-  return new Promise(ok => cv.toBlob(ok, "image/png"));
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const art = await load(url), grain = await load("site/grain.png");
+    const cv = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = cv.getContext("2d");
+    g.drawImage(art, 0, 0, w, h);
+    const pat = g.createPattern(grain, "repeat");
+    pat.setTransform(new DOMMatrix().scale(Math.max(w, h * 16 / 9) * 0.2667 / 512));
+    for (const [mode, a] of [["overlay", DATA.grain[state.variant][0]], ["screen", DATA.grain[state.variant][1]]]) {
+      if (!a) continue;
+      g.globalCompositeOperation = mode; g.globalAlpha = a; g.fillStyle = pat; g.fillRect(0, 0, w, h);
+    }
+    return await new Promise((ok) => cv.toBlob(ok, "image/png"));
+  } finally { URL.revokeObjectURL(url); }
 }
 function save(blob, ext) {
-  const name = `lantern-${state.scene.replace(/_/g, "-")}-${state.custom ? state.custom.slice(1) : state.color + "-" + shade().key}-${state.variant}.${ext}`;
+  const name = `lantern-${state.scene.replace(/_/g, "-")}-${state.custom ? state.custom.slice(1) : state.color + "-" + shade().key}-${state.variant}${state.lang === "en" ? "" : "-" + state.lang}.${ext}`;
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name });
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return name;
 }
-document.querySelectorAll("[data-export]").forEach(b => b.onclick = async () => {
-  const kind = b.dataset.export;
-  b.disabled = true;
-  try {
-    if (kind === "svg") save(new Blob([await svgText()], { type: "image/svg+xml" }), "svg");
-    else if (kind === "story") save(await picture(1080, 1920, await storySvg()), "story.png");
-    else save(await picture(...{ png: [1920, 1080], square: [1080, 1080] }[kind]), kind === "png" ? "png" : kind + ".png");
-  } catch (e) { toast("Export failed"); } finally { b.disabled = false; }
-});
-// a copied link carries the whole view; the page itself always opens on the defaults (Blue) unless a link says otherwise
-function link() {
-  const h = new URLSearchParams(state.custom ? { custom: state.custom.slice(1) } : { color: state.color, shade: state.shade });
-  if (!state.custom && state.step !== null) h.set("step", state.step);
-  h.set("variant", state.variant); h.set("type", state.type); h.set("scene", state.scene);
-  return location.origin + location.pathname + "#" + h;
+async function exportNow(kind) {
+  if (kind === "svg") return save(new Blob([await slideSvg(!state.clean)], { type: "image/svg+xml" }), "svg");
+  if (kind === "slide" || kind === "slide2") { const k = kind === "slide2" ? 2 : 1; return save(await picture(1920 * k, 1080 * k, await slideSvg(!state.clean)), kind === "slide2" ? "2x.png" : "png"); }
+  if (kind === "clean") return save(await picture(1920, 1080, await slideSvg(false)), "drawing.png");
+  if (kind === "labels") return save(await picture(1080, 1920, await labelsSvg()), "story-parts.png");
+  const [w, h] = { square: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920] }[kind];
+  return save(await picture(w, h, await cardSvg(kind)), kind + ".png");
 }
+$("#export").onclick = async () => {
+  const b = $("#export"); b.disabled = true; b.textContent = "Preparing";
+  try { await loadWords(state.lang); toast(`Saved ${await exportNow($("#fmt").value)}`); }
+  catch (e) { console.error(e); toast("The export failed. Try again, or use the commands under Make it with the scripts."); }
+  finally { b.disabled = false; b.textContent = "Download"; }
+};
+$("#copy-alt").onclick = () => copy(wordsFor(state.scene).alt, "Alt text copied");
 $("#share").onclick = () => copy(link(), "Link copied");
-addEventListener("hashchange", () => location.reload());  // a link pasted into an open tab
+$("#tokens-dl").onclick = () => { const n = save(new Blob([tokensCss()], { type: "text/css" }), "tokens.css"); toast(`Saved ${n}`); };
+addEventListener("hashchange", async () => { if (fromHash()) { await loadWords(state.lang); if (pendingWords) applyWords(); recipeUI(); render(); own(); announceScene(); } });
 $("#motion").onclick = () => { motion = !motion; render(); };
+reduced.addEventListener("change", () => { motion = !reduced.matches; render(); });
+$("#words-toggle").onclick = () => { state.clean = !state.clean; render(); };
+$("#words-reset").onclick = () => { delete edits[wkey(state.scene)]; rev[wkey(state.scene)] = (rev[wkey(state.scene)] || 0) + 1; editor.force = true; captions.dirty = true; render(); toast("The original words are back"); };
+const announceScene = () => { const w = wordsFor(state.scene); announce(`On the stage: ${w.title.join(" ")}`); };
 
-function own(apply) {
-  const hex = $("#pickhex").value.toLowerCase(), r = E.ramp(hex);
-  chips($("#ownramp"), E.STEPS.map(s => r["CORE_" + s]), hex, h => { $("#pickhex").value = h; own(true); copy(h.toUpperCase()); }, -1);
-  const base = E.recipeFor(hex, DATA.colors);
+// ---------- your colour ----------
+function recipeUI() {
+  const hex = $("#pickhex").value.toLowerCase(), b = nearest(hex), r = state.recipe || (b ? DATA.colors[b].recipe : {});
+  $("#harmony").value = state.recipe ? (state.recipe.accent === "core" ? "core" : state.recipe.harmony || "warm") : "auto";
+  $("#gc").value = r.ground_chroma ?? 1; $("#deep").value = r.deep ?? 1;
+  $("#gc-out").textContent = (+$("#gc").value).toFixed(2); $("#deep-out").textContent = (+$("#deep").value).toFixed(2);
+}
+function readRecipe() {
+  const h = $("#harmony").value;
+  if (h === "auto") return null;
+  const r = { harmony: h === "core" ? "warm" : h, ground_chroma: +$("#gc").value, deep: +$("#deep").value };
+  if (h === "core") r.accent = "core";
+  return r;
+}
+function own() {
+  const hex = $("#pickhex").value.toLowerCase(), rmp = E.ramp(hex);
+  chips($("#ownramp"), E.STEPS.map((s) => rmp["CORE_" + s]), hex, (h) => { setOwn(h); copy(h.toUpperCase(), `${h.toUpperCase()} copied`); }, -1);
+  const base = nearest(hex);
   let note;
-  if (base) note = `Closest Lantern colour: <b>${DATA.colors[base].name}</b>. Your theme would use its recipe.`;
+  if (base) note = `Closest Lantern colour: <b>${DATA.colors[base].name}</b>. ${state.recipe ? "You chose the light yourself." : "Your theme would use its recipe."}`;
   else {
     const H = E.toOklch(hex)[2];
     const near = Object.entries(DATA.colors).filter(([, c]) => E.toOklch(c.core)[1] >= 0.045)
       .map(([k, c]) => { const d = Math.abs(E.toOklch(c.core)[2] - H); return [k, Math.min(d, 360 - d)]; }).sort((a, b) => a[1] - b[1])[0];
-    note = `No installed colour is close (the nearest is ${DATA.colors[near[0]].name}, ${Math.round(near[1])}° of hue away), so this would be a new colour on the default recipe.`;
+    note = `No installed colour is close (the nearest is ${DATA.colors[near[0]].name}, ${Math.round(near[1])}° of hue away), so this would be a new colour on ${state.recipe ? "the light you chose" : "the default recipe"}.`;
   }
   $("#ownnear").innerHTML = note;
-  $("#owncmd").textContent = `python scripts/brand.py mybrand "${hex.toUpperCase()}"\n# or from a logo:    python scripts/brand.py mybrand logo.png\n# or from a website: python scripts/brand.py mybrand https://example.com`;
-  if (apply) { state.custom = hex; render(); }
+  const saved = state.custom; state.custom = hex;
+  const [, cmd] = themeSetup();
+  state.custom = saved;
+  $("#owncmd").textContent = `${cmd}\n# or from a logo:    python scripts/brand.py mybrand logo.png\n# or from a website: python scripts/brand.py mybrand https://example.com`;
+  $("#own-apply").hidden = state.custom === hex;
 }
+function setOwn(hex, apply = true) {
+  $("#pickhex").value = hex; $("#hextext").value = hex.toUpperCase(); $("#hextext").removeAttribute("aria-invalid"); $("#hex-err").hidden = true;
+  if (apply) { state.custom = hex.toLowerCase(); recipeUI(); render(); }
+  own();
+}
+let frame = 0;
+$("#pickhex").addEventListener("input", () => { clearTimeout(frame); frame = setTimeout(() => setOwn($("#pickhex").value), 30); });
+$("#hextext").addEventListener("input", () => {
+  const v = $("#hextext").value.trim().replace(/^([0-9a-f]{6})$/i, "#$1");
+  const ok = /^#[0-9a-f]{6}$/i.test(v);
+  $("#hextext").setAttribute("aria-invalid", String(!ok)); $("#hex-err").hidden = ok || !$("#hextext").value.trim();
+  if (ok) { $("#pickhex").value = v.toLowerCase(); clearTimeout(frame); frame = setTimeout(() => { state.custom = v.toLowerCase(); recipeUI(); render(); own(); }, 200); }
+});
+for (const id of ["harmony", "gc", "deep"]) $("#" + id).addEventListener("input", () => {
+  if (id !== "harmony" && $("#harmony").value === "auto") $("#harmony").value = "warm";  // moving a slider means choosing the recipe
+  state.recipe = readRecipe(); state.custom = $("#pickhex").value.toLowerCase(); recipeUI(); render(); own();
+});
+$("#own-apply").onclick = () => setOwn($("#pickhex").value);
 
+// ---------- resets ----------
 const RESET = {
   color: () => { state.color = DEFAULT.color; state.shade = 0; state.step = null; state.custom = null; },
-  shade: () => { state.shade = 0; },
+  shade: () => { state.shade = 0; state.step = null; },
   step: () => { state.step = null; },
   variant: () => { state.variant = col().variant; },
   type: () => { state.type = col().type; },
-  custom: () => { state.custom = null; },
-  all: () => { Object.assign(state, DEFAULT, { scene: state.scene }); },
+  lang: () => { state.lang = "en"; },
+  custom: () => { state.custom = null; state.recipe = null; recipeUI(); },
+  all: () => { state = { ...DEFAULT, scene: state.scene }; recipeUI(); },
 };
-document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => { RESET[b.dataset.reset](); render(); });
+$$("[data-reset]").forEach((b) => b.onclick = () => { RESET[b.dataset.reset](); render(); own(); });
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-copy]"); if (c) copy($("#" + c.dataset.copy).textContent);
+  const t = e.target.closest(".tok"); if (t) copy(`var(--${t.dataset.var})`, `var(--${t.dataset.var}) copied`);
+});
 
 // ---------- build the static parts once ----------
-// the banner: each colour's lantern on its own ground, glowing in its own light
+// the banner: each colour's lantern on its own ground, glowing in its own light, redrawn when the variant changes so
+// the banner matches the page in dark and light
+function lanterns() {
+  if ($("#lanterns").dataset.v === state.variant) return;
+  $("#lanterns").dataset.v = state.variant;
+  $("#lanterns").querySelectorAll("button").forEach((b) => {
+    const k = b.dataset.c, [ground, light, metal] = DATA.colors[k].lamp[state.variant];
+    b.innerHTML = `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="lg-${k}"><stop offset="0" stop-color="${light}" stop-opacity=".9"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></radialGradient></defs>`
+      + `<rect width="60" height="80" fill="${ground}"/><circle class="pool" cx="30" cy="44" r="30" fill="url(#lg-${k})"/>`
+      + `<line x1="30" y1="0" x2="30" y2="20" stroke="${metal}" stroke-width="1.2"/><circle cx="30" cy="22" r="3" fill="none" stroke="${metal}" stroke-width="1.2"/>`
+      + `<path d="M20 32l4-6h12l4 6z" fill="${metal}"/><rect x="21" y="32" width="18" height="20" rx="2" fill="${light}"/>`
+      + `<path d="M22 52h16l-3 6h-10z" fill="${metal}"/></svg>`;
+  });
+}
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.c = k; b.setAttribute("aria-label", c.name); b.title = c.name;
-  b.innerHTML = `<svg viewBox="0 0 60 80" aria-hidden="true"><defs><radialGradient id="lg-${k}"><stop offset="0" stop-color="${c.light}" stop-opacity=".9"/><stop offset="1" stop-color="${c.light}" stop-opacity="0"/></radialGradient></defs>`
-    + `<rect width="60" height="80" fill="${c.ground}"/><circle class="pool" cx="30" cy="44" r="30" fill="url(#lg-${k})"/>`
-    + `<line x1="30" y1="0" x2="30" y2="20" stroke="${c.metal}" stroke-width="1.2"/><circle cx="30" cy="22" r="3" fill="none" stroke="${c.metal}" stroke-width="1.2"/>`
-    + `<path d="M20 32l4-6h12l4 6z" fill="${c.metal}"/><rect x="21" y="32" width="18" height="20" rx="2" fill="${c.light}"/>`
-    + `<path d="M22 52h16l-3 6h-10z" fill="${c.metal}"/></svg>`;
-  b.onclick = () => { state.custom = null; state.color = k; render(); };
+  b.onclick = () => { state.custom = null; state.color = k; state.step = null; render(); own(); };
   $("#lanterns").appendChild(b);
 });
 Object.entries(DATA.colors).forEach(([k, c]) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "sw"; b.dataset.c = k;
   b.innerHTML = `<i style="background:${c.core}"></i>${c.name}`;
-  // a new colour keeps the variant, type set, shade position and ramp step already chosen
-  b.onclick = () => { state.custom = null; state.color = k; render(); };
+  // a new colour keeps the variant, type set, language and shade position already chosen; a ramp step belongs to its colour
+  b.onclick = () => { state.custom = null; state.color = k; state.step = null; render(); own(); };
   $("#swatches").appendChild(b);
 });
-DATA.featured.forEach(s => {
+DATA.featured.forEach((s) => {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "btn"; b.dataset.s = s; b.textContent = DATA.scenes[s].short;
-  b.onclick = () => { state.scene = s; render(); };
+  b.type = "button"; b.className = "btn"; b.dataset.s = s; b.textContent = DATA.scenes[s];
+  b.onclick = () => { state.scene = s; render(); announceScene(); };
   $("#tabs").appendChild(b);
 });
 $("#stage").dataset.prefix = "st-";
 Object.keys(DATA.scenes).forEach((s, i) => {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.s = s;
-  b.setAttribute("aria-label", `${DATA.scenes[s].title} Open it large.`);
-  b.innerHTML = `<span class="art" data-scene="${s}" data-prefix="l${i}-"></span><span class="cap"><b>${DATA.scenes[s].title}</b>${DATA.scenes[s].answer}<br><code>${s}</code></span>`;
-  b.onclick = () => { state.scene = s; render(); $("#stage-h").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+  b.innerHTML = `<span class="art" data-scene="${s}" data-prefix="l${i}-"></span><span class="cap"></span>`;
+  b.onclick = () => {
+    state.scene = s; render(); announceScene();
+    $("#scenes-h").scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
+    $("#scenes-h").focus({ preventScroll: true });
+  };
   $("#lib").appendChild(b);
   io.observe(b.querySelector(".art"));
 });
-document.querySelectorAll("#variant button").forEach(b => b.onclick = () => { state.variant = b.dataset.v; render(); });
+$$("#variant button").forEach((b) => b.onclick = () => { state.variant = b.dataset.v; render(); });
 DATA.types.forEach(([k, label]) => {
   const b = document.createElement("button");
   b.type = "button"; b.dataset.t = k; b.textContent = label;
   b.onclick = () => { state.type = k; render(); };
   $("#typeset").appendChild(b);
 });
-document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($("#" + b.dataset.copy).textContent));
-let frame = 0;
-$("#pickhex").addEventListener("input", () => { clearTimeout(frame); frame = setTimeout(() => own(true), 30); });
-if (state.custom) $("#pickhex").value = state.custom;
-render(); own(false);
+DATA.langs.forEach(([k, name]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.l = k; b.textContent = name; b.lang = k;
+  b.onclick = async () => { state.lang = k; await loadWords(k); render(); announceScene(); };
+  $("#langs").appendChild(b);
+});
+$("#find").addEventListener("input", find);
+const dlg = $("#teaser");
+$("#watch").onclick = () => dlg.showModal();
+$("#teaser-close").onclick = () => dlg.close();
+dlg.addEventListener("close", () => dlg.querySelector("video").pause());
+staticFoundations();
+gallery();
+
+fromHash();
+if (state.custom) setOwn(state.custom, false);
+recipeUI();
+loadWords(state.lang).then(() => { if (pendingWords) applyWords(); render(); own(); });
 </script>
 </body>
 </html>
