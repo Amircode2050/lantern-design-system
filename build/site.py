@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO / "src" / "scripts"))
 sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
-from export import tailwind_js, tokens_css, variant_css  # noqa: E402
+from export import reduced_motion_css, shared_tokens, tailwind_js, tokens_css, tokens_json, variant_css  # noqa: E402
 import new_theme  # noqa: E402
 from kit import _ADV, FONT_MANIFEST, ROOT, SYS, F, T, grain_amp, grain_field, load_theme, render, set_theme  # noqa: E402
 from kit import wrap as kit_wrap  # noqa: E402
@@ -46,12 +46,8 @@ SHORT = {
 
 
 def styles():
-    """lantern.css: the type scale once, each type set, then every colour and variant as attribute blocks."""
-    out = [":root {"]
-    for name, s in SYS["type_scale"].items():
-        out += [f"  --fs-{name}: {s['size']}px;", f"  --lh-{name}: {s['line']}px;"]
-    out += [f"  --space-{i + 1}: {v}px;" for i, v in enumerate(SYS["spacing"])]
-    out += [f"  --radius-{i + 1}: {v}px;" for i, v in enumerate(SYS["radius"])] + ["}"]
+    """lantern.css: the shared tokens once, each type set, then every colour and variant as attribute blocks."""
+    out = [":root {", *("  " + x for x in shared_tokens()), "}", reduced_motion_css().rstrip()]
     for key, d in SYS["type_sets"].items():
         fonts = " ".join(f"--font-{r}: {SYS['fonts'][d[r]]['stack']};" for r in ("display", "sans", "mono"))
         out.append(f'[data-type="{key}"] {{ {fonts} --subtitle-style: {d["subtitle_style"]}; }}')
@@ -334,6 +330,12 @@ def page(langs):
         "adv": {**_ADV, "Vazirmatn": SYS["fonts"]["Vazirmatn"]["adv"]},
         "scale": SYS["type_scale"],
         "spacing": SYS["spacing"],
+        "shared": shared_tokens(),
+        "reduced": reduced_motion_css(),
+        "S": {"elevation": SYS["elevation"], "opacity": SYS["opacity"]},
+        "motion": SYS["motion"],
+        "layers": SYS["layers"],
+        "breakpoints": SYS["breakpoints"],
         "radius": SYS["radius"],
         "voice": voice(),
     }
@@ -403,6 +405,10 @@ def main():
         t = load_theme(c)
         css = tokens_css(c, t.get("default_type", "classic"), t.get("default_variant", "dark"))
         (SITE / "tokens" / f"{c}.css").write_text(css, encoding="utf-8", newline="\n")
+        dtcg = tokens_json(c, t.get("default_type", "classic"), t.get("default_variant", "dark"))
+        (SITE / "tokens" / f"{c}.json").write_text(
+            json.dumps(dtcg, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+        )
     (SITE / "icon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="3.5" r="2" fill="none" '
         'stroke="#1c1c1e" stroke-width="1.4"/><path d="M7 9l2-3h6l2 3z" fill="#1c1c1e"/><rect x="7.5" y="9" width="9" '

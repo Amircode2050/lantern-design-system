@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. Versions follow [semantic versioning](https://semver.org): a new colour or component is a minor release, a change that breaks existing scenes or token names is a major one.
 
+## 1.5.0
+
+- New tokens in every colour: motion (four durations and three easings, cut to 1 ms for anyone who prefers reduced motion), elevation (four shadows drawn in the theme's own ink, with a top highlight in dark), state layers for hover and press, an overlay surface and a scrim for menus and dialogs, stacking layers, breakpoints and a disabled opacity.
+- `tokens.json`: every colour's tokens in the W3C design tokens format (2025.10), from `export.py` and on the playground.
+- `tailwind.theme.js` adds the shadows, durations, easings, layers, opacity and breakpoints.
+- The playground shows the new tokens: shadow samples beside the colour tokens, and durations, easings, layers and breakpoints with what each is for.
+- The contrast check covers text on the overlay surface in every colour and shade.
+
 ## 1.4.0
 
 - 24 new library scenes, 48 in all: an AI agent, a chatbot, a card payment, vaccines and vaccine memory, an election, trains, an airport, an app release, a warehouse, email, a heatwave, insurance, encryption, a blockchain, a neural network, a search engine, inflation, the immune system, climate, a feedback loop, technical debt, company decisions and a roadmap. Each comes in Persian and Spanish too.

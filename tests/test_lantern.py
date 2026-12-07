@@ -67,6 +67,20 @@ class Themes(unittest.TestCase):
                 col = kit.load_theme(c)["variants"][v]["colors"]
                 self.assertGreaterEqual(contrast(col["CORE_FILL"], col["ON_CORE"]), 4.5, (c, v))
 
+    def test_tokens_json_carries_every_css_variable(self):
+        import export
+
+        for c in kit.colors():
+            doc = export.tokens_json(c, "classic", "dark")
+            for v in ("dark", "light"):
+                col = kit.load_theme(c)["variants"][v]["colors"]
+                css = dict(re.findall(r"--([a-z0-9-]+): ([^;]+);", export.variant_css(col, v == "light")))
+                self.assertEqual(set(doc[v]), set(css), (c, v))
+                for k, t in doc[v].items():
+                    if t["$type"] == "color":
+                        self.assertEqual(t["$value"]["hex"], css[k][:7], (c, v, k))
+                        self.assertEqual("alpha" in t["$value"], len(css[k]) == 9, (c, v, k))
+
     def test_theme_names_cannot_escape_the_themes_folder(self):
         for bad in ("../evil", "Red", "a/b", "1abc", ""):
             self.assertIsNone(new_theme.NAME.match(bad), bad)

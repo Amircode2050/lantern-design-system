@@ -103,7 +103,7 @@ The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/
 | Contrast check | See the WCAG ratios of the colours on screen, for the interface and for the scenes. |
 | Your colour | Try any brand colour, choose how its light is made, and copy the command that builds a theme from it. |
 | The scene library | Search all {{scene_count}} scenes in the colour and language you picked. |
-| Take it with you | Download the skill, every colour at once, the slide templates in dark, light and Persian, `tokens.css` for the view on screen, `tailwind.theme.js` and `ui.css`. |
+| Take it with you | Download the skill, every colour at once, the slide templates in dark, light and Persian, `tokens.css` for the view on screen, `tokens.json`, `tailwind.theme.js` and `ui.css`. |
 
 The page sends nothing anywhere. A copied link opens the view that was on screen, with any words you changed; reloading the page starts again from Blue.
 
@@ -429,9 +429,10 @@ python scripts/export.py teal out/teal --type modern --default dark
 
 | File | Contents |
 |---|---|
-| `tokens.css` | Every colour as a CSS variable for both variants (switch with `data-theme="dark"` or `"light"` on `<html>`), the shade ramp as `--core-50` to `--core-950`, semantic names (`--bg`, `--surface`, `--text`, `--primary`, `--accent-fg`, `--link`), fonts, type scale, spacing and radii. The names are the same in every colour, so changing colour means swapping one file. |
+| `tokens.css` | Every colour as a CSS variable for both variants (switch with `data-theme="dark"` or `"light"` on `<html>`), the shade ramp as `--core-50` to `--core-950`, semantic names (`--bg`, `--surface`, `--text`, `--primary`, `--accent-fg`, `--link`), fonts, type scale, spacing and radii, motion (`--duration-*`, `--ease-*`, cut to 1 ms for anyone who prefers reduced motion), elevation (`--shadow-1` to `--shadow-4`, drawn in the theme's own ink), state layers (`--state-hover`, `--state-press`), `--surface-overlay` and `--scrim` for menus and dialogs, stacking layers (`--layer-*`), breakpoints (`--bp-*`) and `--opacity-disabled`. The names are the same in every colour, so changing colour means swapping one file. |
+| `tokens.json` | The same tokens in the W3C design tokens format (2025.10), for Figma plugins, Style Dictionary and other tools. |
 | `fonts.css` | The type set's fonts, embedded. |
-| `tailwind.theme.js` | A Tailwind `theme.extend` block pointing at those variables. |
+| `tailwind.theme.js` | A Tailwind `theme.extend` block pointing at those variables, with shadows, durations, easings, layers and breakpoints. |
 | `ui.css` | Type classes, layout helpers and eight components: button, card, field, table, tag, callout, stat and a 16:9 slide frame. |
 | `demo.html` | Every component on one page, with a variant switch. |
 

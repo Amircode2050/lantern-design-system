@@ -5,11 +5,14 @@
     python export.py blue out/b --default light       light on :root, dark under [data-theme="dark"]
 
 tokens.css uses the same variable names for every colour, so switching colour is swapping one file,
-and switching variant is setting data-theme="dark" or "light" on <html>.
+and switching variant is setting data-theme="dark" or "light" on <html>. tokens.json holds the same tokens in the
+Design Tokens format (DTCG 2025.10), for Figma plugins, Style Dictionary and other tools.
 """
 
 import argparse
+import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -17,6 +20,60 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import ROOT, SYS, colors, contrast, font_css, hexmix, load_theme, stack_families
 from new_theme import NAMES
+
+
+def _px(n):
+    return "0" if n == 0 else f"{n}px"
+
+
+def _alpha(hex6, a):
+    """#rrggbb at opacity a as #rrggbbaa."""
+    return f"{hex6}{round(a * 255):02x}"
+
+
+def shadows(c, light):
+    """--shadow-1 to 4: the elevation recipe in the theme's ink; on dark grounds each also gets a faint top edge in
+    the text colour, since a shadow alone barely shows there."""
+    e = SYS["elevation"]
+    out = []
+    for level in e["layers"]["light" if light else "dark"]:
+        parts = [
+            f"{_px(x)} {_px(y)} {_px(b)}{' ' + _px(sp) if sp else ''} {_alpha(c['INK'], a)}" for x, y, b, sp, a in level
+        ]
+        if not light:
+            parts.insert(0, f"inset 0 1px 0 {_alpha(c['T1'], e['highlight'])}")
+        out.append(", ".join(parts))
+    return out
+
+
+def shared_tokens(type_set=None):
+    """The :root variables that are the same in every colour and variant (fonts only when a type set is given)."""
+    out = []
+    if type_set:
+        d = SYS["type_sets"][type_set]
+        out += [f"--font-{r}: {SYS['fonts'][d[r]]['stack']};" for r in ("display", "sans", "mono")]
+        out.append(f"--subtitle-style: {d['subtitle_style']};")
+    for name, s in SYS["type_scale"].items():
+        out += [f"--fs-{name}: {s['size']}px;", f"--lh-{name}: {s['line']}px;"]
+    out += [f"--space-{i + 1}: {v}px;" for i, v in enumerate(SYS["spacing"])]
+    out += [f"--radius-{i + 1}: {v}px;" for i, v in enumerate(SYS["radius"])]
+    m = SYS["motion"]
+    out += [f"--duration-{k}: {v['ms']}ms;" for k, v in m["duration"].items()]
+    out += [f"--ease-{k}: cubic-bezier({', '.join(str(x) for x in v['curve'])});" for k, v in m["easing"].items()]
+    out += [f"--layer-{k}: {v};" for k, v in SYS["layers"].items()]
+    out += [f"--bp-{k}: {v}px;" for k, v in SYS["breakpoints"].items()]
+    out.append(f"--opacity-disabled: {SYS['opacity']['disabled']};")
+    return out
+
+
+def reduced_motion_css():
+    """With reduced motion every duration becomes a millisecond: nothing moves, but transition events still fire."""
+    ms = SYS["motion"]["reduced"]
+    return (
+        "@media (prefers-reduced-motion: reduce) {\n  :root { "
+        + " ".join(f"--duration-{k}: {ms}ms;" for k in SYS["motion"]["duration"])
+        + " }\n}\n"
+    )
 
 
 def variant_css(c, light):
@@ -47,26 +104,25 @@ def variant_css(c, light):
         "info": c["L100"],
         "support": c["B200"],
         "ring": c["L200"],
+        "surface-overlay": c["G600"] if light else c["G800"],
+        "scrim": _alpha(c["INK"] if light else c["VIGN"], SYS["opacity"]["scrim"]["light" if light else "dark"]),
+        "state-hover": _alpha(c["T1"], SYS["opacity"]["hover"]),
+        "state-press": _alpha(c["T1"], SYS["opacity"]["press"]),
     }
+    sem.update({f"shadow-{i + 1}": v for i, v in enumerate(shadows(c, light))})
     return "\n  ".join(raw + [f"--{k}: {v};" for k, v in sem.items()])
 
 
 def tokens_css(color, type_set, default):
     tok = load_theme(color)
-    d = SYS["type_sets"][type_set]
     other = "light" if default == "dark" else "dark"
-    shared = [f"--font-{r}: {SYS['fonts'][d[r]]['stack']};" for r in ("display", "sans", "mono")] + [
-        f"--subtitle-style: {d['subtitle_style']};"
-    ]
-    for name, s in SYS["type_scale"].items():
-        shared += [f"--fs-{name}: {s['size']}px;", f"--lh-{name}: {s['line']}px;"]
-    shared += [f"--space-{i + 1}: {v}px;" for i, v in enumerate(SYS["spacing"])] + [
-        f"--radius-{i + 1}: {v}px;" for i, v in enumerate(SYS["radius"])
-    ]
     return (
         f'/* {tok["name"]} theme, core {tok["core"]}. Variant: set data-theme="dark" or "light" on <html>. */\n'
-        f":root {{\n  " + "\n  ".join(shared) + "\n}\n"
-        f':root, [data-theme="{default}"] {{\n  color-scheme: {default};\n  {variant_css(tok["variants"][default]["colors"], default == "light")}\n}}\n'
+        f":root {{\n  "
+        + "\n  ".join(shared_tokens(type_set))
+        + "\n}\n"
+        + reduced_motion_css()
+        + f':root, [data-theme="{default}"] {{\n  color-scheme: {default};\n  {variant_css(tok["variants"][default]["colors"], default == "light")}\n}}\n'
         f'[data-theme="{other}"] {{\n  color-scheme: {other};\n  {variant_css(tok["variants"][other]["colors"], other == "light")}\n}}\n'
     )
 
@@ -91,6 +147,10 @@ def tailwind_js():
             "accent-fg",
             "on-accent",
             "link",
+            "surface-overlay",
+            "scrim",
+            "state-hover",
+            "state-press",
         ]
     )
     size = ",\n      ".join(f"'{n}': ['var(--fs-{n})', 'var(--lh-{n})']" for n in SYS["type_scale"])
@@ -104,8 +164,83 @@ def tailwind_js():
         + " },\n"
         "    borderRadius: { "
         + ", ".join(f"'ds-{i + 1}': 'var(--radius-{i + 1})'" for i in range(len(SYS["radius"])))
-        + " },\n  } },\n};\n"
+        + " },\n"
+        "    boxShadow: { "
+        + ", ".join(f"'ds-{i + 1}': 'var(--shadow-{i + 1})'" for i in range(len(SYS["elevation"]["use"])))
+        + " },\n"
+        "    transitionDuration: { "
+        + ", ".join(f"'ds-{k}': 'var(--duration-{k})'" for k in SYS["motion"]["duration"])
+        + " },\n"
+        "    transitionTimingFunction: { "
+        + ", ".join(f"'ds-{k}': 'var(--ease-{k})'" for k in SYS["motion"]["easing"])
+        + " },\n"
+        "    zIndex: { " + ", ".join(f"'ds-{k}': 'var(--layer-{k})'" for k in SYS["layers"]) + " },\n"
+        "    opacity: { 'ds-disabled': 'var(--opacity-disabled)' },\n"
+        "    screens: { " + ", ".join(f"'ds-{k}': '{v}px'" for k, v in SYS["breakpoints"].items()) + " },\n"
+        "  } },\n};\n"
     )
+
+
+def _color(hex8):
+    """A #rrggbb or #rrggbbaa value as a DTCG colour."""
+    rgb = [round(int(hex8[i : i + 2], 16) / 255, 4) for i in (1, 3, 5)]
+    out = {"colorSpace": "srgb", "components": rgb, "hex": hex8[:7]}
+    if len(hex8) == 9:
+        out["alpha"] = round(int(hex8[7:9], 16) / 255, 4)
+    return out
+
+
+def _dim(n, unit="px"):
+    return {"value": n, "unit": unit}
+
+
+def tokens_json(color, type_set, default):
+    """Every token of tokens.css in the Design Tokens format (DTCG 2025.10): colours and shadows per variant, the
+    rest shared. Font sizes and spacing are in px, as in the CSS."""
+    tok = load_theme(color)
+    d = SYS["type_sets"][type_set]
+    m, e = SYS["motion"], SYS["elevation"]
+
+    def variant(v):
+        c = tok["variants"][v]["colors"]
+        light = v == "light"
+        vals = dict(re.findall(r"--([a-z0-9-]+): (#[0-9a-f]{6,8});", variant_css(c, light)))
+        out = {k: {"$type": "color", "$value": _color(x)} for k, x in vals.items()}
+        for i, level in enumerate(e["layers"][v]):
+            layers = [{"color": _color(_alpha(c["INK"], a)), "offsetX": _dim(x), "offsetY": _dim(y), "blur": _dim(b),
+                       "spread": _dim(sp)} for x, y, b, sp, a in level]  # fmt: skip
+            if not light:
+                layers.insert(0, {"color": _color(_alpha(c["T1"], e["highlight"])), "offsetX": _dim(0),
+                                  "offsetY": _dim(1), "blur": _dim(0), "spread": _dim(0), "inset": True})  # fmt: skip
+            out[f"shadow-{i + 1}"] = {"$type": "shadow", "$value": layers, "$description": e["use"][i]}
+        return out
+
+    return {
+        "$description": f"Lantern {tok['name']}, core {tok['core']}, {d['label']} type set. Default variant: {default}.",
+        "font": {
+            r: {"$type": "fontFamily", "$value": [f.strip().strip("'") for f in SYS["fonts"][d[r]]["stack"].split(",")]}
+            for r in ("display", "sans", "mono")
+        },
+        "font-size": {
+            n: {"$type": "dimension", "$value": _dim(x["size"]), "$description": x["use"]}
+            for n, x in SYS["type_scale"].items()
+        },
+        "line-height": {n: {"$type": "dimension", "$value": _dim(x["line"])} for n, x in SYS["type_scale"].items()},
+        "space": {str(i + 1): {"$type": "dimension", "$value": _dim(v)} for i, v in enumerate(SYS["spacing"])},
+        "radius": {str(i + 1): {"$type": "dimension", "$value": _dim(v)} for i, v in enumerate(SYS["radius"])},
+        "duration": {
+            k: {"$type": "duration", "$value": {"value": v["ms"], "unit": "ms"}, "$description": v["use"]}
+            for k, v in m["duration"].items()
+        },
+        "ease": {
+            k: {"$type": "cubicBezier", "$value": v["curve"], "$description": v["use"]} for k, v in m["easing"].items()
+        },
+        "layer": {k: {"$type": "number", "$value": v} for k, v in SYS["layers"].items()},
+        "breakpoint": {k: {"$type": "dimension", "$value": _dim(v)} for k, v in SYS["breakpoints"].items()},
+        "opacity": {"disabled": {"$type": "number", "$value": SYS["opacity"]["disabled"]}},
+        "dark": variant("dark"),
+        "light": variant("light"),
+    }
 
 
 def export(color, out, type_set=None, default="dark"):
@@ -118,6 +253,7 @@ def export(color, out, type_set=None, default="dark"):
         Path(out, name).write_text(s, encoding="utf-8", newline="\n")
 
     w("tokens.css", tokens_css(color, type_set, default))
+    w("tokens.json", json.dumps(tokens_json(color, type_set, default), indent=1, ensure_ascii=False) + "\n")
     fams = [f for r in ("display", "sans", "mono") for f in stack_families(SYS["fonts"][d[r]]["stack"])]
     w("fonts.css", font_css(list(dict.fromkeys(fams))))  # the set's fonts and their fallbacks for other scripts
     w("tailwind.theme.js", tailwind_js())

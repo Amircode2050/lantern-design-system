@@ -61,7 +61,11 @@ module.exports = {
       'on-primary': 'var(--on-primary)',
       'accent-fg': 'var(--accent-fg)',
       'on-accent': 'var(--on-accent)',
-      'link': 'var(--link)'
+      'link': 'var(--link)',
+      'surface-overlay': 'var(--surface-overlay)',
+      'scrim': 'var(--scrim)',
+      'state-hover': 'var(--state-hover)',
+      'state-press': 'var(--state-press)'
     },
     fontFamily: { display: 'var(--font-display)', sans: 'var(--font-sans)', mono: 'var(--font-mono)' },
     fontSize: {
@@ -79,5 +83,11 @@ module.exports = {
     },
     spacing: { 'ds-1': 'var(--space-1)', 'ds-2': 'var(--space-2)', 'ds-3': 'var(--space-3)', 'ds-4': 'var(--space-4)', 'ds-5': 'var(--space-5)', 'ds-6': 'var(--space-6)' },
     borderRadius: { 'ds-1': 'var(--radius-1)', 'ds-2': 'var(--radius-2)', 'ds-3': 'var(--radius-3)', 'ds-4': 'var(--radius-4)' },
+    boxShadow: { 'ds-1': 'var(--shadow-1)', 'ds-2': 'var(--shadow-2)', 'ds-3': 'var(--shadow-3)', 'ds-4': 'var(--shadow-4)' },
+    transitionDuration: { 'ds-fast': 'var(--duration-fast)', 'ds-base': 'var(--duration-base)', 'ds-slow': 'var(--duration-slow)', 'ds-slower': 'var(--duration-slower)' },
+    transitionTimingFunction: { 'ds-standard': 'var(--ease-standard)', 'ds-enter': 'var(--ease-enter)', 'ds-exit': 'var(--ease-exit)' },
+    zIndex: { 'ds-base': 'var(--layer-base)', 'ds-raised': 'var(--layer-raised)', 'ds-sticky': 'var(--layer-sticky)', 'ds-overlay': 'var(--layer-overlay)', 'ds-modal': 'var(--layer-modal)', 'ds-toast': 'var(--layer-toast)', 'ds-tooltip': 'var(--layer-tooltip)' },
+    opacity: { 'ds-disabled': 'var(--opacity-disabled)' },
+    screens: { 'ds-sm': '480px', 'ds-md': '768px', 'ds-lg': '1024px', 'ds-xl': '1280px' },
   } },
 };
