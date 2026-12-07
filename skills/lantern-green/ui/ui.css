@@ -22,6 +22,9 @@ a { color: var(--link); text-underline-offset: 3px; }
 .t-credit { font-size: var(--fs-credit); line-height: var(--lh-credit); color: var(--text-3); }
 .t-data { font: 500 var(--fs-data)/var(--lh-data) var(--font-mono); }
 
+/* words for screen readers only */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* layout helpers */
 .stack { display: flex; flex-direction: column; gap: var(--space-3); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

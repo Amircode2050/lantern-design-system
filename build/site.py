@@ -3,13 +3,14 @@
     python build/site.py                 render the README's library thumbnails and write the page
     python build/site.py --skip-render   rewrite the page, styles, tokens and live scene data only
 
-Writes docs/index.html and docs/site/ (styles, fonts, per-colour tokens, the Tailwind theme, scene templates and each
+Writes docs/index.html, system.html and library.html, and docs/site/ (styles, fonts, per-colour tokens, the Tailwind theme, scene templates and each
 language's scene words). The page draws every scene live in any colour, shade, custom colour, type set and language;
 it needs no build step or server code and links to release downloads for the skill zips and slide templates.
 """
 
 import argparse
 import hashlib
+from html import escape
 import json
 import re
 import shutil
@@ -23,6 +24,7 @@ sys.path.insert(0, str(REPO / "build"))
 import scenes  # noqa: E402
 from build import COLORS, VERSION  # noqa: E402
 from export import (  # noqa: E402
+    ui_components,
     icon_grid,
     icon_sprite,
     reduced_motion_css,
@@ -41,6 +43,11 @@ from readme import BEST_FOR, ORDER  # noqa: E402
 OWNER = "Amircode2050"
 REPO_URL = f"https://github.com/{OWNER}/lantern-design-system"
 DOCS, SITE = REPO / "docs", REPO / "docs" / "site"
+PAGES = (
+    ("play", "index.html", "Lantern playground"),
+    ("system", "system.html", "Lantern design system"),
+    ("library", "library.html", "Lantern scene library"),
+)
 FEATURED = ["supply_chain", "cloud_computing", "data_centre", "power_grid", "knowledge_base", "sales_funnel"]
 SHORT = {
     "supply_chain": "Supply chain",
@@ -298,6 +305,23 @@ def ui_demo():
     return re.sub(r"\s*<header.*?</header>", "", body, count=1, flags=re.S).strip().replace("{ICON_GRID}", icon_grid())
 
 
+def ui_docs():
+    """The interface kit's reference (src/ui/components.html) for the design system page: each component live, with
+    its rule and its markup to copy."""
+    out = []
+    for i, c in enumerate(ui_components()):
+        slug = re.sub(r"[^a-z]+", "-", c["name"].lower()).strip("-")
+        classes = ", ".join(f"<code>{x}</code>" for x in c["classes"].split(", "))
+        out.append(
+            f'<article class="doc" id="c-{slug}"><div class="doc-text"><h3 class="t-label-title">{c["name"]}</h3>'
+            f'<p class="doc-classes">{classes}</p><p class="t-body">{c["rule"]}</p>'
+            f'<details><summary>Show the HTML</summary><pre id="c-html-{i}">{escape(c["html"])}</pre></details>'
+            f'<button class="btn btn-ghost size-sm" type="button" data-copy="c-html-{i}">Copy HTML</button></div>'
+            f'<div class="doc-ex">{c["html"]}</div></article>'
+        )
+    return "\n".join(out)
+
+
 # the effects a social card's ground needs (kit.std_defs and background); its colours come from the theme's CSS
 CARD_FX = (
     "VIGN_MAX",
@@ -362,10 +386,6 @@ def page(langs):
                 "ground": base["variants"]["dark"]["colors"]["G900"],
                 "light": base["variants"]["dark"]["colors"]["W300"],
                 "metal": base["variants"]["dark"]["colors"]["IN500"],
-                "lamp": {  # the banner lantern in each variant: ground, glass, metal (light's W300 is a text colour)
-                    v: [base["variants"][v]["colors"][k] for k in ("G900", "W300" if v == "dark" else "W200", "IN500")]
-                    for v in ("dark", "light")
-                },
                 "shades": [],
             }
         d = t["variants"]["dark"]["colors"]
@@ -395,9 +415,13 @@ def page(langs):
         ("version", VERSION),
         ("scene_count", str(len(scenes.SCENES))),
         ("ui_demo", ui_demo()),
+        ("ui_docs", ui_docs()),
     ):
         html = html.replace("{{" + k + "}}", v)
-    (DOCS / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    # one template, three pages: each shows its own sections (data-on) and shares the script and the view on screen
+    for page, file, title in PAGES:
+        out = html.replace("{{page}}", page).replace("<title>Lantern playground</title>", f"<title>{title}</title>")
+        (DOCS / file).write_text(out, encoding="utf-8", newline="\n")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
 
 
@@ -434,7 +458,7 @@ def main():
     langs = words()
     grain()
     page(langs)
-    print(f"wrote {DOCS / 'index.html'} and {SITE}")
+    print(f"wrote the three pages in {DOCS} and {SITE}")
 
 
 if __name__ == "__main__":

@@ -96,6 +96,17 @@ class Themes(unittest.TestCase):
             for x in re.findall(r'(?:cx|cy|x|y)="([\d.]+)"', sym):
                 self.assertTrue(0 <= float(x) <= 24, sym[:40])
 
+    def test_every_component_entry_is_read(self):
+        import export
+
+        src = (REPO / "src" / "ui" / "components.html").read_text(encoding="utf-8")
+        docs = export.ui_components()
+        self.assertEqual(len(docs), src.count("<article "))  # an entry the pattern misses would drop out of the docs
+        for c in docs:
+            self.assertTrue(c["rule"] and c["html"].strip(), c["name"])
+            for cls in re.findall(r"\.([a-z][a-z0-9-]*)", c["classes"]):
+                self.assertIn("." + cls, (REPO / "src" / "ui" / "ui.css").read_text(encoding="utf-8"), (c["name"], cls))
+
     def test_theme_names_cannot_escape_the_themes_folder(self):
         for bad in ("../evil", "Red", "a/b", "1abc", ""):
             self.assertIsNone(new_theme.NAME.match(bad), bad)

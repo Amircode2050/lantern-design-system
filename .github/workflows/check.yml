@@ -50,7 +50,7 @@ jobs:
         run: |
           pip install "numpy>=1.24" "pillow>=12.3.0"
           python build/site.py --skip-render
-          git diff --exit-code -- docs/index.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/words docs/site/engine.js
+          git diff --exit-code -- docs/index.html docs/system.html docs/library.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/words docs/site/engine.js
       - name: The playground draws what the Python tools draw
         run: python build/engine_check.py
 
@@ -90,3 +90,22 @@ jobs:
           python "$GITHUB_WORKSPACE/src/scripts/deck.py" purple --lang fa --out fa.pptx
       - name: The playground works in a browser
         run: python build/site_check.py
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm ci --ignore-scripts
+      - name: Accessibility (axe), Windows contrast themes and how every component looks
+        run: python build/ui_check.py
+      - name: Keep the screenshots that changed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: ui-check
+          path: out/ui-check

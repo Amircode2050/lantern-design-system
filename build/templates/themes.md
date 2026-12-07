@@ -90,30 +90,9 @@ Writes five files:
 ## UI layer
 `ui/ui.css` holds type classes (`.t-title-lg`, `.t-subtitle`, `.t-answer`, `.t-lead`, `.t-body`, `.t-credit`, `.t-data`), layout helpers (`.stack`, `.row`, `.grid`) and the components below. Every value is a token, so the file is the same in every colour. Controls come in two sizes: the default, and `.size-sm` on the control or any element around it. Directions are logical, so every component works right to left (`dir="rtl"`). Under reduced motion every transition is cut to 1 ms and loops stop; in forced colours (Windows contrast themes) selection, switches and progress stay visible. `ui/ui.js` adds the behaviour that CSS cannot: tab keys, opening dialogs and dismissing tooltips.
 
-| Component | Classes | Rule |
-|---|---|---|
-| Button | `.btn`, `.btn-primary`, `.btn-ghost` | One primary per view. Primary uses the core colour. The accent is never a button colour. |
-| Card | `.card` | Surface, hairline border, radius 12. |
-| Field | `.field`, `.input`, `.hint`, `.error` | Label above, hint or error below. Errors say what to do. |
-| Table | `.table`, `.num` | Numbers in mono, right-aligned. |
-| Tag | `.tag`, `.tag-accent`, `.tag-ok`, `.tag-err` | Status always carries a word; the error dot is square so it does not rest on colour. |
-| Callout | `.callout` | The one block the accent may mark. One per view. |
-| Stat | `.stat` | Label, mono value, optional accent unit, delta in words. |
-| Slide | `.slide`, `.slide-foot` | A 16:9 frame with the system's radial ground, for decks built in HTML. |
-| Select, text area | `select.input`, `textarea.input` | The field rules apply. Control edges use `--text-3`, which keeps 3:1 against the surface. |
-| Checkbox, radio | `.check` on the label, `.choices` on the group (a `fieldset` with a `legend` for radios) | The browser's own controls in the action colour. |
-| Switch | `.switch` on the label, `<input type="checkbox" role="switch">` | For settings that take effect at once; a checkbox for anything submitted with a form. |
-| Tabs | `.tabs` with `role="tablist"`, `role="tab"` buttons with `aria-controls`, `.tabpanel` | The selected tab is underlined in the action colour. With ui.js the arrow keys, Home and End move between tabs. Links with `aria-current="page"` work too, for tabs that change the page. |
-| Nav bar | `.navbar`, `.brand`, a `ul` of links, `.navbar-sticky` | The current page carries `aria-current="page"`. |
-| Breadcrumbs | `nav.crumbs > ol` | The last item is the current page, `aria-current="page"`. |
-| Pagination | `nav.pager > ul` | The current page is outlined, not filled, so the view keeps one primary. Write Previous and Next as words. |
-| Alert | `.alert`, `.alert-ok`, `.alert-warn`, `.alert-err` | A word first (Saved. Watch. At risk.), then what to do. Add `role="alert"` only to one that appears after an action and needs attention now. |
-| Toast | `.toasts` region (`role="status"`), `.toast` | Floats at the bottom corner over `--surface-overlay` with `--shadow-3`. One short sentence and at most one action. |
-| Tooltip | `.tip` around the trigger, `.tooltip` with `role="tooltip"`, linked by `aria-describedby` | Shows on hover and keyboard focus; stays while the pointer is over it; Escape hides it. Never the only place for something needed. |
-| Dialog | `<dialog class="modal">`, opened with `showModal()` or `data-open="id"`; `data-close` inside | Over `--scrim`, with `--shadow-4`. A title that asks the question, and the safe action first. |
-| Progress | `<progress class="progress">` | With a value it shows how far; without one, work of unknown length. Label it. |
-| Empty state | `.empty` | What is missing, why, and one thing to do. |
-| Skeleton | `.skeleton` | Blocks in the shape of what is loading, on a container with `aria-busy="true"`. |
+Each component below: its classes, the rule for using it, and the smallest markup that shows it. The same reference is on the playground's design system page.
+
+{ui_components}
 
 ## Icons
 `ui/icons.svg` holds 48 icons drawn for Lantern: a 24 px grid, 1.5 px strokes with round ends and joins, drawn inside 3 to 21, in `currentColor`, so they take the colour of the text around them and change with the theme.
