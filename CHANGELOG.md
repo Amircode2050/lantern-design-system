@@ -8,7 +8,11 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - `tokens.json`: every colour's tokens in the W3C design tokens format (2025.10), from `export.py` and on the playground.
 - `tailwind.theme.js` adds the shadows, durations, easings, layers, opacity and breakpoints.
 - The playground shows the new tokens: shadow samples beside the colour tokens, and durations, easings, layers and breakpoints with what each is for.
-- The contrast check covers text on the overlay surface in every colour and shade.
+- The contrast check covers text on the overlay surface in every colour and shade, and control and status edges at 3:1.
+- The interface kit grows from eight components to 24: select, text area, checkbox, radio, switch, tabs, nav bar, breadcrumbs, pagination, alert, toast, tooltip, dialog, progress, empty state and skeleton join the button, card, field, table, tag, callout, stat and slide frame. Controls come in two sizes (`.size-sm`), every component works right to left, motion follows the new tokens and stops for anyone who prefers reduced motion, and selection stays visible in Windows contrast themes.
+- `ui.js`: keyboard tabs, dialogs opened with `data-open`, and tooltips that Escape dismisses, with no dependencies. `export.py` ships it beside `ui.css`.
+- Inputs, selects and switches have edges in `--text-3`, at 3:1 or more against the surface in every colour, so they can be found without colour (WCAG 1.4.11).
+- The demo page (`demo.html`) and the playground show every component, with a right-to-left switch on the demo.
 
 ## 1.4.0
 

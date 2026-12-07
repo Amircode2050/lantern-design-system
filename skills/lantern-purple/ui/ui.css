@@ -1,4 +1,10 @@
-/* UI layer. Every value is a token from tokens.css, so this file is the same for every colour and variant. */
+/* UI layer. Every value is a token from tokens.css, so this file is the same for every colour and variant.
+   Directions are logical (inline-start, inline-end), so every component works right to left. Controls take
+   two sizes: the default, and .size-sm on the control or on any element around it. */
+:root { --control-h: 40px; --control-fs: 15px;
+        --ui-ease: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard),
+                   color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.size-sm { --control-h: 32px; --control-fs: 14px; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--fs-body)/var(--lh-body) var(--font-sans); -webkit-font-smoothing: antialiased; }
 a { color: var(--link); text-underline-offset: 3px; }
@@ -21,32 +27,143 @@ a { color: var(--link); text-underline-offset: 3px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
 
-/* button: one primary per view; the accent is never a button colour */
-.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: var(--radius-2); border: 1px solid var(--border);
-       background: transparent; color: var(--text); font: 500 15px/1 var(--font-sans); cursor: pointer; text-decoration: none; }
-.btn:hover { background: var(--surface-2); }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+/* button: one primary per view; the accent is never a button colour. Hover and press lay a state layer over any fill. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 calc(var(--control-h) * 0.45);
+       border-radius: var(--radius-2); border: 1px solid var(--border); background: transparent; color: var(--text);
+       font: 500 var(--control-fs)/1 var(--font-sans); cursor: pointer; text-decoration: none; transition: var(--ui-ease); }
+.btn:hover { background-image: linear-gradient(var(--state-hover) 0 0); }
+.btn:active { background-image: linear-gradient(var(--state-press) 0 0); }
+.btn-primary { background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.btn-primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
 .btn-ghost { border-color: transparent; color: var(--link); }
-.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; background-image: none; }
 
 /* card */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-3); padding: var(--space-3); }
 .card > .t-label-title + * { margin-top: var(--space-1); }
 
-/* form field */
+/* form field: label above, hint or error below. Control edges use --text-3, which keeps 3:1 against the surface. */
 .field { display: flex; flex-direction: column; gap: var(--space-1); font-size: 14px; color: var(--text-2); }
-.input { min-height: 40px; padding: 0 12px; border-radius: var(--radius-2); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 400 15px/1 var(--font-sans); }
+.input { min-height: var(--control-h); padding: 0 calc(var(--control-h) * 0.3); border-radius: var(--radius-2); border: 1px solid var(--text-3);
+         background-color: var(--surface); color: var(--text); font: 400 var(--control-fs)/1.2 var(--font-sans); transition: var(--ui-ease); }
+.input:hover { border-color: var(--text-2); }
 .input::placeholder { color: var(--text-3); }
+.input[aria-invalid="true"] { border-color: var(--err); }
+.input:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+textarea.input { min-height: calc(var(--control-h) * 2); padding-block: 10px; line-height: 1.45; resize: vertical; }
+select.input { appearance: none; cursor: pointer; padding-inline-end: calc(var(--control-h) * 0.8);
+               background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%);
+               background-size: 5px 5px; background-repeat: no-repeat; background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%; }
+select.input:dir(rtl) { background-position: 14px 52%, 19px 52%; }
 .field .hint { font-size: var(--fs-credit); color: var(--text-3); }
 .field .error { font-size: var(--fs-credit); color: var(--err); }
+
+/* checkbox and radio: the browser's own controls in the action colour; a label holds both */
+.choices { border: 0; margin: 0; padding: 0; display: grid; gap: 2px; }
+.choices legend { padding: 0; margin-bottom: 4px; font-size: 14px; color: var(--text-2); }
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: var(--control-h); color: var(--text); font-size: var(--control-fs); cursor: pointer; }
+.check input { flex: none; width: calc(var(--control-fs) * 1.2); height: calc(var(--control-fs) * 1.2); margin: 0; accent-color: var(--primary); cursor: inherit; }
+.check:has(input:disabled) { opacity: var(--opacity-disabled); cursor: not-allowed; }
+
+/* switch: <label class="switch"><input type="checkbox" role="switch"> words</label>. On fills with the action colour. */
+.switch { display: inline-flex; align-items: center; gap: 10px; min-height: var(--control-h); color: var(--text); font-size: var(--control-fs); cursor: pointer; }
+.switch input { appearance: none; flex: none; margin: 0; width: calc(var(--control-h) * 0.95); height: calc(var(--control-h) * 0.55); padding: 2px;
+                border: 1px solid var(--text-3); border-radius: 999px; background: var(--surface); cursor: inherit; transition: var(--ui-ease); }
+.switch input::before { content: ""; display: block; height: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--text-3);
+                        transition: margin var(--duration-base) var(--ease-standard), background-color var(--duration-base) var(--ease-standard); }
+.switch input:checked { background: var(--primary); border-color: var(--primary); }
+.switch input:checked::before { background: var(--on-primary); margin-inline-start: calc(100% - (var(--control-h) * 0.55 - 6px)); }
+.switch:has(input:disabled) { opacity: var(--opacity-disabled); cursor: not-allowed; }
+
+/* tabs: role="tablist" with role="tab" buttons (ui.js moves the selection), or links with aria-current="page" */
+.tabs { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs > :is([role="tab"], a) { display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0 calc(var(--control-h) * 0.35);
+                               margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2);
+                               font: 500 var(--control-fs)/1 var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; transition: var(--ui-ease); }
+.tabs > :is([role="tab"], a):hover { color: var(--text); background-image: linear-gradient(var(--state-hover) 0 0); }
+.tabs > :is([aria-selected="true"], [aria-current="page"]) { color: var(--text); border-bottom-color: var(--primary); }
+.tabpanel { padding-top: var(--space-3); }
+
+/* nav bar: a brand and a list of links; add .navbar-sticky to keep it on top while the page scrolls */
+.navbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 60px; padding: 0 var(--space-3);
+          background: var(--bg); border-bottom: 1px solid var(--border); }
+.navbar-sticky { position: sticky; top: 0; z-index: var(--layer-sticky); }
+.navbar .brand { margin-inline-end: auto; font: 400 20px/1 var(--font-display); color: var(--text); text-decoration: none; }
+.navbar ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.navbar ul a { display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0 12px; border-radius: var(--radius-2);
+               color: var(--text-2); font-size: var(--control-fs); text-decoration: none; transition: var(--ui-ease); }
+.navbar ul a:hover { color: var(--text); background: var(--state-hover); }
+.navbar ul a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px var(--primary); }
+
+/* breadcrumbs: <nav class="crumbs" aria-label="Breadcrumb"><ol>…</ol></nav>, the last item aria-current="page" */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--text-3); }
+.crumbs li:not(:last-child)::after { content: "/" / ""; margin-inline-start: 8px; }
+.crumbs [aria-current] { color: var(--text); }
+
+/* pagination: the current page is outlined in the action colour, not filled, so the view's one primary stays the one */
+.pager ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pager :is(a, span) { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-h); min-height: var(--control-h);
+                      padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-2); color: var(--text);
+                      font: 500 var(--control-fs)/1 var(--font-sans); text-decoration: none; transition: var(--ui-ease); }
+.pager span { border-color: transparent; color: var(--text-3); }
+.pager a:hover { background: var(--state-hover); }
+.pager a[aria-current="page"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+
+/* alert: a word first (Saved. Watch. At risk.), then what to do; the edge carries the status colour */
+.alert { display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-inline-start: 4px solid var(--info);
+         border-radius: var(--radius-2); background: var(--surface); color: var(--text-2); }
+.alert strong { color: var(--text); font-weight: 500; }
+.alert-ok { border-inline-start-color: var(--ok); }
+.alert-warn { border-inline-start-color: var(--warn); }
+.alert-err { border-inline-start-color: var(--err); }
+
+/* toast: floats in .toasts at the bottom corner; give the region role="status" so it is read out */
+.toasts { position: fixed; inset-block-end: var(--space-3); inset-inline-end: var(--space-3); z-index: var(--layer-toast); display: grid; gap: var(--space-1);
+          width: min(380px, calc(100vw - 2 * var(--space-3))); }
+.toast { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: 10px; padding-inline: 16px 10px;
+         border: 1px solid var(--border); border-radius: var(--radius-2); background: var(--surface-overlay); color: var(--text); box-shadow: var(--shadow-3);
+         font-size: var(--control-fs); animation: ui-in var(--duration-slow) var(--ease-enter); }
+
+/* tooltip: <span class="tip"><button aria-describedby="t">…</button><span class="tooltip" role="tooltip" id="t">…</span></span>.
+   It shows on hover and on keyboard focus, stays while the pointer is over it, and Escape hides it (ui.js). */
+.tip { position: relative; display: inline-flex; }
+.tooltip { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 0; z-index: var(--layer-tooltip); width: max-content; max-width: 260px;
+           padding: 6px 10px; border-radius: var(--radius-1); background: var(--text); color: var(--bg); font-size: 13px; line-height: 1.4;
+           opacity: 0; visibility: hidden; transition: opacity var(--duration-fast) var(--ease-standard), visibility var(--duration-fast); }
+.tooltip::after { content: ""; position: absolute; inset: 100% 0 -8px; }  /* a bridge, so the pointer can move onto the tooltip */
+.tip:is(:hover, :focus-within):not(.tip-off) .tooltip { opacity: 1; visibility: visible; }
+
+/* modal: a native <dialog class="modal">, opened with showModal() (or data-open="id" with ui.js); Escape closes it */
+.modal { width: min(520px, calc(100vw - 32px)); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-3);
+         background: var(--surface-overlay); color: var(--text); box-shadow: var(--shadow-4); }
+.modal[open] { animation: ui-in var(--duration-slow) var(--ease-enter); }
+.modal::backdrop { background: var(--scrim, rgb(0 0 0 / 0.6)); }
+.modal > .row:last-child { justify-content: flex-end; margin-top: var(--space-3); }
+
+/* progress: a native <progress class="progress">; with no value it shows work of unknown length */
+.progress { appearance: none; display: block; width: 100%; height: 10px; border: 1px solid var(--text-3); border-radius: 999px; background: transparent;
+            overflow: hidden; color: var(--primary); }
+.progress::-webkit-progress-bar { background: transparent; }
+.progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; transition: width var(--duration-base) var(--ease-standard); }
+.progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
+.progress:indeterminate { background: linear-gradient(90deg, transparent, var(--primary), transparent) no-repeat 0 0 / 40% 100%; animation: ui-slide 1.4s ease-in-out infinite; }
+.progress:indeterminate::-moz-progress-bar { background: transparent; }
+
+/* empty state: what is missing, why, and the one thing to do */
+.empty { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-3); text-align: center;
+         border: 1px dashed var(--border); border-radius: var(--radius-3); color: var(--text-2); }
+.empty > * { margin: 0; max-width: 46ch; }
+
+/* skeleton: grey blocks in the shape of what is loading; mark the container aria-busy="true" */
+.skeleton { display: block; height: 1em; border-radius: var(--radius-1);
+            background: linear-gradient(90deg, transparent, var(--state-press), transparent) no-repeat 0 0 / 50% 100% var(--surface-2); animation: ui-slide 1.6s linear infinite; }
 
 /* table: numbers in mono, right-aligned */
 .table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .card:has(> .table) { overflow-x: auto; }  /* a wide table scrolls inside its card on a phone */
-.table th { text-align: left; font: 500 13px/1.4 var(--font-sans); color: var(--text-3); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.table th { text-align: start; font: 500 13px/1.4 var(--font-sans); color: var(--text-3); padding: 10px 12px; border-bottom: 1px solid var(--border); }
 .table td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-2); }
-.table td.num, .table th.num { text-align: right; font-family: var(--font-mono); color: var(--text); }
+.table td.num, .table th.num { text-align: end; font-family: var(--font-mono); color: var(--text); }
 .table tr:last-child td { border-bottom: 0; }
 
 /* tag: status always carries a word, never colour alone */
@@ -57,7 +174,7 @@ a { color: var(--link); text-underline-offset: 3px; }
 .tag-err::before { background: var(--err); border-radius: 1px; }
 
 /* callout: the one place the accent marks a block */
-.callout { border-left: 3px solid var(--accent-fg); background: var(--surface-2); padding: var(--space-2) var(--space-3); color: var(--text-2); }
+.callout { border-inline-start: 3px solid var(--accent-fg); background: var(--surface-2); padding: var(--space-2) var(--space-3); color: var(--text-2); }
 .callout strong { display: block; font: 400 var(--fs-lead)/var(--lh-lead) var(--font-display); color: var(--text); }
 
 /* stat */
@@ -70,4 +187,29 @@ a { color: var(--link); text-underline-offset: 3px; }
 /* slide: 16:9 frame with the system's ground, for decks built in HTML */
 .slide { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-3); padding: 6.5% 3.75%;
          background: radial-gradient(ellipse at 50% 48%, var(--ground-600) 0%, var(--ground-700) 25%, var(--ground-800) 50%, var(--ground-900) 78%, var(--ground-950) 100%); }
-.slide .slide-foot { position: absolute; left: 3.75%; right: 3.75%; bottom: 3.4%; display: flex; justify-content: space-between; font-size: var(--fs-credit); color: var(--text-3); }
+.slide .slide-foot { position: absolute; inset-inline: 3.75%; bottom: 3.4%; display: flex; justify-content: space-between; font-size: var(--fs-credit); color: var(--text-3); }
+
+@keyframes ui-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes ui-slide { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+
+/* reduced motion: tokens.css already cuts every duration to 1 ms; these loops stop too */
+@media (prefers-reduced-motion: reduce) {
+  .progress:indeterminate, .skeleton { animation: none; }
+  .progress:indeterminate { background-position: 50% 0; }
+}
+
+/* forced colours (Windows contrast themes): the system draws text and edges; these keep state visible */
+@media (forced-colors: active) {
+  .btn, .pager :is(a, span), .alert, .toast, .modal, .tooltip { border: 1px solid CanvasText; }
+  select.input { appearance: auto; background-image: none; }
+  .switch input { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .switch input::before { background: CanvasText; }
+  .switch input:checked { background: Highlight; border-color: Highlight; }
+  .switch input:checked::before { background: HighlightText; }
+  .tabs > :is([aria-selected="true"], [aria-current="page"]), .navbar ul a[aria-current="page"] { border-bottom: 2px solid Highlight; }
+  .pager a[aria-current="page"] { border: 2px solid Highlight; }
+  .progress { forced-color-adjust: none; border-color: CanvasText; }
+  .progress::-webkit-progress-value { background: Highlight; }
+  .progress::-moz-progress-bar { background: Highlight; }
+  .skeleton { forced-color-adjust: none; background: GrayText; }
+}

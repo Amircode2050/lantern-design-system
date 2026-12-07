@@ -118,6 +118,21 @@ def main():
             bad.append("library search shows no count")
         page.fill("#find", "")
 
+        # the interface kit's behaviour (ui.js): keyboard tabs, a dialog, and sample links that keep the view
+        page.click("#ui-tab-day")
+        page.keyboard.press("ArrowRight")
+        if page.get_attribute("#ui-tab-night", "aria-selected") != "true" or not page.is_visible("#ui-panel-night"):
+            bad.append("the kit's tabs do not move with the arrow keys")
+        page.click('[data-open="ui-modal"]')
+        opened = page.evaluate("document.getElementById('ui-modal').open")
+        page.keyboard.press("Escape")
+        if not opened or page.evaluate("document.getElementById('ui-modal').open"):
+            bad.append("the kit's dialog does not open and close")
+        before = page.evaluate("location.hash")
+        page.click('#ui-demo .crumbs a[href="#"]')
+        if page.evaluate("location.hash") != before:
+            bad.append("a sample link in the kit changed the page address")
+
         page.emulate_media(reduced_motion="reduce")
         page.wait_for_timeout(300)
         if page.evaluate("document.querySelector('#stage').classList.contains('moving')"):

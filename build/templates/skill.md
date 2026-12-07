@@ -38,7 +38,7 @@ scripts/new_theme.py     build a theme from one brand colour
 scripts/picker.py        render the two-step chooser
 scripts/export.py        CSS variables, fonts, Tailwind theme, UI demo
 scripts/intake.py        read reference images, suggest a theme
-ui/                      ui.css and demo.html (the UI layer)
+ui/                      ui.css, ui.js and demo.html (the UI layer)
 assets/fonts/            fonts as woff2 (OFL), manifest.json lists every file and pack
 [[master]]
 assets/picker.jpg        step 1 of the chooser: every colour with its 50-950 ramp
@@ -85,7 +85,7 @@ Ask both as multiple-choice questions when the environment supports them.
 | A deck | Any slide tool, or HTML slides using `.slide` from the UI layer; illustrations go in as images |
 | An editable template for PowerPoint, Keynote or Google Slides | `python scripts/deck.py <colour> [dark\|light] [type set] [--lang fa] --out deck.pptx`: ten slides (title, agenda, section, three illustrated explainers, text, two columns, a live chart, closing) with the theme's colours and fonts set in the file; needs `python-pptx` |
 | A social post | `python scripts/social.py <scene> square\|portrait\|story <colour>`; add `--loop 8` for a seamless MP4 |
-| A web page, dashboard or app screen | `export.py` output (tokens.css, fonts.css, ui.css) plus markup using the UI layer; see `references/themes.md` |
+| A web page, dashboard or app screen | `export.py` output (tokens.css, fonts.css, ui.css, ui.js) plus markup using the UI layer; see `references/themes.md` |
 | Tokens for a codebase | `export.py` output, including `tailwind.theme.js` |
 | Print, a document, a bright room | The **light** variant of any of the above |
 

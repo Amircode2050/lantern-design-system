@@ -83,10 +83,11 @@ Writes five files:
 | `fonts.css` | `@font-face` rules for the chosen type set with the fonts embedded. |
 | `tailwind.theme.js` | A Tailwind `theme.extend` block that points at those variables. |
 | `ui.css` | The UI layer. |
+| `ui.js` | Behaviour for tabs, dialogs and tooltips, with no dependencies. |
 | `demo.html` | One page showing every UI component, with a variant switch. Open it to check a theme. |
 
 ## UI layer
-`ui/ui.css` is small on purpose: type classes (`.t-title-lg`, `.t-subtitle`, `.t-answer`, `.t-lead`, `.t-body`, `.t-credit`, `.t-data`), layout helpers (`.stack`, `.row`, `.grid`), and eight components.
+`ui/ui.css` holds type classes (`.t-title-lg`, `.t-subtitle`, `.t-answer`, `.t-lead`, `.t-body`, `.t-credit`, `.t-data`), layout helpers (`.stack`, `.row`, `.grid`) and the components below. Every value is a token, so the file is the same in every colour. Controls come in two sizes: the default, and `.size-sm` on the control or any element around it. Directions are logical, so every component works right to left (`dir="rtl"`). Under reduced motion every transition is cut to 1 ms and loops stop; in forced colours (Windows contrast themes) selection, switches and progress stay visible. `ui/ui.js` adds the behaviour that CSS cannot: tab keys, opening dialogs and dismissing tooltips.
 
 | Component | Classes | Rule |
 |---|---|---|
@@ -98,6 +99,20 @@ Writes five files:
 | Callout | `.callout` | The one block the accent may mark. One per view. |
 | Stat | `.stat` | Label, mono value, optional accent unit, delta in words. |
 | Slide | `.slide`, `.slide-foot` | A 16:9 frame with the system's radial ground, for decks built in HTML. |
+| Select, text area | `select.input`, `textarea.input` | The field rules apply. Control edges use `--text-3`, which keeps 3:1 against the surface. |
+| Checkbox, radio | `.check` on the label, `.choices` on the group (a `fieldset` with a `legend` for radios) | The browser's own controls in the action colour. |
+| Switch | `.switch` on the label, `<input type="checkbox" role="switch">` | For settings that take effect at once; a checkbox for anything submitted with a form. |
+| Tabs | `.tabs` with `role="tablist"`, `role="tab"` buttons with `aria-controls`, `.tabpanel` | The selected tab is underlined in the action colour. With ui.js the arrow keys, Home and End move between tabs. Links with `aria-current="page"` work too, for tabs that change the page. |
+| Nav bar | `.navbar`, `.brand`, a `ul` of links, `.navbar-sticky` | The current page carries `aria-current="page"`. |
+| Breadcrumbs | `nav.crumbs > ol` | The last item is the current page, `aria-current="page"`. |
+| Pagination | `nav.pager > ul` | The current page is outlined, not filled, so the view keeps one primary. Write Previous and Next as words. |
+| Alert | `.alert`, `.alert-ok`, `.alert-warn`, `.alert-err` | A word first (Saved. Watch. At risk.), then what to do. Add `role="alert"` only to one that appears after an action and needs attention now. |
+| Toast | `.toasts` region (`role="status"`), `.toast` | Floats at the bottom corner over `--surface-overlay` with `--shadow-3`. One short sentence and at most one action. |
+| Tooltip | `.tip` around the trigger, `.tooltip` with `role="tooltip"`, linked by `aria-describedby` | Shows on hover and keyboard focus; stays while the pointer is over it; Escape hides it. Never the only place for something needed. |
+| Dialog | `<dialog class="modal">`, opened with `showModal()` or `data-open="id"`; `data-close` inside | Over `--scrim`, with `--shadow-4`. A title that asks the question, and the safe action first. |
+| Progress | `<progress class="progress">` | With a value it shows how far; without one, work of unknown length. Label it. |
+| Empty state | `.empty` | What is missing, why, and one thing to do. |
+| Skeleton | `.skeleton` | Blocks in the shape of what is loading, on a container with `aria-busy="true"`. |
 
 The accent keeps its meaning in UI: it marks the one thing to look at (the answer line, one callout, one unit in a stat). The core colour carries actions. Everything else is ground, surface and text.
 

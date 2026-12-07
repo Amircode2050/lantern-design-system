@@ -73,7 +73,7 @@ Lantern is free and open source. If it saves you a deck or two, a star on GitHub
 - **About forty drawing components**: factory roofs, storm clouds, batteries, conveyors, server racks, domes, a watchtower, a saucer with a tractor beam, profile busts, robots, light cones and the lantern itself.
 - **Seven type sets** and **many languages** (accented Latin, Vietnamese, Cyrillic, Greek, and right-to-left Persian and Arabic), every font bundled or one command away, so nothing falls back to Arial on someone else's machine.
 - **Seamless looping animation** as GIF and MP4, with an automatic seam check.
-- **An interface kit**: CSS variables, a Tailwind theme and eight components, in any colour.
+- **An interface kit**: CSS variables, a Tailwind theme and 24 components, in any colour.
 - **A theme generator** that turns one brand colour into a complete theme and checks every text colour for contrast.
 - **A voice guide**, so the words on a slide are as considered as the picture.
 - **A library of 48 ready scenes** for the ideas people explain most often, from supply chains to the cloud, each with its question, answer and labels.
@@ -783,7 +783,8 @@ python scripts/export.py teal out/teal --type modern --default dark
 | `tokens.json` | The same tokens in the W3C design tokens format (2025.10), for Figma plugins, Style Dictionary and other tools. |
 | `fonts.css` | The type set's fonts, embedded. |
 | `tailwind.theme.js` | A Tailwind `theme.extend` block pointing at those variables, with shadows, durations, easings, layers and breakpoints. |
-| `ui.css` | Type classes, layout helpers and eight components: button, card, field, table, tag, callout, stat and a 16:9 slide frame. |
+| `ui.css` | Type classes, layout helpers and 24 components: button, card, field, select, text area, checkbox, radio, switch, tabs, nav bar, breadcrumbs, pagination, alert, toast, tooltip, dialog, progress, empty state, skeleton, table, tag, callout, stat and a 16:9 slide frame. Two sizes, right to left, reduced motion and Windows contrast themes. |
+| `ui.js` | Tab keys, dialogs and tooltips, with no dependencies. |
 | `demo.html` | Every component on one page, with a variant switch. |
 
 The accent keeps its meaning in an interface: it marks the one thing to look at. Actions use the core colour, and a core too pale to carry white text falls back to ink.

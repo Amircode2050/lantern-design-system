@@ -55,6 +55,8 @@ def ui_contrast():
                 v = dict(re.findall(r"--([a-z0-9-]+): (#[0-9a-f]{6});", css))
                 rules = [("primary", "surface", 3), ("on-primary", "primary", 4.5), ("text", "surface", 7),
                          ("link", "surface", 4.5)]  # fmt: skip
+                # edges that identify a control or a status (inputs, switches, progress, alerts) need 3:1 (WCAG 1.4.11)
+                rules += [(t, b, 3) for t in ("text-3", "ok", "warn", "err", "info") for b in ("surface", "bg")]
                 rules += [
                     (t, "surface-overlay", need)
                     for t, need in (("text", 7), ("text-2", 4.5), ("text-3", 4.5), ("link", 4.5))
