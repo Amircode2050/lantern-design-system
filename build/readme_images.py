@@ -4,12 +4,14 @@
     python build/readme_images.py --no-gif   skip the animation (the slowest part)
 
 Writes into docs/images/: colors/<colour>.jpg, ramps/<colour>.png, type-sets.jpg, ui-dark.jpg, ui-light.jpg,
-components-dark.jpg, components-light.jpg, social/<format>.jpg and loop.gif. The scene library thumbnails come
+components-dark.jpg, components-light.jpg, social/<format>.jpg, loop.gif, and from the playground
+playground-dark.jpg, playground-light.jpg, own-colour.jpg, kit.jpg, library.jpg, phones.jpg and agent-deck.jpg. The scene library thumbnails come
 from build/site.py.
 """
 
 import argparse
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -147,6 +149,22 @@ def deck_preview(tmp):
     sheet.save(IMG / "deck.jpg", quality=86)
 
 
+def serve_docs():
+    """Serve docs/ on a free local port; the playground loads its scenes over http, so file:// draws an empty stage."""
+    import functools
+    import http.server
+    import threading
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    h = functools.partial(Quiet, directory=str(REPO / "docs"))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_port}/"
+
+
 def playground_shots():
     """The playground page (docs/index.html, built by build/site.py) in Blue dark and Gold light, as on GitHub Pages."""
     from playwright.sync_api import sync_playwright
@@ -154,8 +172,8 @@ def playground_shots():
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1280, "height": 1500})
-        pg.goto((REPO / "docs" / "index.html").resolve().as_uri())
-        pg.wait_for_load_state("networkidle")
+        pg.goto(serve_docs() + "index.html")
+        pg.wait_for_selector("#stage svg")
         for color, variant, name in (("blue", "dark", "playground-dark"), ("gold", "light", "playground-light")):
             pg.click(f"button.sw[data-c='{color}']")
             pg.click(f"#variant button[data-v='{variant}']")
@@ -164,6 +182,83 @@ def playground_shots():
             jpg(IMG / f"{name}.png", IMG / f"{name}.jpg", width=1000)
             (IMG / f"{name}.png").unlink()
         b.close()
+
+
+def page_shots(tmp):
+    """The playground at work: your own colour, three phones, the interface kit and the library."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    def open_page(b, name, w, h, scale=1.5):
+        pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+        pg.goto(base + f"{name}.html")
+        pg.wait_for_load_state("networkidle")
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(600)
+        return pg
+
+    def section(pg, sel, out, height, width=1000, skip=0):
+        top = pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top + scrollY - 24 + {skip}")
+        pg.evaluate(f"scrollTo(0, {top})")
+        pg.wait_for_timeout(700)
+        pg.screenshot(
+            path=str(tmp / "s.png"), clip={"x": 0, "y": 0, "width": pg.viewport_size["width"], "height": height}
+        )
+        jpg(tmp / "s.png", IMG / out, width=width)
+
+    base = serve_docs()
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = open_page(b, "index", 1280, 900)  # a brand colour typed in: every scene is redrawn in it
+        pg.click("#hextext")
+        pg.keyboard.press("Control+A")
+        pg.keyboard.type("#FF6A3D", delay=60)
+        pg.wait_for_timeout(1200)
+        section(pg, "#scenes", "own-colour.jpg", 900)
+        pg = open_page(b, "system", 1280, 1300)
+        pg.click("button.sw[data-c='teal']")
+        pg.add_style_tag(content="header.top{display:none!important}")  # these two shots show the kit, not the page
+        section(pg, "#ui", "kit.jpg", 1300, skip=930)  # past the slide frame: nav, tabs, cards, fields, alerts
+        section(pg, "#ui", "icons.jpg", 660, skip=3510)
+        pg = open_page(b, "library", 1280, 1000)
+        pg.click("button.sw[data-c='purple']")
+        section(pg, "#library", "library.jpg", 1000)
+        phones = []
+        for i, (color, variant) in enumerate((("rose", "dark"), ("gold", "light"), ("cyan", "dark"))):
+            pg = open_page(b, "index", 390, 844, scale=2)
+            pg.click(f"button.sw[data-c='{color}']")
+            pg.click(f"#variant button[data-v='{variant}']")
+            pg.evaluate("scrollTo(0, document.querySelector('#scenes').getBoundingClientRect().top + scrollY - 90)")
+            pg.wait_for_timeout(900)
+            pg.screenshot(path=str(tmp / f"phone{i}.png"))
+            phones.append(Image.open(tmp / f"phone{i}.png").convert("RGB").resize((390, 844), Image.LANCZOS))
+        b.close()
+    sheet = Image.new("RGB", (3 * 390 + 4 * 40, 844 + 80), "#05070d")
+    for i, im in enumerate(phones):
+        sheet.paste(im, (40 + i * 430, 40))
+    sheet.save(IMG / "phones.jpg", quality=86)
+
+    # the coding agent drawing a deck, a frame from the teaser
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-ss",
+            "35.5",
+            "-i",
+            str(REPO / "docs" / "video" / "lantern-teaser.mp4"),
+            "-frames:v",
+            "1",
+            "-vf",
+            "scale=1280:-2",
+            "-q:v",
+            "3",
+            str(IMG / "agent-deck.jpg"),
+        ],
+        check=True,
+    )
 
 
 def main():
@@ -222,6 +317,7 @@ def main():
     print("slide template preview")
 
     playground_shots()
+    page_shots(tmp)
     print("playground screenshots")
 
     sheet = Image.new("RGB", (1920, 720))
