@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/teasers/hero.jpg" alt="A glowing lantern above a small lit workshop, beside the word Lantern" width="100%">
+  <img src="docs/images/social-preview.jpg" alt="Lantern: illustrated scenes for your next deck. 48 scenes in 12 colours, or yours, beside a wall of scenes in every colour" width="100%">
 </p>
 
 <h1 align="center">Lantern</h1>
