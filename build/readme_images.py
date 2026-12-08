@@ -182,6 +182,10 @@ def playground_shots():
             jpg(IMG / f"{name}.png", IMG / f"{name}.jpg", width=1000)
             (IMG / f"{name}.png").unlink()
         b.close()
+    from PIL import Image
+
+    im = Image.open(IMG / "playground-dark.jpg")  # 16:9 from "Pick a colour" down, for the README's three-way cards
+    im.crop((0, 380, im.width, 380 + im.width * 9 // 16)).save(IMG / "playground-card.jpg", quality=86)
 
 
 def page_shots(tmp):

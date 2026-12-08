@@ -42,7 +42,7 @@ It comes in twelve colours, or any colour you type, each with a dark and a light
 <table>
   <tr>
     <td width="33%" valign="top">
-      <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-dark.jpg" alt="The playground in Blue, dark"></a>
+      <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-card.jpg" alt="The playground in Blue, dark: the colour picker above a scene"></a>
       <h4>1. Play in your browser</h4>
       Pick a colour, or type your own, and every scene, ramp and button follows. Export any scene as a slide, an SVG or a social post. Nothing to install.<br><br>
       <a href="https://amircode2050.github.io/lantern-design-system/"><b>Open the playground</b></a>
