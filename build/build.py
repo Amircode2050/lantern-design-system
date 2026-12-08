@@ -24,7 +24,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SRC, TEMPLATES, SKILLS, DIST = REPO / "src", REPO / "build" / "templates", REPO / "skills", REPO / "dist"
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 BRAND = "lantern"
 sys.path.insert(0, str(SRC / "scripts"))
 from export import ui_components_md  # noqa: E402
