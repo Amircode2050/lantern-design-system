@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="docs/images/teasers/hero.jpg" alt="A glowing lantern above a small lit workshop, beside the word Lantern" width="100%">
+  <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/social-preview.jpg" alt="Lantern: illustrated scenes for your next deck. 48 scenes in 12 colours, or yours, beside a wall of scenes in every colour" width="100%"></a>
 </p>
 
 <h1 align="center">Lantern</h1>
 
 <p align="center">
-  <b>One Lantern. Twelve colours.</b><br>
-  An illustration and interface design system, packaged as skills for Claude Code and claude.ai.
+  <b>Illustrated scenes for your next deck.</b><br>
+  {{scene_count}} cut-away scenes, twelve colours or your own, slide templates, design tokens and an interface kit,<br>
+  in your browser, in PowerPoint, Keynote and Google Slides, or drawn by your coding agent.
 </p>
 
 <p align="center">
@@ -14,35 +15,90 @@
   <a href="LICENSE"><img alt="Licence: Apache 2.0" src="https://img.shields.io/badge/licence-Apache%202.0-3366ff"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-1b4d3e">
   <img alt="Twelve colours" src="https://img.shields.io/badge/colours-12-d4af37">
+  <img alt="{{scene_count}} scenes" src="https://img.shields.io/badge/scenes-{{scene_count}}-0f766e">
   <img alt="Version {{version}}" src="https://img.shields.io/badge/version-{{version}}-7a1f2b">
 </p>
+
+<h3 align="center">
+  <a href="https://amircode2050.github.io/lantern-design-system/">Open the playground</a> ·
+  <a href="https://amircode2050.github.io/lantern-design-system/video/lantern-teaser.mp4">Watch the teaser</a> ·
+  <a href="#quick-start">Install</a> ·
+  <a href="../../releases/latest">Downloads</a>
+</h3>
 
 ---
 
 Most slide decks explain with bullet points. Lantern explains with pictures: cut-away machines and buildings full of small figures at work, one warm light in the dark, glowing lines that show where energy and information flow. Ask for "a slide that explains how a data centre stays cool" and you get an original illustration, a title that asks the question, one line that answers it, and labels that point to the parts that matter.
 
-It comes in twelve colours, each with a dark and a light version, seven type sets, many languages and a full shade ramp. The same colours drive a small web interface kit, so a deck, a report and a dashboard can look like one family.
-
-<p align="center">
-  <a href="https://amircode2050.github.io/lantern-design-system/"><b>Open the playground</b></a> ·
-  <a href="#quick-start">Install</a> ·
-  <a href="#the-scene-library">Scene library</a> ·
-  <a href="../../releases/latest">Downloads</a>
-</p>
+It comes in twelve colours, or any colour you type, each with a dark and a light version, seven type sets, three languages on the page and many more in the tools, and a full shade ramp. The same colours drive an interface kit, so a deck, a report and a dashboard can look like one family.
 
 <p align="center">
   <a href="https://amircode2050.github.io/lantern-design-system/video/lantern-teaser.mp4"><img src="docs/images/teaser-poster.jpg" alt="Play the one-minute Lantern teaser" width="100%"></a><br>
-  <i>A one-minute teaser: the playground in use, a coding agent drawing a deck with Lantern, and 48 scenes in twelve colours.</i>
+  <i>A one-minute teaser: the playground in use, a coding agent drawing a deck with Lantern, and {{scene_count}} scenes in twelve colours.</i>
 </p>
+
+## Three ways to use it
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-card.jpg" alt="The playground in Blue, dark: the colour picker above a scene"></a>
+      <h4>1. Play in your browser</h4>
+      Pick a colour, or type your own, and every scene, ramp and button follows. Export any scene as a slide, an SVG or a social post. Nothing to install.<br><br>
+      <a href="https://amircode2050.github.io/lantern-design-system/"><b>Open the playground</b></a>
+    </td>
+    <td width="33%" valign="top">
+      <a href="#slide-templates"><img src="docs/images/deck.jpg" alt="The ten slides of the template in Lantern Blue"></a>
+      <h4>2. Take the templates</h4>
+      A ten-slide template for PowerPoint, Keynote and Google Slides in every colour, dark and light, with every word and the chart editable. Persian too.<br><br>
+      <a href="../../releases/latest"><b>Download the templates</b></a>
+    </td>
+    <td width="33%" valign="top">
+      <a href="#quick-start"><img src="docs/images/agent-deck.jpg" alt="A coding agent drawing a five-slide deck in Lantern Blue"></a>
+      <h4>3. Ask your coding agent</h4>
+      Install the skills in Claude Code, Codex, Copilot, Cursor, OpenCode, Antigravity CLI or Grok Build, and ask for "a 5-slide deck: how does a factory run? Lantern, blue".<br><br>
+      <a href="#quick-start"><b>Install the skills</b></a>
+    </td>
+  </tr>
+</table>
+
+## New in 1.5
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/own-colour.jpg" alt="The playground redrawn in a brand colour typed as a hex code">
+      <b>Your own colour.</b> Type a hex code and the whole page, every scene and every export are rebuilt in it, with the same maths as the Python tools.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/kit.jpg" alt="The interface kit in Teal: a nav bar, stats, tabs, cards, fields, a select, radios, checkboxes and switches">
+      <b>An interface kit of 24 components</b> in two sizes, right to left, with keyboard support, reduced motion and Windows contrast themes covered.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/icons.jpg" alt="Forty-eight interface icons drawn in Lantern's line style">
+      <b>48 icons</b> in Lantern's own line style, in <code>currentColor</code>, turning round on right-to-left pages. Click one on the playground to copy it as SVG.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/phones.jpg" alt="The playground on three phones, in Rose dark, Gold light and Cyan dark">
+      <b>On your phone and tablet.</b> The playground fits any screen, in English, Spanish or Persian, right to left included.
+    </td>
+  </tr>
+</table>
+
+Also new: {{scene_count}} scenes (up from 24), design tokens for motion, elevation, layers and breakpoints, `tokens.json` in the W3C format, a component reference with markup to copy, and accessibility checks on every page. The full list is in the [changelog](CHANGELOG.md).
 
 <p align="center">
   <img src="docs/images/teasers/spectrum.jpg" alt="Twelve lanterns, one in each colour theme" width="100%">
 </p>
 
-Lantern is free and open source. If it saves you a deck or two, a star on GitHub helps other people find it.
+Lantern is free and open source. If it saves you a deck or two, a <a href="../../stargazers">star on GitHub</a> helps other people find it.
 
 ## Contents
 
+- [Three ways to use it](#three-ways-to-use-it)
+- [New in 1.5](#new-in-15)
 - [What you get](#what-you-get)
 - [Try it in your browser](#try-it-in-your-browser)
 - [Gallery](#gallery)
@@ -73,14 +129,14 @@ Lantern is free and open source. If it saves you a deck or two, a star on GitHub
 - **About forty drawing components**: factory roofs, storm clouds, batteries, conveyors, server racks, domes, a watchtower, a saucer with a tractor beam, profile busts, robots, light cones and the lantern itself.
 - **Seven type sets** and **many languages** (accented Latin, Vietnamese, Cyrillic, Greek, and right-to-left Persian and Arabic), every font bundled or one command away, so nothing falls back to Arial on someone else's machine.
 - **Seamless looping animation** as GIF and MP4, with an automatic seam check.
-- **An interface kit**: CSS variables, a Tailwind theme, 24 components and 48 icons, in any colour.
+- **An interface kit**: 24 components in two sizes and 48 icons, with `tokens.css`, `tokens.json` (W3C format) and a Tailwind theme, in any colour.
 - **A theme generator** that turns one brand colour into a complete theme and checks every text colour for contrast.
 - **A voice guide**, so the words on a slide are as considered as the picture.
 - **A library of {{scene_count}} ready scenes** for the ideas people explain most often, from supply chains to the cloud, each with its question, answer and labels.
 - **Your brand in one step**: point it at a logo, a website or a hex value and get a full theme with previews.
 - **Social posts** in square, 4:5 and 9:16, as stills or seamless MP4 loops.
 - **Slide templates** for PowerPoint, Keynote and Google Slides in every colour, every word and the chart editable.
-- **A playground** on the web, where the whole page changes colour as you choose.
+- **A playground** on the web, on any screen, where the whole page changes colour as you choose, your own colour included, and any scene exports as PNG, SVG or a social post.
 
 ## Try it in your browser
 
@@ -89,6 +145,11 @@ The **[Lantern playground](https://amircode2050.github.io/lantern-design-system/
 <p align="center">
   <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-dark.jpg" alt="The playground in Blue, dark" width="49%"></a>
   <a href="https://amircode2050.github.io/lantern-design-system/"><img src="docs/images/playground-light.jpg" alt="The playground in Gold, light" width="49%"></a>
+</p>
+
+<p align="center">
+  <a href="https://amircode2050.github.io/lantern-design-system/library.html"><img src="docs/images/library.jpg" alt="The scene library in Purple: searchable cards of every scene" width="80%"></a><br>
+  <i>The library page: search all {{scene_count}} scenes in the colour and language you picked.</i>
 </p>
 
 | On the page | What you can do |
