@@ -20,7 +20,7 @@ All notable changes to this project are recorded here. Versions follow [semantic
 - 48 interface icons of Lantern's own (`icons.svg`): navigation, actions, status, media, files and the lantern itself, on a 24 px grid with 1.5 px rounded strokes in `currentColor`. Icons that point a way turn round on right-to-left pages, status icons differ in shape as well as colour, and the playground copies any icon as an SVG file.
 - The playground fits phones and tablets: the section links wrap under the name, the colour ramp drops its hex labels when narrow, and nothing widens the page sideways.
 - 24 new library scenes, 48 in all: an AI agent, a chatbot, a card payment, vaccines and vaccine memory, an election, trains, an airport, an app release, a warehouse, email, a heatwave, insurance, encryption, a blockchain, a neural network, a search engine, inflation, the immune system, climate, a feedback loop, technical debt, company decisions and a roadmap. Each comes in Persian and Spanish too.
-- A new 26-second teaser: the 48 scenes at light speed, four of their questions on the beat, the twelve lanterns, and the playground in use.
+- A new one-minute teaser: the playground in use, a coding agent drawing a five-slide deck with Lantern, and the scenes in twelve colours, with music of its own.
 - The playground opens with "One Lantern. Twelve colours." and asks anyone who uses a scene or template to credit Lantern with a link.
 - The playground draws every scene live: all library scenes follow the colour, shade, variant and type set you pick, and any of them opens on the stage.
 - Shade options in the playground (Crimson, Burgundy, Silver, Jade and the rest) rebuild the whole page and every scene, exactly as `new_theme.py --from` builds them.

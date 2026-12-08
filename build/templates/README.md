@@ -31,8 +31,8 @@ It comes in twelve colours, each with a dark and a light version, seven type set
 </p>
 
 <p align="center">
-  <a href="https://amircode2050.github.io/lantern-design-system/video/lantern-teaser.mp4"><img src="docs/images/teaser-poster.jpg" alt="Play the 26-second Lantern teaser" width="100%"></a><br>
-  <i>A 26-second teaser: 48 scenes in twelve colours, a page that follows every click, and a scene out as a slide, a post or a story.</i>
+  <a href="https://amircode2050.github.io/lantern-design-system/video/lantern-teaser.mp4"><img src="docs/images/teaser-poster.jpg" alt="Play the one-minute Lantern teaser" width="100%"></a><br>
+  <i>A one-minute teaser: the playground in use, a coding agent drawing a deck with Lantern, and 48 scenes in twelve colours.</i>
 </p>
 
 <p align="center">
