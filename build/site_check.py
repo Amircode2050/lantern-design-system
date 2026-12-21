@@ -79,6 +79,29 @@ def main():
             bad.append("a link did not carry the edited words")
         page.click("#words-reset")
 
+        # dollar patterns in typed words stay text: as replacement patterns, a 4 KB link once grew the page to 106 MB
+        page.wait_for_timeout(600)
+        size = len(page.inner_html("#stage"))
+        tricky = "Pay $` or $& or $' now"
+        page.fill("#w-a", tricky)
+        page.wait_for_timeout(600)
+        if (
+            tricky not in page.evaluate("document.querySelector('#stage').textContent")
+            or page.evaluate("document.querySelectorAll('#stage svg').length") != 1
+            or len(page.inner_html("#stage")) > size * 1.1
+        ):
+            bad.append("dollar patterns in the words changed the stage")
+        for fmt in ["svg", "slide", "labels"]:
+            page.select_option("#fmt", fmt)
+            with page.expect_download(timeout=60000) as d:
+                page.click("#export")
+            data = Path(d.value.path()).read_bytes()
+            if fmt == "svg" and ("Pay $` or $&amp; or $&#x27; now".encode() not in data or data.count(b"<svg") != 1):
+                bad.append("dollar patterns in the words changed the svg export")
+            elif fmt != "svg" and struct.unpack(">II", data[16:24]) != SIZES[fmt]:
+                bad.append(f"dollar patterns in the words broke the {fmt} export")
+        page.click("#words-reset")
+
         page.fill("#hextext", "#2a9d8f")
         page.select_option("#harmony", "complementary")
         page.wait_for_timeout(500)
