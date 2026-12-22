@@ -224,7 +224,8 @@ const LanternEngine = (() => {
   function scene(tpl, pal, ty, prefix, alt, layer = "") {
     // a slot is a number (compare as a number: as text, "90" sorts after "9"); a letter is a font, style, prefix or the alt
     const svg = tpl.replace(/@(\d+|[A-Z])@/g, (m, k) => /^\d/.test(k) ? pal[+k] : k === "P" ? prefix : k === "A" ? esc(alt) : ty[k]);
-    return layer ? svg.replace(/<\/svg>$/, layer + "</svg>") : svg;
+    // a function, not a string: a replacement string would expand $` $& $' typed in the words
+    return layer ? svg.replace(/<\/svg>$/, () => layer + "</svg>") : svg;
   }
   // textwrap.wrap() for words typed on the page (the scenes' own words come pre-wrapped by Python)
   // Python's textwrap.wrap(text, width) with its defaults, chunk for chunk: the same word-splitting pattern (hyphens
