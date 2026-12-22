@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="{DEFAULT}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{NAME} UI</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<script src="ui.js" defer></script>
+<style>main { max-width: 1120px; margin: 0 auto; padding: var(--space-5) var(--space-3); }</style>
+</head>
+<body>
+{ICONS}
+<main class="stack" style="gap: var(--space-5)">
+  <header class="row" style="justify-content: space-between">
+    <div>
+      <h1 class="t-title-lg">{NAME} interface</h1>
+      <p class="t-subtitle">Type set: {TYPE}</p>
+    </div>
+    <div class="row"><button class="btn" id="toggle" type="button">Switch variant</button><button class="btn" id="dir" type="button">Right to left</button></div>
+  </header>
+
+  <section class="slide">
+    <h2 class="t-title-lg">How does a factory run?</h2>
+    <p class="t-subtitle">A night shift, room by room</p>
+    <p class="t-answer" style="margin-top: 14px">Every room feeds the next.</p>
+    <div class="slide-foot"><span>Section 2 · The line</span><span>14</span></div>
+  </section>
+
+  <section class="stack" style="gap: var(--space-2)">
+    <nav class="navbar card" style="padding-block: 0" aria-label="North plant">
+      <a class="brand" href="#">North plant</a>
+      <ul><li><a href="#" aria-current="page">Overview</a></li><li><a href="#">Stations</a></li><li><a href="#">Shifts</a></li><li><a href="#">Reports</a></li></ul>
+    </nav>
+    <nav class="crumbs" aria-label="You are here"><ol><li><a href="#">Plants</a></li><li><a href="#">North plant</a></li><li><span aria-current="page">Line 2</span></li></ol></nav>
+  </section>
+
+  <section class="grid">
+    <div class="stat"><div class="label">Cars finished this week</div><div class="value">1 240</div><div class="delta">up 4% on last week</div></div>
+    <div class="stat"><div class="label">Stations on the line</div><div class="value">18</div><div class="delta">no change</div></div>
+    <div class="stat"><div class="label">Battery reserve</div><div class="value">9.5 <em>h</em></div><div class="delta">down 1.2 hours</div></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs" role="tablist" aria-label="Shifts on line 2">
+      <button role="tab" type="button" id="ui-tab-day" aria-selected="true" aria-controls="ui-panel-day">Day shift</button>
+      <button role="tab" type="button" id="ui-tab-night" aria-selected="false" aria-controls="ui-panel-night" tabindex="-1">Night shift</button>
+      <button role="tab" type="button" id="ui-tab-weekend" aria-selected="false" aria-controls="ui-panel-weekend" tabindex="-1">Weekend</button>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="ui-panel-day" aria-labelledby="ui-tab-day" tabindex="0"><p class="t-body">Six to two. 41 people on the line, three stations in the paint shop.</p></div>
+    <div class="tabpanel" role="tabpanel" id="ui-panel-night" aria-labelledby="ui-tab-night" tabindex="0" hidden><p class="t-body">Ten to six. The batteries carry the line when the grid price peaks.</p></div>
+    <div class="tabpanel" role="tabpanel" id="ui-panel-weekend" aria-labelledby="ui-tab-weekend" tabindex="0" hidden><p class="t-body">Maintenance only. The line is stopped from Saturday noon.</p></div>
+  </section>
+
+  <section class="grid">
+    <div class="card stack">
+      <h3 class="t-label-title">The assembly hall</h3>
+      <p class="t-body">Cars move down the line and are checked at every station.</p>
+      <div class="row"><span class="tag">line 2</span><span class="tag tag-accent">running</span></div>
+      <div class="row"><button class="btn btn-primary" type="button">Open the hall<svg class="icon icon-dir" aria-hidden="true"><use href="#i-arrow-right"/></svg></button><button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Compare</button><button class="btn btn-ghost" type="button">Read the note</button></div>
+      <div class="row size-sm"><button class="btn" type="button">Small</button><button class="btn" type="button" disabled>Not now</button>
+        <span class="tip"><button class="btn btn-icon" type="button" aria-label="Share" aria-describedby="ui-tip"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg></button><span class="tooltip" role="tooltip" id="ui-tip">This week's share of all parts made</span></span></div>
+    </div>
+    <div class="card stack">
+      <h3 class="t-label-title">Add a station</h3>
+      <label class="field">Station name<input class="input" placeholder="Paint shop"><span class="hint">As it appears on the floor plan.</span></label>
+      <label class="field">Cars per hour<input class="input" value="120" aria-invalid="true" aria-describedby="ui-err"><span class="error" id="ui-err">That is above the line's capacity. Enter 95 or fewer.</span></label>
+      <label class="field">Shift<select class="input"><option>Day</option><option>Night</option><option>Weekend</option></select></label>
+    </div>
+    <div class="card stack">
+      <h3 class="t-label-title">Shift settings</h3>
+      <label class="field">Note for the next shift<textarea class="input" rows="3">Station 4 runs slow after the paint change.</textarea></label>
+      <fieldset class="choices"><legend>Report by</legend>
+        <label class="check"><input type="radio" name="ui-by" checked> Station</label>
+        <label class="check"><input type="radio" name="ui-by"> Hour</label>
+      </fieldset>
+      <div class="choices">
+        <label class="check"><input type="checkbox" checked> Send me the night report</label>
+        <label class="switch"><input type="checkbox" role="switch" checked> Battery reserve</label>
+        <label class="switch size-sm"><input type="checkbox" role="switch" disabled> Overtime, with a manager's approval</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="stack" style="gap: var(--space-2)">
+      <div class="alert alert-ok"><strong>Saved.</strong>The night shift starts at 22:00.</div>
+      <div class="alert alert-warn"><strong>Watch.</strong>The paint shop is 6% behind plan.</div>
+      <div class="alert alert-err"><strong>At risk.</strong>Workshop parts run out on Thursday. Order 400 more by Tuesday.</div>
+      <div class="alert"><strong>Note.</strong>Figures update every hour.</div>
+    </div>
+    <div class="card stack">
+      <label class="field">Cars finished today<progress class="progress" max="100" value="64">64 of 100</progress><span class="hint">64 of 100</span></label>
+      <label class="field">Loading the night report<progress class="progress">Loading</progress></label>
+      <div class="toast"><span class="row" style="gap: 10px"><svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>Report sent to the night shift.</span><button class="btn btn-ghost size-sm" type="button">Undo</button></div>
+      <div class="row"><button class="btn" type="button" data-open="ui-modal">End the shift</button></div>
+      <dialog class="modal" id="ui-modal" aria-labelledby="ui-modal-h">
+        <h3 class="t-label-title" id="ui-modal-h">End the day shift?</h3>
+        <p class="t-body">The night shift takes over the line, and today's figures are locked.</p>
+        <div class="row"><button class="btn" type="button" data-close>Keep working</button><button class="btn btn-primary" type="button" data-close>End the shift</button></div>
+      </dialog>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="empty"><h3 class="t-label-title">No reports yet</h3><p class="t-body">Reports appear here after the first full shift.</p><button class="btn" type="button">Plan a shift</button></div>
+    <div class="card stack" aria-busy="true"><span class="sr-only">Loading the stations</span><span class="skeleton" style="width: 55%; height: 24px"></span><span class="skeleton"></span><span class="skeleton" style="width: 80%"></span><span class="skeleton" style="width: 40%"></span></div>
+  </section>
+
+  <aside class="callout"><strong>Every room feeds the next.</strong>When one hall slows down, the batteries keep the others running.</aside>
+
+  <section class="card">
+    <table class="table">
+      <thead><tr><th>Room</th><th>Shift</th><th>Status</th><th class="num">Parts</th><th class="num">Share</th></tr></thead>
+      <tbody>
+        <tr><td>Assembly hall</td><td>Day</td><td><span class="tag tag-ok">on plan</span></td><td class="num">41 200</td><td class="num">68%</td></tr>
+        <tr><td>Paint shop</td><td>Night</td><td><span class="tag">in review</span></td><td class="num">17 900</td><td class="num">29%</td></tr>
+        <tr><td>Workshop</td><td>Day</td><td><span class="tag tag-err">at risk</span></td><td class="num">1 800</td><td class="num">3%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <nav class="pager" aria-label="Report pages"><ul><li><a href="#"><svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-left"/></svg>Previous</a></li><li><a href="#">1</a></li><li><a href="#" aria-current="page">2</a></li><li><a href="#">3</a></li><li><span>…</span></li><li><a href="#">9</a></li><li><a href="#">Next<svg class="icon icon-dir" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li></ul></nav>
+
+  <section class="stack" style="gap: var(--space-2)">
+    <h3 class="t-label-title">Icons</h3>
+    {ICON_GRID}
+  </section>
+
+  <p class="t-credit">Figures are illustrative.</p>
+</main>
+<script>
+document.getElementById("toggle").addEventListener("click", function () {
+  var h = document.documentElement; h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+});
+document.getElementById("dir").addEventListener("click", function () {
+  var h = document.documentElement; h.dir = h.dir === "rtl" ? "ltr" : "rtl"; this.textContent = h.dir === "rtl" ? "Left to right" : "Right to left";
+});
+</script>
+</body>
+</html>

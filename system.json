@@ -1,0 +1,452 @@
+{
+ "default_color": "blue",
+ "default_type_set": "classic",
+ "fonts": {
+  "PT Serif": {
+   "stack": "'PT Serif', Inter, Vazirmatn, Georgia, serif",
+   "adv": 0.5,
+   "kind": "serif",
+   "tuned": true
+  },
+  "Fraunces": {
+   "stack": "Fraunces, 'PT Serif', Inter, Vazirmatn, Georgia, serif",
+   "adv": 0.52,
+   "kind": "serif",
+   "tuned": true
+  },
+  "Space Grotesk": {
+   "stack": "'Space Grotesk', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.55,
+   "kind": "sans",
+   "tuned": true
+  },
+  "Inter": {
+   "stack": "Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.53,
+   "kind": "sans",
+   "tuned": true
+  },
+  "Source Sans 3": {
+   "stack": "'Source Sans 3', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.48,
+   "kind": "sans",
+   "tuned": true
+  },
+  "JetBrains Mono": {
+   "stack": "'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace",
+   "adv": 0.6,
+   "kind": "mono",
+   "tuned": true
+  },
+  "IBM Plex Serif": {
+   "stack": "'IBM Plex Serif', 'PT Serif', Inter, Vazirmatn, Georgia, serif",
+   "adv": 0.53,
+   "kind": "serif",
+   "tuned": false
+  },
+  "IBM Plex Sans": {
+   "stack": "'IBM Plex Sans', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.508,
+   "kind": "sans",
+   "tuned": false
+  },
+  "IBM Plex Mono": {
+   "stack": "'IBM Plex Mono', 'JetBrains Mono', Inter, Vazirmatn, Consolas, monospace",
+   "adv": 0.6,
+   "kind": "mono",
+   "tuned": false
+  },
+  "DM Serif Display": {
+   "stack": "'DM Serif Display', 'PT Serif', Inter, Vazirmatn, Georgia, serif",
+   "adv": 0.496,
+   "kind": "serif",
+   "tuned": false
+  },
+  "DM Sans": {
+   "stack": "'DM Sans', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.518,
+   "kind": "sans",
+   "tuned": false
+  },
+  "EB Garamond": {
+   "stack": "'EB Garamond', 'PT Serif', Inter, Vazirmatn, Georgia, serif",
+   "adv": 0.434,
+   "kind": "serif",
+   "tuned": false
+  },
+  "Inter Tight": {
+   "stack": "'Inter Tight', Inter, Vazirmatn, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.485,
+   "kind": "sans",
+   "tuned": false
+  },
+  "Vazirmatn": {
+   "stack": "Vazirmatn, Inter, 'Helvetica Neue', Arial, sans-serif",
+   "adv": 0.442,
+   "kind": "sans",
+   "tuned": false
+  }
+ },
+ "type_sets": {
+  "classic": {
+   "label": "Classic",
+   "mood": "bookish, scholarly, calm",
+   "display": "PT Serif",
+   "sans": "Inter",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "italic"
+  },
+  "modern": {
+   "label": "Modern",
+   "mood": "technical, crisp, product-like",
+   "display": "Space Grotesk",
+   "sans": "Inter",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "normal"
+  },
+  "editorial": {
+   "label": "Editorial",
+   "mood": "magazine, expressive, warm",
+   "display": "Fraunces",
+   "sans": "Source Sans 3",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "italic"
+  },
+  "technical": {
+   "label": "Technical",
+   "mood": "corporate, precise, engineered",
+   "display": "IBM Plex Serif",
+   "sans": "IBM Plex Sans",
+   "mono": "IBM Plex Mono",
+   "subtitle_style": "italic"
+  },
+  "geometric": {
+   "label": "Geometric",
+   "mood": "clean, round, contemporary",
+   "display": "DM Serif Display",
+   "sans": "DM Sans",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "italic"
+  },
+  "garamond": {
+   "label": "Garamond",
+   "mood": "old-style, literary, humane",
+   "display": "EB Garamond",
+   "sans": "Inter",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "italic"
+  },
+  "swiss": {
+   "label": "Swiss",
+   "mood": "neutral, dense, poster-like",
+   "display": "Inter Tight",
+   "sans": "Inter",
+   "mono": "JetBrains Mono",
+   "subtitle_style": "normal"
+  }
+ },
+ "type_scale": {
+  "title-xl": {
+   "size": 132,
+   "line": 132,
+   "family": "display",
+   "weight": 400,
+   "use": "one-word slides (Break)"
+  },
+  "title-lg": {
+   "size": 44,
+   "line": 50,
+   "family": "display",
+   "weight": 400,
+   "use": "figure and slide titles, two lines at most"
+  },
+  "label-title": {
+   "size": 30,
+   "line": 34,
+   "family": "display",
+   "weight": 400,
+   "use": "callout titles"
+  },
+  "subtitle": {
+   "size": 23,
+   "line": 30,
+   "family": "display",
+   "weight": 400,
+   "use": "optional second line under a title"
+  },
+  "answer": {
+   "size": 30,
+   "line": 36,
+   "family": "sans",
+   "weight": 500,
+   "use": "the one answer line on a slide"
+  },
+  "answer-sm": {
+   "size": 19,
+   "line": 26,
+   "family": "sans",
+   "weight": 500,
+   "use": "answer line under title-lg"
+  },
+  "lead": {
+   "size": 21,
+   "line": 30,
+   "family": "sans",
+   "weight": 400,
+   "use": "asides, intros"
+  },
+  "body": {
+   "size": 16.5,
+   "line": 24,
+   "family": "sans",
+   "weight": 400,
+   "use": "callout body, paragraphs"
+  },
+  "tag": {
+   "size": 15,
+   "line": 20,
+   "family": "mono",
+   "weight": 400,
+   "use": "tags, data labels"
+  },
+  "data": {
+   "size": 14,
+   "line": 18,
+   "family": "mono",
+   "weight": 500,
+   "use": "numbers on charts"
+  },
+  "credit": {
+   "size": 13,
+   "line": 18,
+   "family": "sans",
+   "weight": 400,
+   "use": "credits, footers (smallest allowed)"
+  }
+ },
+ "spacing": [
+  6,
+  12,
+  24,
+  32,
+  48,
+  72
+ ],
+ "radius": [
+  2,
+  6,
+  12,
+  32
+ ],
+ "motion": {
+  "duration": {
+   "fast": {
+    "ms": 120,
+    "use": "hover, focus and colour changes"
+   },
+   "base": {
+    "ms": 200,
+    "use": "small parts that change state: switches, checkboxes, tabs, tooltips"
+   },
+   "slow": {
+    "ms": 320,
+    "use": "things that enter: menus, toasts, dialogs"
+   },
+   "slower": {
+    "ms": 500,
+    "use": "large panels and drawers"
+   }
+  },
+  "easing": {
+   "standard": {
+    "curve": [
+     0.2,
+     0,
+     0,
+     1
+    ],
+    "use": "a move from one place or size to another"
+   },
+   "enter": {
+    "curve": [
+     0,
+     0,
+     0.2,
+     1
+    ],
+    "use": "something arriving: starts fast, settles"
+   },
+   "exit": {
+    "curve": [
+     0.4,
+     0,
+     1,
+     1
+    ],
+    "use": "something leaving: starts slow, speeds away"
+   }
+  },
+  "reduced": 1,
+  "note": "Exits take the next shorter duration than their entrance. With reduced motion every duration becomes 1 ms, so nothing moves but transition events still fire. Scene loops follow their own rules (seamless, 25 s) and stop for reduced motion."
+ },
+ "elevation": {
+  "use": [
+   "cards and raised buttons",
+   "menus, selects and popovers",
+   "toasts and floating panels",
+   "dialogs"
+  ],
+  "layers": {
+   "light": [
+    [
+     [
+      0,
+      1,
+      2,
+      0,
+      0.08
+     ]
+    ],
+    [
+     [
+      0,
+      2,
+      6,
+      0,
+      0.1
+     ],
+     [
+      0,
+      1,
+      2,
+      0,
+      0.06
+     ]
+    ],
+    [
+     [
+      0,
+      8,
+      24,
+      0,
+      0.12
+     ],
+     [
+      0,
+      2,
+      6,
+      0,
+      0.08
+     ]
+    ],
+    [
+     [
+      0,
+      16,
+      48,
+      0,
+      0.16
+     ],
+     [
+      0,
+      4,
+      12,
+      0,
+      0.1
+     ]
+    ]
+   ],
+   "dark": [
+    [
+     [
+      0,
+      1,
+      2,
+      0,
+      0.4
+     ]
+    ],
+    [
+     [
+      0,
+      2,
+      6,
+      0,
+      0.45
+     ],
+     [
+      0,
+      1,
+      2,
+      0,
+      0.3
+     ]
+    ],
+    [
+     [
+      0,
+      8,
+      24,
+      0,
+      0.5
+     ],
+     [
+      0,
+      2,
+      6,
+      0,
+      0.35
+     ]
+    ],
+    [
+     [
+      0,
+      16,
+      48,
+      0,
+      0.6
+     ],
+     [
+      0,
+      4,
+      12,
+      0,
+      0.4
+     ]
+    ]
+   ]
+  },
+  "highlight": 0.06,
+  "note": "Shadows are the theme's ink colour. On dark grounds a shadow barely shows, so each level also gets a faint top edge in the text colour, and anything floating sits on --surface-overlay, one step lighter than the page."
+ },
+ "layers": {
+  "base": 0,
+  "raised": 1,
+  "sticky": 100,
+  "overlay": 200,
+  "modal": 300,
+  "toast": 400,
+  "tooltip": 500
+ },
+ "breakpoints": {
+  "sm": 480,
+  "md": 768,
+  "lg": 1024,
+  "xl": 1280
+ },
+ "opacity": {
+  "disabled": 0.45,
+  "scrim": {
+   "dark": 0.72,
+   "light": 0.4
+  },
+  "hover": 0.06,
+  "press": 0.12
+ },
+ "languages": {
+  "rtl_scripts": [
+   "arabic"
+  ],
+  "note": "Text in Arabic script is set right to left automatically; the layout keeps its columns and aligns each text block to its right edge."
+ }
+}

@@ -1,0 +1,487 @@
+{
+ "language": "Español",
+ "credit": "Escena ilustrativa. Lugares, personas y cifras estilizados.",
+ "scenes": {
+  "supply_chain": {
+   "title": ["¿Cómo llega un paquete", "hasta tu puerta?"],
+   "answer": "Se fabrica, se almacena y se reparte: cada entrega es un eslabón encendido.",
+   "labels": {
+    "factory": ["La fábrica", "Las piezas se convierten en productos y se revisan antes de salir."],
+    "store": ["El almacén", "El stock espera en las estanterías hasta que un pedido lo reclama."],
+    "van": ["La última milla", "El trayecto más corto y el más caro: una furgoneta, muchas puertas."]
+   },
+   "alt": "Corte de una fábrica y un almacén, con una furgoneta que lleva un paquete iluminado por la carretera hasta una casa."
+  },
+  "data_pipeline": {
+   "title": ["¿De dónde sale el número", "de un panel de control?"],
+   "answer": "Los registros llegan, se limpian, se guardan, se cuentan y se muestran.",
+   "labels": {
+    "src": ["Las fuentes", "Tiendas, hogares y máquinas anotan lo que acaba de pasar."],
+    "proc": ["La sala de limpieza", "Se quitan duplicados, se marcan huecos y cada registro recibe su hora."],
+    "dash": ["El panel", "Un número siempre al día, con su rastro detrás."]
+   },
+   "alt": "Casas y una tienda envían registros luminosos por tuberías a una sala de servidores, luego a un almacén y después a una gran pantalla."
+  },
+  "data_centre": {
+   "title": ["¿Cómo se mantiene fresco", "un centro de datos?"],
+   "answer": "El agua fría se lleva el calor de los servidores hacia el tejado.",
+   "labels": {
+    "racks": ["Las salas de servidores", "Filas de máquinas convierten la electricidad en respuestas y en calor."],
+    "roof": ["Las enfriadoras", "El agua tibia sube, cede su calor al aire de la noche y vuelve a bajar."],
+    "ctl": ["La sala de control", "Dos personas vigilan mil números, casi todos de temperatura."]
+   },
+   "alt": "Corte de un centro de datos con filas de racks, tuberías de refrigeración hasta las enfriadoras del tejado y una sala de control iluminada."
+  },
+  "power_grid": {
+   "title": ["¿Cómo llega la electricidad", "a una casa?"],
+   "answer": "Se genera lejos, se reduce la tensión y se reparte calle por calle.",
+   "labels": {
+    "farm": ["El parque eólico y solar", "Combustible gratis y horas irregulares: la producción sube y baja con el tiempo."],
+    "line": ["La línea de alta tensión", "La alta tensión pierde menos energía en los largos trayectos."],
+    "sub": ["La subestación", "Baja la tensión y guarda una batería para el pico de la tarde."]
+   },
+   "alt": "Aerogeneradores y paneles solares alimentan líneas luminosas sobre torres hasta una subestación y una calle de casas iluminadas."
+  },
+  "internet": {
+   "title": ["¿Qué pasa cuando abres", "una página web?"],
+   "answer": "Tu petición cruza la red hasta un servidor y la página vuelve.",
+   "labels": {
+    "you": ["Tú", "Un clic envía una petición corta: qué página y en qué idioma."],
+    "net": ["El nodo de intercambio", "Los routers pasan la petición salto a salto, en milésimas de segundo."],
+    "srv": ["El servidor", "Encuentra la página, la empaqueta y la devuelve por el mismo camino."]
+   },
+   "alt": "Una persona en un escritorio iluminado en casa, cables hasta un edificio de intercambio y una sala de servidores, con información en ambos sentidos."
+  },
+  "org_team": {
+   "title": ["¿Quién hace qué", "en un equipo?"],
+   "answer": "Quien dirige marca el rumbo, quien construye construye y el apoyo lo mantiene en marcha.",
+   "labels": {
+    "lead": ["La dirección", "Decide qué importa este mes y qué puede esperar."],
+    "make": ["Los creadores", "Convierten el plan en trabajo terminado, pieza a pieza."],
+    "help": ["El equipo de apoyo", "Herramientas, material y respuestas, para que nadie espere."]
+   },
+   "alt": "Corte de una oficina de tres plantas: la dirección ante una pizarra arriba, los creadores en sus mesas en medio y el apoyo abajo."
+  },
+  "sales_funnel": {
+   "title": ["¿Por qué la mayoría", "nunca compra?"],
+   "answer": "Cada paso pide un poco más y solo unos pocos llegan al final.",
+   "labels": {
+    "look": ["Los visitantes", "Muchos llegan, echan un vistazo y se van. Es normal."],
+    "try": ["Los interesados", "Menos se quedan a leer, comparar y preguntar."],
+    "buy": ["Los compradores", "Un puñado dice que sí. Aquí cada pequeña mejora cuenta más."]
+   },
+   "alt": "Un edificio de cuatro plantas que se estrecha hacia abajo como un embudo: mucha gente arriba y un comprador con un paquete iluminado abajo."
+  },
+  "research_lab": {
+   "title": ["¿Cómo convierte un laboratorio", "preguntas en resultados?"],
+   "answer": "Observar, probar, anotar y volver a comprobarlo todo.",
+   "labels": {
+    "dome": ["El observatorio", "Todo resultado empieza por algo que alguien notó."],
+    "bench": ["La mesa de pruebas", "Cada prueba cambia una sola cosa y mantiene el resto fijo."],
+    "lib": ["La biblioteca", "Los resultados se redactan, se archivan y los lee el siguiente equipo."]
+   },
+   "alt": "Corte de un laboratorio con cúpula: un planetario bajo la cúpula, mesas y máquinas debajo y una biblioteca en la planta baja."
+  },
+  "model_training": {
+   "title": ["¿Cómo aprende un modelo", "de los ejemplos?"],
+   "answer": "Adivina, mide el error y se ajusta, millones de veces.",
+   "labels": {
+    "data": ["Los ejemplos", "Casos etiquetados: cada uno, una pregunta con su respuesta."],
+    "core": ["El modelo", "Propone una respuesta y la compara con la correcta."],
+    "loss": ["La puntuación", "El error baja en cada pasada hasta que deja de mejorar."]
+   },
+   "alt": "Estanterías de ejemplos viajan en una cinta hasta una sala de servidores alrededor de un núcleo luminoso, con una línea de error que baja en una pantalla."
+  },
+  "water_supply": {
+   "title": ["¿Cómo llega el agua limpia", "hasta el grifo?"],
+   "answer": "La lluvia llena el embalse; el agua se depura, se guarda en alto y llega a casa.",
+   "labels": {
+    "res": ["El embalse", "Lo llenan la lluvia y los ríos. El nivel se vigila cada hora."],
+    "tower": ["El depósito elevado", "Altura es presión: empuja el agua cuesta arriba hasta cada grifo."],
+    "plant": ["La depuradora", "Decanta, filtra y desinfecta, y analiza lo que sale."]
+   },
+   "alt": "La lluvia cae sobre un embalse; el agua pasa por una depuradora, sube a un depósito elevado y baja hasta las casas."
+  },
+  "hospital": {
+   "title": ["¿Qué mantiene un hospital", "en marcha por la noche?"],
+   "answer": "Las plantas descansan mientras el laboratorio, la recepción y urgencias siguen despiertos.",
+   "labels": {
+    "ward": ["La planta", "Tranquila, pero siempre vigilada: una enfermera recorre las camas cada hora."],
+    "lab": ["El laboratorio", "Las muestras llegan toda la noche y los resultados vuelven en menos de una hora."],
+    "bay": ["La entrada de ambulancias", "Puertas que nunca se cierran, con un equipo listo dentro."]
+   },
+   "alt": "Corte de un hospital de tres plantas: una sala de camas arriba, un laboratorio en medio y la entrada de ambulancias con recepción abajo."
+  },
+  "school": {
+   "title": ["¿Qué hace que una escuela", "funcione?"],
+   "answer": "Docentes, libros y tiempo compartido, todos los días.",
+   "labels": {
+    "class": ["El aula", "Una maestra, treinta preguntas y una pizarra que no se queda atrás."],
+    "lib": ["La biblioteca", "Una sala tranquila donde ocurre la lectura."],
+    "yard": ["El patio", "Donde ocurre la mitad del aprendizaje, en el recreo."]
+   },
+   "alt": "Corte de una escuela: un aula con alumnos frente a la maestra, una biblioteca arriba y un patio con árboles fuera."
+  },
+  "bank": {
+   "title": ["¿Adónde va", "tu depósito?"],
+   "answer": "Casi todo se presta a familias y empresas; un poco se queda en la cámara.",
+   "labels": {
+    "dep": ["El ahorrador", "Ingresa dinero y mañana puede volver a sacarlo."],
+    "loan": ["Los prestatarios", "Una casa y un taller que lo devuelven durante años."],
+    "vault": ["La cámara", "Aquí solo se guarda una parte, lo justo para una semana normal."]
+   },
+   "alt": "Corte de un banco: el dinero entra desde la casa de un ahorrador, sale hacia una casa y un taller, y una pequeña reserva queda en la cámara."
+  },
+  "support_desk": {
+   "title": ["¿Cómo se resuelve", "una incidencia?"],
+   "answer": "Se registra, la responde un agente y solo se escala cuando hace falta.",
+   "labels": {
+    "in": ["Los clientes", "Escriben cuando algo falla, sobre todo a las nueve y a las dos."],
+    "desk": ["La primera línea", "Resuelve la mayoría de las incidencias en la primera respuesta."],
+    "eng": ["Los ingenieros", "Se quedan con las pocas difíciles y arreglan la causa, no solo el caso."]
+   },
+   "alt": "Corte de una oficina: las incidencias llegan por una cinta a agentes en sus mesas, y unas pocas suben a ingenieros junto a racks de servidores."
+  },
+  "newsroom": {
+   "title": ["¿Cómo llega una noticia", "a la imprenta?"],
+   "answer": "Se cuenta, se edita, se imprime y se reparte antes del desayuno.",
+   "labels": {
+    "wire": ["Los reporteros", "Traen los hechos por teléfono, por agencia y en libreta."],
+    "ed": ["La redacción", "Los editores revisan dos veces cada nombre y cada cifra."],
+    "press": ["La rotativa", "Miles de ejemplares por hora, en paquetes para las furgonetas."]
+   },
+   "alt": "Corte de un periódico: una antena trae noticias a los editores de arriba, la rotativa imprime abajo y sale una furgoneta."
+  },
+  "retail_store": {
+   "title": ["¿Qué hay detrás", "de un estante?"],
+   "answer": "Un almacén, un muelle de carga y un recuento al cerrar.",
+   "labels": {
+    "shop": ["La sala de ventas", "Estantes llenos, colas cortas y lo más vendido a la altura de los ojos."],
+    "office": ["La oficina", "Cuenta lo vendido hoy y pide el género de mañana."],
+    "dock": ["El muelle de carga", "Los pedidos llegan antes de abrir, con los pasillos vacíos."]
+   },
+   "alt": "Corte de una tienda: clientes ante los estantes, un almacén detrás, una oficina arriba y una furgoneta en el muelle de carga."
+  },
+  "farm_to_table": {
+   "title": ["¿Cómo llega la comida", "del campo al plato?"],
+   "answer": "Se cultiva, se empaqueta, se transporta y se cocina, a menudo en menos de una semana.",
+   "labels": {
+    "farm": ["El huerto", "Se recoge a mano cuando está maduro, unas filas cada día."],
+    "pack": ["El almacén de empaquetado", "Se clasifica por tamaño, se embala y se enfría antes del mediodía."],
+    "kitchen": ["La cocina", "Se cocina esta noche para gente que nunca verá el campo."]
+   },
+   "alt": "Un huerto, un almacén de empaquetado, una furgoneta en la carretera y la cocina iluminada de un restaurante con comensales a la mesa."
+  },
+  "knowledge_base": {
+   "title": ["¿Cómo responde una", "base de conocimiento?"],
+   "answer": "Todo se archiva una vez, para que cualquiera lo encuentre rápido.",
+   "labels": {
+    "shelves": ["Los fondos", "Cada respuesta vive en un solo sitio, con un nombre claro."],
+    "light": ["El índice", "Una sola luz sobre el catálogo: dónde está cada cosa."],
+    "reader": ["El lector", "Pregunta una vez y lo guían directo al estante correcto."]
+   },
+   "alt": "Corte de una sala de lectura con cúpula: estantes en galerías curvas y un haz de luz que cae desde el óculo sobre la mesa de un lector."
+  },
+  "network_defence": {
+   "title": ["¿Cómo se defiende", "una red?"],
+   "answer": "Vigilar cada puerta, comprobar cada visita y mantener aparte la cámara.",
+   "labels": {
+    "tower": ["La torre de vigilancia", "Ve todas las puertas a la vez y registra quién entra y sale."],
+    "storm": ["El ataque", "La mayoría ni llega al muro; la puerta detiene al resto."],
+    "gate": ["La puerta", "Cada visita enseña su pase, siempre, incluso las conocidas."]
+   },
+   "alt": "Un recinto amurallado de noche: una torre iluminada vigila un edificio de servidores, una puerta con guardia y una tormenta fuera."
+  },
+  "cloud_computing": {
+   "title": ["¿Qué es la nube,", "en realidad?"],
+   "answer": "Los ordenadores de otra persona, alquilados por minutos.",
+   "labels": {
+    "users": ["Tú y tus aplicaciones", "Guardas una foto o lanzas un informe, y sube."],
+    "cloud": ["La nube", "Un nombre amable para un edificio largo y sencillo, muy lejos."],
+    "dc": ["El centro de datos", "Racks de máquinas compartidas, refrigeradas, alimentadas y vigiladas."]
+   },
+   "alt": "Una gran nube suave de la que cae un haz de luz sobre un edificio lleno de racks, conectado con casas y oficinas."
+  },
+  "remote_team": {
+   "title": ["¿Cómo se coordina", "un equipo en remoto?"],
+   "answer": "Las herramientas compartidas llevan el trabajo y una breve llamada diaria, el resto.",
+   "labels": {
+    "home": ["Los escritorios en casa", "Cuatro habitaciones, cuatro husos horarios, un plan común."],
+    "hub": ["El espacio compartido", "Archivos, chat y plan viven aquí, no en el correo de nadie."],
+    "call": ["La llamada diaria", "Quince minutos: lo hecho, lo siguiente y cualquier bloqueo."]
+   },
+   "alt": "Cuatro casitas iluminadas, cada una con una persona en su escritorio, unidas por líneas luminosas a un centro en una colina."
+  },
+  "recycling": {
+   "title": ["¿Adónde va una botella", "después del cubo?"],
+   "answer": "Se recoge, se separa, se funde y se vuelve a fabricar: un ciclo, no una línea.",
+   "labels": {
+    "home": ["El cubo de la cocina", "El ciclo empieza con un enjuague y el contenedor correcto."],
+    "sort": ["La planta de selección", "Cintas, imanes y ojos atentos separan vidrio, metal y plástico."],
+    "make": ["La fábrica", "Funde el material separado y hace la siguiente botella."]
+   },
+   "alt": "Un ciclo de puntos luminosos: una casa, una furgoneta, una planta de selección, una fábrica y una tienda, y de vuelta a la casa."
+  },
+  "startup_growth": {
+   "title": ["¿Cómo se convierte un equipo", "pequeño en una empresa?"],
+   "answer": "Una habitación, luego una planta, luego un edificio, cada uno iluminado por el anterior.",
+   "labels": {
+    "garage": ["El garaje", "Dos personas, una idea y una lámpara prestada."],
+    "chart": ["El equipo", "Plantilla por año: despacio, despacio y de repente."],
+    "tower": ["La empresa", "Cuatro plantas y la misma lámpara colgada en el vestíbulo."]
+   },
+   "extra": {"years": ["Año 1", "Año 3", "Año 6"]},
+   "alt": "Un garaje con dos personas, una pequeña oficina y un edificio de cuatro plantas en fila, creciendo bajo un gráfico de barras."
+  },
+  "mission_control": {
+   "title": ["¿Cómo habla el control", "de misión con una nave?"],
+   "answer": "Una antena envía la señal; la nave responde minutos después.",
+   "labels": {
+    "room": ["La sala de control", "Filas de consolas, una gran pantalla y nadie que hable encima de otro."],
+    "ship": ["La nave", "Oye tarde la llamada y responde más tarde aún: la luz tarda."],
+    "dish": ["La antena", "Apunta a un punto del cielo y escucha un susurro."]
+   },
+   "alt": "Una sala de control con consolas frente a una gran pantalla, una antena fuera y una señal punteada que sube hasta una nave."
+  },
+  "ai_agent": {
+   "title": ["¿Cómo completa una tarea", "un agente de IA?"],
+   "answer": "Planea los pasos, envía ayudantes a sus herramientas y reúne lo que traen.",
+   "labels": {
+    "plan": ["El planificador", "Divide la tarea en pasos y decide qué herramienta necesita cada uno."],
+    "tools": ["Las salas de herramientas", "Búsqueda, código y archivos: cada una hace un trabajo e informa de lo que encontró."],
+    "board": ["El tablero", "Los resultados se acumulan aquí hasta que la tarea termina o el plan cambia."]
+   },
+   "alt": "Un planificador en un escritorio iluminado envía mensajeros a una torre de salas de búsqueda, código y archivos, y sus resultados se reúnen en un tablero."
+  },
+  "chatbot": {
+   "title": ["¿Qué pasa cuando le haces", "una pregunta a un chatbot?"],
+   "answer": "Tu pregunta se lee, se consulta, se redacta una respuesta y se revisa.",
+   "labels": {
+    "ask": ["Tu pregunta", "Escrita en casa y cortada en piezas pequeñas que el modelo puede leer."],
+    "check": ["La mesa de revisión", "Una última mirada bajo la lámpara: ¿la respuesta encaja con la pregunta?"],
+    "shelves": ["Las estanterías", "Patrones aprendidos de muchísimo texto, consultados en un instante."]
+   },
+   "alt": "Una torre en corte: una pregunta entra por abajo, sube entre estanterías y mesas de redacción, y se revisa en un escritorio iluminado arriba."
+  },
+  "card_payment": {
+   "title": ["¿Cómo cruza el mundo", "un pago?"],
+   "answer": "La cafetería pregunta a tu banco a través de una red, y el sí vuelve en segundos.",
+   "labels": {
+    "cafe": ["La caja de la cafetería", "Lee la tarjeta y envía una pregunta corta: ¿puede pagar esta persona?"],
+    "hub": ["La red de tarjetas", "Encuentra el banco que hay detrás de la tarjeta, en cualquier parte del mundo."],
+    "bank": ["Tu banco", "Comprueba el saldo y las costumbres habituales, y responde sí o no."]
+   },
+   "alt": "Una cafetería iluminada, la oficina de un adquirente, un nodo de red con una antena y la cámara de un banco, unidos por arcos de luz con un sí que vuelve."
+  },
+  "vaccine": {
+   "title": ["¿Cómo se fabrica", "una vacuna?"],
+   "answer": "Se cultiva en tanques de acero, se envasa en viales y viaja en frío hasta tu brazo.",
+   "labels": {
+    "lab": ["La mesa del laboratorio", "La receta de una copia inofensiva, probada durante meses antes de crecer."],
+    "tanks": ["Los biorreactores", "Tanques de acero mantienen las células templadas y alimentadas mientras fabrican las dosis."],
+    "cold": ["La cadena de frío", "De la línea de llenado a la nevera de la clínica, nunca se calienta."]
+   },
+   "alt": "Una mesa de laboratorio sobre una sala de tanques de acero, una línea de viales luminosos, una furgoneta refrigerada en la carretera y una pequeña consulta."
+  },
+  "election": {
+   "title": ["¿Cómo se hace el recuento", "de unas elecciones?"],
+   "answer": "Los votos se sellan en el colegio, viajan vigilados y se cuentan a la vista de todos.",
+   "labels": {
+    "booth": ["El colegio electoral", "Una persona, una cabina, un papel doblado en una urna sellada."],
+    "hall": ["La sala de recuento", "Mesas largas, cada montón contado dos veces, observadores en cada extremo."],
+    "screen": ["El resultado", "El total de cada zona sube solo cuando han llegado todas las urnas."]
+   },
+   "alt": "Un colegio electoral con cabinas, una furgoneta con urnas selladas, una sala de recuento de mesas largas y una gran pantalla de resultados."
+  },
+  "trains": {
+   "title": ["¿Cómo gestiona una ciudad", "sus trenes?"],
+   "answer": "Una sala de control vigila toda la línea, y las señales mantienen separados los trenes.",
+   "labels": {
+    "ctl": ["La sala de control", "Toda la línea en una pared, cada tren una luz en movimiento."],
+    "plat": ["El andén", "Las puertas se abren treinta segundos, la señal cambia y el tren sale."],
+    "depot": ["Las cocheras", "Aquí los trenes duermen, se lavan y se reparan entre las horas punta."]
+   },
+   "alt": "Una sala de control con un mapa luminoso de la línea sobre un puesto de señales, unas cocheras con un tren dentro y un andén iluminado con un tren esperando."
+  },
+  "airport": {
+   "title": ["¿Cómo mueve un aeropuerto", "una maleta?"],
+   "answer": "Se etiqueta en el mostrador, se escanea abajo y se envía al avión correcto.",
+   "labels": {
+    "desk": ["El mostrador de facturación", "Una etiqueta con un código es lo único que dice adónde va la maleta."],
+    "belts": ["El laberinto de cintas", "Kilómetros de cintas bajo el suelo que leen cada etiqueta al pasar."],
+    "tug": ["El tractor", "Lleva los carros hasta el avión, pocos minutos antes de cerrar las puertas."]
+   },
+   "alt": "Una terminal con pasajeros en facturación sobre un laberinto de cintas, un escáner y un carrusel, y un tractor que lleva las maletas a un avión."
+  },
+  "app_release": {
+   "title": ["¿Cómo llega el software", "a tu móvil?"],
+   "answer": "Se escribe, lo prueban máquinas y se publica en unos pocos móviles antes que en todos.",
+   "labels": {
+    "dev": ["El desarrollador", "Cambia unas líneas y pide a las máquinas que las prueben."],
+    "tower": ["La torre de publicación", "Envía la actualización primero a unos pocos móviles y luego al resto."],
+    "homes": ["Tu móvil", "La descarga por la noche y te pide reiniciar por la mañana."]
+   },
+   "alt": "Un desarrollador en un escritorio iluminado, una sala de brazos robóticos que tocan móviles, una torre de publicación con una antena y casas donde se encienden los móviles."
+  },
+  "warehouse": {
+   "title": ["¿Cómo prepara un almacén", "un pedido?"],
+   "answer": "Los robots llevan las estanterías al preparador, y el pedido sale en minutos.",
+   "labels": {
+    "bots": ["Los robots de estantería", "Se meten bajo una estantería, la levantan y la llevan a quien la necesita."],
+    "pick": ["El preparador", "Se queda en un punto iluminado y coge el artículo que señala la pantalla."],
+    "dock": ["El muelle", "Las cajas salen en la siguiente furgoneta, ordenadas por calle."]
+   },
+   "alt": "Un almacén en corte: pequeños robots llevan estanterías a un puesto de preparación iluminado, las cajas avanzan por una línea de embalaje y una furgoneta espera en el muelle."
+  },
+  "email": {
+   "title": ["¿Adónde va", "tu correo?"],
+   "answer": "De tu mesa a una central de servidores, pasando el muro antispam, hasta una bandeja de entrada.",
+   "labels": {
+    "desk": ["Tu escritorio", "Pulsas enviar y la carta sale con una dirección en el frente."],
+    "wall": ["El muro antispam", "Rechaza a los remitentes de los que no se fía, miles por hora."],
+    "inbox": ["La bandeja de entrada", "Se enciende una lámpara en la casa de otra persona."]
+   },
+   "alt": "Un escritorio en casa, una central de servidores que pasa cartas por una cinta, un muro que rechaza figuras y una bandeja de entrada iluminada al otro lado."
+  },
+  "heatwave": {
+   "title": ["¿Cómo mantiene la luz una ciudad", "en plena ola de calor?"],
+   "answer": "Baterías y una central de reserva cubren el pico de la tarde mientras se vigila el indicador.",
+   "labels": {
+    "batt": ["La sala de baterías", "Se carga al mediodía con el sol y se vacía a las seis, cuando todos vuelven a casa."],
+    "dial": ["El indicador de demanda", "Cada aire acondicionado de la ciudad empuja esta aguja a la derecha."],
+    "peak": ["La central de punta", "Duerme casi todo el año y despierta en las horas más calurosas."]
+   },
+   "alt": "Una red bajo un sol abrasador: una sala de baterías, una central de punta con chimenea, un gran indicador de demanda y una calle de casas frescas."
+  },
+  "insurance": {
+   "title": ["¿Cómo decide una aseguradora", "sobre un siniestro?"],
+   "answer": "Un perito ve los daños, la oficina revisa la póliza y la cámara paga.",
+   "labels": {
+    "house": ["La casa inundada", "Fotos, una lista de lo perdido y una larga llamada."],
+    "office": ["La oficina de siniestros", "Lee la póliza línea a línea: qué cubre y cuánto."],
+    "vault": ["La indemnización", "El dinero vuelve a la casa, a menudo en pocas semanas."]
+   },
+   "alt": "Una casa inundada bajo la lluvia, la furgoneta de un perito fuera, una oficina de mesas que revisa expedientes y una cámara que devuelve dinero a la casa."
+  },
+  "encryption": {
+   "title": ["¿Cómo mantiene el cifrado", "un mensaje en privado?"],
+   "answer": "El mensaje viaja en una caja cerrada que solo la llave del destinatario puede abrir.",
+   "labels": {
+    "post": ["El intercambio de llaves", "Las dos casas acuerdan un candado en público, pero solo una puede abrirlo."],
+    "ear": ["El espía", "Ve pasar todas las cajas y no abre ninguna."],
+    "home": ["El destinatario", "Tiene la única llave que encaja y lee el mensaje de dentro."]
+   },
+   "alt": "Dos casas iluminadas se pasan una caja cerrada por un arco de luz; una oficina de correos intercambia llaves entre ellas mientras una figura mira desde detrás de un muro."
+  },
+  "blockchain": {
+   "title": ["¿Qué es una cadena de bloques,", "en realidad?"],
+   "answer": "Una fila de cámaras de cristal, cada una sellada a la anterior, copiada en muchas casas.",
+   "labels": {
+    "first": ["La primera cámara", "Guarda una página de registros y un sello que cualquiera puede comprobar."],
+    "new": ["La cámara más nueva", "Sellada a la anterior, para que ninguna página antigua cambie sin que se note."],
+    "copies": ["Las copias", "Cada casa guarda la fila entera y la compara con las demás."]
+   },
+   "alt": "Una fila de cámaras de cristal sobre un largo zócalo, unidas por sellos luminosos, sobre una calle de casas que guardan cada una una copia."
+  },
+  "neural_network": {
+   "title": ["¿Cómo ve un gato", "una red neuronal?"],
+   "answer": "Cada planta encuentra patrones mayores: de puntos a bordes, a formas y a un gato.",
+   "labels": {
+    "pix": ["Los píxeles", "La planta baja solo ve puntos: miles de cuadraditos de color."],
+    "mid": ["Las plantas intermedias", "Unen puntos en bordes y bordes en orejas, ojos y bigotes."],
+    "cat": ["La última planta", "Junta las formas y enciende una palabra: gato."]
+   },
+   "alt": "Una torre en corte: una cuadrícula de puntos en la planta baja, bordes y formas encima y un gato luminoso en la última planta."
+  },
+  "search_engine": {
+   "title": ["¿Cómo ordena las páginas", "un buscador?"],
+   "answer": "Unas furgonetas recogen las páginas, una biblioteca las indexa y una sala pone las mejores primero.",
+   "labels": {
+    "vans": ["Los rastreadores", "Recorren todas las calles de la web y copian cada página que encuentran."],
+    "lib": ["El índice", "Cada palabra archivada con las páginas que la usan, como al final de un libro."],
+    "podium": ["La sala del jurado", "Valora cada página para tu pregunta y pone la mejor arriba."]
+   },
+   "alt": "Furgonetas rastreadoras en una carretera, una biblioteca de estanterías indexadas y una sala de jurado donde las páginas suben a un podio iluminado."
+  },
+  "inflation": {
+   "title": ["¿Cómo se produce", "la inflación?"],
+   "answer": "Cuando el dinero crece más deprisa que las cosas que compra, todas las etiquetas suben.",
+   "labels": {
+    "print": ["La imprenta de dinero", "El dinero nuevo llega a la plaza más deprisa que los bienes nuevos."],
+    "bank": ["El banco central", "Fija el precio de pedir prestado para frenar la imprenta o acelerarla."],
+    "shops": ["Las tiendas", "Más dinero para las mismas estanterías: las etiquetas suben un poco cada semana."]
+   },
+   "alt": "Una plaza con una imprenta de dinero que lanza billetes luminosos a la gente, tiendas que suben sus etiquetas y la torre de un banco central."
+  },
+  "immune_system": {
+   "title": ["¿Cómo combate un virus", "el sistema inmunitario?"],
+   "answer": "Los guardias detectan al invasor, el cuartel entrena una respuesta y una fábrica produce anticuerpos.",
+   "labels": {
+    "gate": ["Los guardias de la puerta", "Detienen todo lo que parece extraño y dan la alarma."],
+    "barracks": ["El cuartel de instrucción", "Estudia al invasor y entrena un equipo hecho a su medida."],
+    "factory": ["La fábrica de anticuerpos", "Fabrica millones de pequeños cierres que se pegan al virus y lo frenan."]
+   },
+   "alt": "Una ciudad amurallada: virus fuera de la puerta, guardias en la muralla, un cuartel de instrucción y una fábrica que envía anticuerpos luminosos."
+  },
+  "vaccine_memory": {
+   "title": ["¿Cómo enseña una vacuna", "al cuerpo?"],
+   "answer": "Llega una copia inofensiva, el cuartel aprende su cara y la recuerda durante años.",
+   "labels": {
+    "dummy": ["La copia", "Lleva la cara del virus pero no puede enfermar a nadie."],
+    "memory": ["El muro de la memoria", "Guarda la cara archivada, para que la próxima visita real sea breve."],
+    "gate": ["Años después", "Llega el virus real y los guardias ya lo conocen."]
+   },
+   "alt": "Una ciudad amurallada donde una furgoneta lleva un muñeco pálido de entrenamiento al cuartel, un muro de recuerdos iluminados y un virus real rechazado en la puerta."
+  },
+  "climate": {
+   "title": ["¿Cómo calienta el planeta", "el cambio climático?"],
+   "answer": "La luz del sol entra, pero una manta de gases más gruesa impide que salga parte del calor.",
+   "labels": {
+    "sun": ["La luz del sol", "Llega como luz, atraviesa la manta con facilidad y calienta el suelo."],
+    "blanket": ["La manta", "Los gases de chimeneas y tubos de escape la engordan un poco cada año."],
+    "house": ["El calor atrapado", "Sale como calor, la manta lo devuelve y se va acumulando."]
+   },
+   "alt": "Un pueblo bajo una manta de cielo: entra la luz del sol, el calor sube y vuelve a bajar, y una chimenea engrosa la manta."
+  },
+  "feedback_loop": {
+   "title": ["¿Cómo funcionan los bucles", "de realimentación?"],
+   "answer": "El sensor lee la habitación, la calefacción responde y la habitación cambia lo que lee el sensor.",
+   "labels": {
+    "heat": ["La calefacción", "Se enciende cuando se lo piden y calienta la habitación poco a poco."],
+    "sense": ["El sensor", "Lee la habitación y le dice a la calefacción: más, menos o para."],
+    "room": ["La habitación", "Se calienta y, al calentarse, cambia la siguiente lectura. El bucle se cierra."]
+   },
+   "alt": "Una casa en corte: un radiador luminoso, una persona leyendo en una silla y un indicador en la pared, unidos por un bucle de luz que recorre los tres."
+  },
+  "tech_debt": {
+   "title": ["¿Qué es la deuda", "técnica?"],
+   "answer": "Una fachada brillante sostenida con puntales, cubos y cinta, que se paga poco a poco cada semana.",
+   "labels": {
+    "front": ["La fachada", "Lo que ven los clientes: salas nuevas, ventanas luminosas, todo a tiempo."],
+    "props": ["Los puntales", "Arreglos rápidos que iban a durar una semana y siguen aguantando, a duras penas."],
+    "fix": ["El equipo de reparación", "Cada semana retira un puntal y levanta bien la pared."]
+   },
+   "alt": "Un edificio en corte con una fachada luminosa y animada y, tras la pared, puntales, tuberías con cinta y cubos que recogen goteras."
+  },
+  "company_decisions": {
+   "title": ["¿Cómo toma decisiones", "una empresa?"],
+   "answer": "Las cifras suben de las plantas a la sala del consejo, y la decisión vuelve a bajar.",
+   "labels": {
+    "data": ["Las plantas", "Ventas, soporte y almacén envían cada semana unas pocas cifras."],
+    "board": ["La sala del consejo", "Lee las cifras, discute una hora y elige una dirección."],
+    "down": ["El camino de bajada", "La decisión vuelve a cada planta, y las siguientes cifras dicen si funcionó."]
+   },
+   "alt": "Un edificio alto en corte: plantas animadas de mesas y pantallas abajo, una sala del consejo iluminada arriba y una señal que sube por un lado y baja por el otro."
+  },
+  "roadmap": {
+   "title": ["¿Qué es una hoja de ruta", "de producto?"],
+   "answer": "Ahora es firme, después es probable, más adelante es una apuesta; las furgonetas llevan el trabajo.",
+   "labels": {
+    "now": ["Ahora", "Se construye este mes, con gente que sabe exactamente qué hacer."],
+    "next": ["Después", "Planeado y a medio levantar: probable, pero abierto a cambios."],
+    "later": ["Más adelante", "Esbozado en cristal. Una dirección, no una promesa."]
+   },
+   "alt": "Una carretera que cruza tres pueblos: uno animado e iluminado, otro a medio construir con andamios y el contorno tenue en cristal del último, con furgonetas que llevan cajas entre ellos."
+  }
+ }
+}
