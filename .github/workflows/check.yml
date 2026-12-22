@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
           python-version: "3.12"
-      - run: pip install ruff
+      - run: pip install ruff==0.17.8
       - run: ruff check src/scripts build tests
       - run: ruff format --check src/scripts build tests
 
@@ -48,7 +48,7 @@ jobs:
           git diff --exit-code -- README.md
       - name: Playground page matches the source
         run: |
-          pip install "numpy>=1.24" "pillow>=12.3.0"
+          pip install "numpy>=1.24" "pillow>=13.0.0"
           python build/site.py --skip-render
           git diff --exit-code -- docs/index.html docs/system.html docs/library.html docs/site/lantern.css docs/site/tokens docs/site/scenes docs/site/words docs/site/engine.js
       - name: The playground draws what the Python tools draw

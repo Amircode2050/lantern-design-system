@@ -96,7 +96,7 @@ def main():
             with page.expect_download(timeout=60000) as d:
                 page.click("#export")
             data = Path(d.value.path()).read_bytes()
-            if fmt == "svg" and ("Pay $` or $&amp; or $&#x27; now".encode() not in data or data.count(b"<svg") != 1):
+            if fmt == "svg" and (b"Pay $` or $&amp; or $&#x27; now" not in data or data.count(b"<svg") != 1):
                 bad.append("dollar patterns in the words changed the svg export")
             elif fmt != "svg" and struct.unpack(">II", data[16:24]) != SIZES[fmt]:
                 bad.append(f"dollar patterns in the words broke the {fmt} export")
