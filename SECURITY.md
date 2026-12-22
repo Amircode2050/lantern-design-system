@@ -8,12 +8,14 @@
 - **Run one external program.** GIF and MP4 output calls `ffmpeg` with an argument list (no shell).
 - **Need no accounts or keys.** There is no telemetry and there are no credentials or environment variables. The only download is the browser you install yourself with `python -m playwright install chromium`.
 - **Use the network in two places only, both on your request.** `brand.py`, given a web address, reads that page and up to five of its stylesheets to find the brand's colours. It:
-  - accepts `http` and `https` only, and only addresses that resolve to the public internet, so a page cannot point it at your local network or at files on disk;
+  - accepts `http` and `https` only, and only names whose every address is a public one, so a page cannot point it at your local network or at files on disk. Loopback, private, link-local, multicast and site-local addresses are refused, and so are IPv4-mapped and NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) addresses that lead to a non-public IPv4 address;
+  - connects to the address it checked, still verifying the certificate against the name you gave and sending that name as the `Host`, so a second DNS answer cannot swap in a local address;
   - checks every redirect the same way;
+  - ignores proxy settings such as `HTTP_PROXY` and `HTTPS_PROXY`: through a proxy, the proxy would resolve the name and the check above would not hold. On a network that only reaches the web through a proxy, use a logo image or a hex value instead;
   - waits at most 10 seconds and reads at most 2 MB per file, a limit that also applies after unpacking compressed responses;
   - sends nothing but the requests, and never runs what it downloads.
 
-  `python scripts/brand.py --selftest` confirms that local, private and non-web addresses are refused.
+  `python scripts/brand.py --selftest` confirms that local, private, multicast, NAT64 and non-web addresses are refused, and that a name which first resolves to a public address and then to `127.0.0.1` cannot reach a local server.
 - **Download fonts only on request, and only known files.** `scripts/fonts.py add <pack>` fetches font files listed in `assets/fonts/manifest.json`, from `https://cdn.jsdelivr.net` only, and writes a file only if its SHA-256 hash matches the manifest. `fonts.py verify` re-checks every installed font. The master skill ships with every pack, so it never needs this.
 
 Every other script works offline.
